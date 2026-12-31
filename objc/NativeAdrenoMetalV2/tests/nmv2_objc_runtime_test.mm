@@ -787,6 +787,10 @@ static void test_windowserver_linear_textures_all_geometries(id<MTLDevice> dev) 
         desc.usage = MTLTextureUsageShaderRead;
 
         // Path A: Exact QuartzCore client-storage path (`newBufferWithBytesNoCopy:` + `newLinearTextureWithDescriptor:`)
+        // Command completion can precede the submit worker releasing its
+        // last local strong reference. Synchronize the *deallocator* before
+        // inspecting its result or reusing the no-copy pages for path B.
+        dispatch_semaphore_t pagesReleased = dispatch_semaphore_create(0);
         __block BOOL deallocCalled = NO;
         @autoreleasepool {
             id<MTLBuffer> noCopyBuf = [dev newBufferWithBytesNoCopy:rawPages
@@ -795,6 +799,7 @@ static void test_windowserver_linear_textures_all_geometries(id<MTLDevice> dev) 
                                                         deallocator:^(void *ptr, NSUInteger len) {
                                                             assert(ptr == rawPages && len == pageLen);
                                                             deallocCalled = YES;
+                                                            dispatch_semaphore_signal(pagesReleased);
                                                         }];
             assert(noCopyBuf != nil);
             desc.storageMode = noCopyBuf.storageMode;
@@ -842,6 +847,7 @@ static void test_windowserver_linear_textures_all_geometries(id<MTLDevice> dev) 
             [cb waitUntilCompleted];
             assert(cb.status == MTLCommandBufferStatusCompleted && cb.error == nil);
         }
+        assert(dispatch_semaphore_wait(pagesReleased, dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC)) == 0);
         assert(deallocCalled);
 
         // Path B: Tight `MTLBuffer` of exact `offset + bpi` length (`< offset + bpr * height`!)
