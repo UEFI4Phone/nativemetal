@@ -1,0 +1,86 @@
+--- /dev/null
++++ b/scripts/baldur_volume.h
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#pragma once
++#include "wuji_goodix_proto.h"
++#include "wuji_accel_service.h"
++namespace baldur_volume {
++constexpr uint8_t mask = WUJI_BTN_VOL_UP | WUJI_BTN_VOL_DOWN;
++static inline uint8_t map(uint8_t raw, bool &swap, int orientation) {
++    const uint8_t keys = raw & mask;
++    if (!keys) {
++        swap = orientation == WUJI_ORIENT_LANDSCAPE_LEFT ||
++               orientation == WUJI_ORIENT_PORTRAIT_UPSIDE_DOWN;
++    } else if (swap && keys != mask) {
++        raw ^= mask;
++    }
++    return raw;
++}
++}
+--- a/scripts/wuji_input_hw.cpp
++++ b/scripts/wuji_input_hw.cpp
+@@ -27,6 +27,7 @@
+ #include "wuji_gcc_arbiter.h"
+ #include "wuji_wcn_power.h"
+ #include "wuji_accel_service.h"
++#include "baldur_volume.h"
+ #include "wuji_haptics.h"
+ #include "wuji_usb_cdc_proto.h"
+ #include "baldur_touch_board.h"
+@@ -138,6 +139,7 @@
+ 	uint8_t  cbcrFailMask;
+ 
+ 	struct wuji_btn_debouncer btnDeb;
++	bool volSwapLatched;
+ 	IOService *hidSvc;
+ 	IOService *btnHidSvc;
+ 	thread_call_t pollCall;
+@@ -493,7 +495,10 @@
+ 
+ 	/* 1. Physical buttons (always polled, even while screen is asleep!) */
+ 	uint8_t btn_out = 0;
+-	if (wuji_btn_debouncer_update(&gIn.btnDeb, sample_raw_buttons(), &btn_out)) {
++	const uint8_t physical = sample_raw_buttons();
++	const int ori = (physical & baldur_volume::mask) ? WUJI_ORIENT_DISABLED : wuji_accel_get_orientation();
++	const uint8_t mapped = baldur_volume::map(physical, gIn.volSwapLatched, ori);
++	if (wuji_btn_debouncer_update(&gIn.btnDeb, mapped, &btn_out)) {
+ 		gIn.lastPhysBtn = btn_out;
+ 		__atomic_fetch_add(&gIn.btnEvents, 1U, __ATOMIC_RELAXED);
+ 		if (btnHid) {
+--- /dev/null
++++ b/tests/test_baldur_volume.cpp
+@@ -0,0 +1,33 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#include "baldur_volume.h"
++#include <cassert>
++#include <cstdio>
++int main() {
++ constexpr auto up=WUJI_BTN_VOL_UP,down=WUJI_BTN_VOL_DOWN,power=WUJI_BTN_POWER;
++ for(int ori=-1;ori<=4;++ori)for(unsigned k=0;k<8;++k){
++  bool swap=false;
++  assert(baldur_volume::map(0,swap,ori)==0);
++  const bool reversed=ori==1||ori==2;
++  assert(swap==reversed);
++  unsigned expected=k&power;
++  if(k&up)expected|=reversed?down:up;
++  if(k&down)expected|=reversed?up:down;
++  if(!(k&baldur_volume::mask))continue;
++  for(int next=-1;next<=4;++next)assert(baldur_volume::map(k,swap,next)==expected);
++  assert(baldur_volume::map(power,swap,reversed?0:1)==power && swap!=reversed);
++ }
++ wuji_btn_debouncer d{};
++ wuji_btn_debouncer_init(&d,2);
++ bool swap=false;
++ auto press=[&](uint8_t physical,int ori,int expected) {
++  uint8_t out=0;
++  auto raw=baldur_volume::map(physical,swap,ori);
++  const bool changed=wuji_btn_debouncer_update(&d,raw,&out);
++  assert(changed==(expected>=0));if(changed)assert(out==expected);
++ };
++ press(0,1,-1);press(up,1,-1);press(up,3,down);press(up,0,-1);
++ press(up|down,0,-1);press(up|down,0,WUJI_BTN_HOME);
++ press(down,0,-1);press(down,0,up);
++ press(0,3,-1);press(0,3,0);press(down,3,-1);press(down,3,down);
++ puts("PASS orientation, power, hold-through-rotation, chord, debounce and release");
++}
