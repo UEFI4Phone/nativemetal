@@ -1,0 +1,36 @@
+{
+ "model": {
+  "cpp/air-to-nir/src/air_cache.cpp": 1,
+  "cpp/air-to-nir/src/air_to_nir_cabi.cpp": 12,
+  "cpp/air-to-nir/src/ir3_pipeline.cpp": 1,
+  "cpp/air-to-nir/tools/nm_air_precompile.cpp": 4,
+  "cpp/compiler-shim/src/compiler_shim.cpp": 2,
+  "cpp/pm4-a740/include/pm4_a740/ib_writer.hpp": 11,
+  "cpp/pm4-a740/include/pm4_a740/pm4_a740_cabi.h": 2,
+  "cpp/pm4-a740/src/descriptors_a740.cpp": 10,
+  "cpp/pm4-a740/src/emitter.cpp": 69,
+  "cpp/pm4-a740/src/gmem_a740.cpp": 37,
+  "cpp/pm4-a740/src/ib_writer.cpp": 41,
+  "cpp/pm4-a740/src/sysmem_3d.cpp": 45,
+  "objc/NativeAdrenoMetalV2/NMV2BinaryArchive.inc": 1,
+  "objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm": 76,
+  "rust/backend-linux-msm/src/lib.rs": 3,
+  "rust/backend-xnu-adreno/src/lib.rs": 7,
+  "rust/backend-xnu-adreno/src/transport.rs": 3,
+  "rust/metal-plan/src/batch_builder.rs": 8,
+  "rust/metal-plan/src/layout.rs": 12,
+  "rust/metal-plan/src/lib.rs": 2,
+  "rust/native-metal-v2-ffi/src/lib.rs": 21,
+  "rust/runner-tablet/src/main.rs": 2,
+  "schema/include/native_metal/command_batch.h": 1
+ },
+ "program": {
+  "cpp/pm4-a740/src/emitter.cpp": 5,
+  "objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm": 24,
+  "objc/NativeAdrenoMetalV2/NativeMetalXR10.h": 1,
+  "rust/backend-xnu-adreno/src/lib.rs": 2
+ },
+ "system build": {
+  "objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm": 1
+ }
+}

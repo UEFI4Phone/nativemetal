@@ -54,6 +54,10 @@ The states are in `tools/progress/features.json`, each with its evidence: a piec
 answer, or a small shader in `tools/progress/shaders`. The script looks the evidence up in the source and stops when it is
 gone. `tools/progress/shader-results.json` holds the compiler's results for those shaders, taken by hand on a Mac.
 
+## Changing the code
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules, mostly about supporting several GPUs and system versions at once.
+
 ## Licence
 
 BSD-2-Clause-Patent, see [LICENSE](LICENSE). Some files are MIT and say so.

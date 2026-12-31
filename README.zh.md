@@ -51,6 +51,10 @@ python3 tools/progress.py
 `tools/progress/shaders` 里的一个小着色器。脚本会去源码里核对，依据不在了就停下来。
 `tools/progress/shader-results.json` 是这些着色器的编译结果，在 Mac 上手动测得。
 
+## 改代码
+
+规则见 [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)，主要讲怎么同时支持不同的 GPU 和系统版本。
+
 ## 许可证
 
 BSD-2-Clause-Patent，见 [LICENSE](LICENSE)。少数文件是 MIT，文件里有注明。
