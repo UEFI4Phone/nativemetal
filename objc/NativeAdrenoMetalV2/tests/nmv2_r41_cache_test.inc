@@ -1,9 +1,28 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // Real AIR compiler, mock XNU transport. No GPU or network required.
+extern "C" void nm_r41_wait_cache_writes();
+extern "C" bool nm_r41_queue_stress(const char *dir);
+static void test_baldur_r41_queue_limits(void) {
+    NSFileManager *fm=[NSFileManager defaultManager];
+    NSString *dir=[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    NSString *shard=[dir stringByAppendingPathComponent:@"aa/7c"];
+    assert([fm createDirectoryAtPath:shard withIntermediateDirectories:YES attributes:nil error:nil]);
+    NSString *limit=[shard stringByAppendingPathComponent:@"quota.nmir3"];
+    assert([fm createFileAtPath:limit contents:nil attributes:nil]);
+    NSFileHandle *handle=[NSFileHandle fileHandleForWritingAtPath:limit];
+    assert(handle);
+    [handle truncateFileAtOffset:128ULL<<20];
+    [handle closeFile];
+    assert(nm_r41_queue_stress(dir.fileSystemRepresentation));
+    assert([[fm attributesOfItemAtPath:limit error:nil] fileSize]==(128ULL<<20));
+    assert([fm removeItemAtPath:dir error:nil]);
+    puts("PASS: R41 disk queue byte/count saturation, existing-file cap, no deletion");
+}
 #if !defined(NM_V2_NO_AIR_COMPILER)
 #include "../NMAirMemoryCache.hpp"
 #include <thread>
 #include <set>
+extern "C" void nm_r41_enqueue_air(const char *, NmAirCacheKey, bool, const NmAirCompiledShader *);
 
 static void test_baldur_r41_air_lru(id<MTLDevice> dev) {
     using namespace nm::air_lru;
@@ -49,8 +68,24 @@ static void test_baldur_r41_air_lru(id<MTLDevice> dev) {
     assert(value && value->bytes>=sizeof(Value)+src.ir3_byte_count);
     assert(src.reflection.binding_count>0u);
     assert(value->shader.reflection.bindings!=src.reflection.bindings);
+    NSFileManager *fm=[NSFileManager defaultManager];
+    NSString *dir=[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    assert([fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil]);
+    std::string path(dir.fileSystemRepresentation);
+    nm_r41_enqueue_air(path.c_str(),a,false,&src);
+    nm_r41_enqueue_air(path.c_str(),a,true,&src);
+    path.assign("no-longer-the-right-directory");
     nm_air_shader_free(&src);
     nm_air_compiler_destroy(compiler);
+    nm_r41_wait_cache_writes();
+    for (int flat=0;flat<=1;++flat) {
+        NmAirCompiledShader disk{};
+        assert(nm_air_cache_load_ex(dir.fileSystemRepresentation,chip,&a,flat,&disk)==NM_AIR_CACHE_HIT);
+        assert(disk.ir3_byte_count==value->shader.ir3_byte_count);
+        assert(memcmp(disk.ir3_bytes,value->shader.ir3_bytes,disk.ir3_byte_count)==0);
+        nm_air_shader_free(&disk);
+    }
+    assert([fm removeItemAtPath:dir error:nil]);
     Cache cache(2,value->bytes*3);
     auto hit = [&](const NmAirCacheKey &k) {
         NmAirCompiledShader out{};

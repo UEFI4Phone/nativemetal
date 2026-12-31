@@ -913,6 +913,7 @@ static std::atomic<uint32_t> sPsoCacheQueries{0};
 static std::atomic<uint32_t> sPsoCacheHits{0};
 static std::atomic<uint32_t> sPsoCacheMisses{0};
 static std::atomic<uint32_t> sPsoCacheStores{0};
+#include "NMShaderDiskQueue.inc"
 #ifdef NM_V2_HOST_TEST
 static std::mutex sHostTestPsoCacheMu;
 static std::string sHostTestPsoCacheDir;
@@ -23924,9 +23925,11 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                             ast = NM_AIR_ERR_BACKEND_UNAVAILABLE;
                         }
                         if (ast == NM_AIR_OK && haveKey) {
-                            if (useRam) nm::air_lru::cache().store(cacheKey, nm::air_lru::clone(compiled));
-                            if (cacheDir)
-                                (void)nm_air_cache_store_ex(cacheDir, &cacheKey, cacheMetalNaming ? 1 : 0, &compiled);
+                            if (useRam || cacheDir) {
+                                auto value = nm::air_lru::clone(compiled);
+                                if (useRam) nm::air_lru::cache().store(cacheKey, value);
+                                if (cacheDir) nm::cache_io::air(cacheDir, cacheKey, cacheMetalNaming != NO, value);
+                            }
                         }
                     }
                     if (inFlight) {
@@ -46349,6 +46352,15 @@ static inline Class nm_v2_device_superclass(void) {
         @"air_lru_bytes": @(nm::air_lru::cache().charged()),
         @"air_lru_entries": @(nm::air_lru::cache().size()),
 #endif
+        @"cache_disk_queued": @(nm::cache_io::stats.queued.load(std::memory_order_relaxed)),
+        @"cache_disk_queue_full": @(nm::cache_io::stats.full.load(std::memory_order_relaxed)),
+        @"cache_disk_quota_skip": @(nm::cache_io::stats.quota.load(std::memory_order_relaxed)),
+        @"cache_disk_errors": @(nm::cache_io::stats.failed.load(std::memory_order_relaxed)),
+        @"cache_disk_stores": @(nm::cache_io::stats.stored.load(std::memory_order_relaxed)),
+        @"cache_air_stores": @(nm::cache_io::stats.airStored.load(std::memory_order_relaxed)),
+        @"cache_pso_hits": @(sPsoCacheHits.load(std::memory_order_relaxed)),
+        @"cache_pso_misses": @(sPsoCacheMisses.load(std::memory_order_relaxed)),
+        @"cache_pso_stores": @(sPsoCacheStores.load(std::memory_order_relaxed)),
         @"gmem_pass_count": @(snap.gmem_pass_count),
         @"sysmem_pass_count": @(snap.sysmem_pass_count),
         @"ubwc_alloc_count": @(snap.ubwc_alloc_count),
@@ -55006,11 +55018,7 @@ static NMV2Function *nm_v2_make_empty_depth_only_fs(id<MTLDevice> device) {
                 }
             }
             if (canStore) {
-                const nm::pso_cache::Status sst = nm::pso_cache::store(
-                    psoCacheDir, psoCacheMetalNaming != NO, psoDiskKey, psoCompilerRev, storeRec);
-                if (sst == nm::pso_cache::Status::Stored) {
-                    sPsoCacheStores.fetch_add(1u, std::memory_order_relaxed);
-                }
+                nm::cache_io::pso(psoCacheDir, psoCacheMetalNaming != NO, psoDiskKey, psoCompilerRev, storeRec);
             }
         }
         const uint32_t q = sPsoCacheQueries.fetch_add(1u, std::memory_order_relaxed) + 1u;
@@ -56317,6 +56325,9 @@ extern "C" void nm_v2_host_test_set_pso_cache_override(const char *dir, int meta
 }
 
 extern "C" void nm_v2_host_test_get_pso_cache_stats(uint32_t *q, uint32_t *hit, uint32_t *miss, uint32_t *store) {
+    // A host assertion about a persisted record is a durability observation.
+    // Never wait on that queue in the application or in nmTelemetrySnapshot.
+    nm::cache_io::drain();
     if (q) *q = sPsoCacheQueries.load(std::memory_order_relaxed);
     if (hit) *hit = sPsoCacheHits.load(std::memory_order_relaxed);
     if (miss) *miss = sPsoCacheMisses.load(std::memory_order_relaxed);
@@ -56324,6 +56335,7 @@ extern "C" void nm_v2_host_test_get_pso_cache_stats(uint32_t *q, uint32_t *hit, 
 }
 
 extern "C" void nm_v2_host_test_reset_pso_cache_stats(void) {
+    nm::cache_io::drain();
     sPsoCacheQueries.store(0u, std::memory_order_relaxed);
     sPsoCacheHits.store(0u, std::memory_order_relaxed);
     sPsoCacheMisses.store(0u, std::memory_order_relaxed);
