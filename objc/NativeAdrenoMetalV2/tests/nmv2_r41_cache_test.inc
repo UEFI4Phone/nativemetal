@@ -131,3 +131,45 @@ static void test_baldur_r41_air_lru(id<MTLDevice> dev) {
     printf("PASS: R41 AIR clone, A840 keys, LRU count/bytes, concurrent clear/store, unload\n");
 }
 #endif
+
+#if !defined(NM_V2_NO_AIR_COMPILER)
+// Multiple independent Metal libraries must not need multiple IR3 compilations.
+// Isolate the cold/writable/restored checks in a new process with a fresh cache directory.
+static void test_baldur_r41_cache_chain(id<MTLDevice> dev) {
+    const uint32_t prev=nm_v2_host_test_set_chip_id(dev,0x44050a01u);
+    auto stat = [&](NSString *key) -> uint64_t {
+        NSDictionary *d=((NSDictionary *(*)(id,SEL))objc_msgSend)(dev,sel_registerName("nmTelemetrySnapshot"));
+        assert(d[key]);
+        return [d[key] unsignedLongLongValue];
+    };
+    auto compile=[&] {
+        @autoreleasepool {
+            dispatch_data_t dd=dispatch_data_create(kNmCounterResolveMetallib,sizeof(kNmCounterResolveMetallib),nil,DISPATCH_DATA_DESTRUCTOR_DEFAULT);
+            NSError *err=nil;
+            id<MTLLibrary> lib=[dev newLibraryWithData:dd error:&err];
+            assert(lib && !err);
+            assert(r40m_compute(dev,lib,@"nm_counter_resolve"));
+        }
+    };
+    const auto ram=stat(@"air_ram_hits"),disk=stat(@"air_disk_hits"),calls=stat(@"air_compile_calls");
+    const auto elapsed=stat(@"air_compile_ns");
+    compile();
+    const auto after=stat(@"air_compile_calls"),afterRam=stat(@"air_ram_hits");
+    compile();
+    nm_r41_wait_cache_writes();
+    if (nm::air_lru::enabled()) {
+        assert(stat(@"air_ram_hits")>afterRam && stat(@"air_compile_calls")==after);
+    }
+    if (getenv("NM_R41_REQUIRE_COLD_RUN")) {
+        assert(after==calls+1 && stat(@"air_compile_ns")>elapsed);
+        assert(stat(@"cache_air_stores") && stat(@"air_disk_hits")==disk);
+        ((void(*)(id,SEL))objc_msgSend)(dev,sel_registerName("unloadShaderCaches"));
+        compile();
+        assert(stat(@"air_disk_hits")==disk+1 && stat(@"air_compile_calls")==after);
+    }
+    printf("PASS: R41 AIR cache chain ram=%llu disk=%llu compiles=%llu compile_ns=%llu\n",
+        (unsigned long long)(stat(@"air_ram_hits")-ram),(unsigned long long)(stat(@"air_disk_hits")-disk),
+        (unsigned long long)(stat(@"air_compile_calls")-calls),(unsigned long long)(stat(@"air_compile_ns")-elapsed));
+    nm_v2_host_test_set_chip_id(dev,prev);
+}
+#endif
