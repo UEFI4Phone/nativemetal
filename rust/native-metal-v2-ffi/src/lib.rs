@@ -6016,6 +6016,98 @@ pub extern "C" fn nm_v2_batch_blit_copy_texture_rotated(
     })
 }
 
+/// Rotated copy of up to two destination rectangles `[x, y, w, h]`, with barriers around it.
+/// `flags`: 1 whole surface, 2 in front of the open render pass, 4 rectangles may change later.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub extern "C" fn nm_v2_batch_blit_rotate_regions(
+    batch: *mut NmV2CommandBatch,
+    src_id: u64,
+    src_gen: u32,
+    src_kind: u16,
+    src_flags: u16,
+    dst_id: u64,
+    dst_gen: u32,
+    dst_kind: u16,
+    dst_flags: u16,
+    width: u32,
+    height: u32,
+    rot_mode: u32,
+    rects: *const [u32; 4],
+    rect_count: u32,
+    flags: u32,
+    out_tag: *mut u32,
+) -> i32 {
+    guard_ffi(|| {
+        if batch.is_null()
+            || src_id == 0
+            || dst_id == 0
+            || rot_mode > 3
+            || rect_count > 2
+            || (rect_count != 0 && rects.is_null())
+            || ((flags & 4) != 0 && out_tag.is_null())
+        {
+            return NM_V2_ERR_INVALID_ARG;
+        }
+        let list: &[[u32; 4]] = if rect_count == 0 {
+            &[]
+        } else {
+            unsafe { core::slice::from_raw_parts(rects, rect_count as usize) }
+        };
+        let b = unsafe { &*batch };
+        let Ok(mut p) = b.plan.lock() else {
+            return NM_V2_ERR_FAULT;
+        };
+        match p.blit_rotate_regions(
+            token_from_raw(src_id, src_gen, src_kind, src_flags),
+            token_from_raw(dst_id, dst_gen, dst_kind, dst_flags),
+            width,
+            height,
+            rot_mode as u8,
+            if (flags & 1) != 0 { None } else { Some(list) },
+            (flags & 2) != 0,
+            (flags & 4) != 0,
+        ) {
+            Ok(tag) => {
+                if !out_tag.is_null() {
+                    unsafe { *out_tag = tag };
+                }
+                NM_V2_OK
+            }
+            Err(_) => NM_V2_ERR_INVALID_ARG,
+        }
+    })
+}
+
+/// Final rectangles for a copy recorded with flag 4; `whole` copies everything, none drops it.
+#[unsafe(no_mangle)]
+pub extern "C" fn nm_v2_batch_set_rotate_regions(
+    batch: *mut NmV2CommandBatch,
+    tag: u32,
+    rects: *const [u32; 4],
+    rect_count: u32,
+    whole: u32,
+) -> i32 {
+    guard_ffi(|| {
+        if batch.is_null() || tag == 0 || rect_count > 2 || (rect_count != 0 && rects.is_null()) {
+            return NM_V2_ERR_INVALID_ARG;
+        }
+        let list: &[[u32; 4]] = if rect_count == 0 {
+            &[]
+        } else {
+            unsafe { core::slice::from_raw_parts(rects, rect_count as usize) }
+        };
+        let b = unsafe { &*batch };
+        let Ok(mut p) = b.plan.lock() else {
+            return NM_V2_ERR_FAULT;
+        };
+        match p.set_blit_rects(tag, if whole != 0 { None } else { Some(list) }) {
+            Ok(()) => NM_V2_OK,
+            Err(_) => NM_V2_ERR_INVALID_ARG,
+        }
+    })
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn nm_v2_batch_bind_compute_pipeline(
     batch: *mut NmV2CommandBatch,

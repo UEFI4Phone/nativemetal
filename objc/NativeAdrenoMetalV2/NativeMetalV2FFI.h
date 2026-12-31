@@ -267,6 +267,18 @@ int32_t nm_v2_batch_blit_copy_texture_rotated(NmV2CommandBatch *batch, uint64_t 
                                               uint16_t src_flags, uint64_t dst_id, uint32_t dst_gen,
                                               uint16_t dst_kind, uint16_t dst_flags, uint32_t width,
                                               uint32_t height, uint32_t rot_mode);
+#define NM_V2_ROTATE_WHOLE 1u
+#define NM_V2_ROTATE_BEFORE_PASS 2u
+#define NM_V2_ROTATE_LATER 4u
+int32_t nm_v2_batch_blit_rotate_regions(NmV2CommandBatch *batch, uint64_t src_id, uint32_t src_gen,
+                                        uint16_t src_kind, uint16_t src_flags, uint64_t dst_id,
+                                        uint32_t dst_gen, uint16_t dst_kind, uint16_t dst_flags,
+                                        uint32_t width, uint32_t height, uint32_t rot_mode,
+                                        const uint32_t (*rects)[4], uint32_t rect_count,
+                                        uint32_t flags, uint32_t *out_tag);
+int32_t nm_v2_batch_set_rotate_regions(NmV2CommandBatch *batch, uint32_t tag,
+                                       const uint32_t (*rects)[4], uint32_t rect_count,
+                                       uint32_t whole);
 int32_t nm_v2_batch_bind_compute_pipeline(NmV2CommandBatch *batch, uint64_t shader_id,
                                           uint32_t shader_gen, uint16_t shader_kind,
                                           uint16_t shader_flags, uint64_t shader_offset,

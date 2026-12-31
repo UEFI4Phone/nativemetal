@@ -16152,7 +16152,69 @@ static void test_baldur_a840_rotation() {
     std::puts("PASS: Baldur A840 A2D 0/90/180/270 GRAS/RB/DST_BR/SCISSOR_BR");
 }
 
+// A partial rotated copy must read exactly the source pixels that a whole copy puts into the
+// same destination rectangle. Walk the window registers instead of trusting the formula twice.
+static void test_baldur_a840_partial_rotation() {
+    constexpr uint64_t gen = 982u;
+    auto from=[](unsigned mode,uint32_t w,uint32_t h,uint32_t u,uint32_t v){
+        // Whole-surface meaning, as confirmed on the tablet in both landscape directions.
+        if(mode==1)return std::pair<uint32_t,uint32_t>{v,h-1u-u};
+        if(mode==2)return std::pair<uint32_t,uint32_t>{w-1u-u,h-1u-v};
+        if(mode==3)return std::pair<uint32_t,uint32_t>{w-1u-v,u};
+        return std::pair<uint32_t,uint32_t>{u,v};
+    };
+    for(unsigned mode=0; mode<4; ++mode) {
+        const uint32_t w=(mode&1u)?2432u:1520u, h=(mode&1u)?1520u:2432u;
+        const uint32_t pitch=(w*4u+255u)&~255u;
+        std::vector<NmResourceDescriptor> ress = {
+            make_res(1,NM_RES_TEXTURE_2D,0x1a9000000ULL,pitch*h,gen,NM_FMT_BGRA8_UNORM,w,h,pitch,NM_LAYOUT_LINEAR),
+            make_res(2,NM_RES_TEXTURE_2D,0x1ab000000ULL,6144u*2432u,gen,NM_FMT_BGRA8_UNORM,1520,2432,6144,NM_LAYOUT_LINEAR),
+        };
+        const uint32_t rects[][4]={{0,0,1520,2432},{0,0,16,16},{1504,2416,16,16},{304,1008,720,64},{17,29,1,1},
+                                   {0,2432,1,1},{1510,0,11,1},{0,0,0,8}};
+        for(const auto &r:rects){
+            uint32_t tail[16]={};
+            std::memcpy(tail+12,r,sizeof(r));
+            std::vector<uint8_t> payload(sizeof(tail));
+            std::memcpy(payload.data(),tail,sizeof(tail));
+            NmCommandRecord c{};
+            c.opcode=NM_CMD_BLIT_COPY_TEXTURE;
+            c.flags=NM_CMD_FLAG_SAFE_SPLIT_POINT|(mode<<NM_CMD_FLAG_BLIT_ROTATE_SHIFT);
+            c.resource_count=2u;
+            c.payload_bytes=sizeof(tail);
+            c.inline_args[0]=ress[0].gpu_addr.va;c.inline_args[1]=ress[1].gpu_addr.va;
+            c.inline_args[2]=w|(uint64_t(h)<<32u);
+            c.inline_args[3]=pitch|(6144ULL<<32u);
+            c.inline_args[4]=uint64_t(NM_FMT_BGRA8_UNORM)|(uint64_t(NM_FMT_BGRA8_UNORM)<<16u)|
+                              (uint64_t(NM_LAYOUT_LINEAR)<<32u)|(uint64_t(NM_LAYOUT_LINEAR)<<48u);
+            auto b=build_batch(gen,{c},ress,{},{},payload);
+            NmPm4EmitConfig cfg{};cfg.chip_id=0x44050a01u;
+            NmPm4SegmentedResult res{};
+            const auto rc=nm_pm4_a740_emit_batch(b.data(),b.size(),gen,&cfg,&res);
+            const bool good=r[2]&&r[3]&&r[0]+r[2]<=1520u&&r[1]+r[3]<=2432u;
+            assert((rc==NM_EMIT_OK)==good);
+            if(!good)continue;
+            std::vector<uint32_t> words(res.words,res.words+res.word_count);
+            auto reg=[&](uint32_t n){uint32_t v=0;assert(::last_reg_value(words,n,&v));return v;};
+            const uint32_t tl=reg(0x8505),br=reg(0x8506);
+            assert(tl==(r[0]|(r[1]<<16u)) && br==((r[0]+r[2]-1u)|((r[1]+r[3]-1u)<<16u)));
+            assert(reg(0x8507)==tl && reg(0x8508)==br);
+            const uint32_t x0=reg(0x8501)>>8,x1=reg(0x8502)>>8,y0=reg(0x8503)>>8,y1=reg(0x8504)>>8;
+            assert(x1<w && y1<h && x0<=x1 && y0<=y1);
+            assert((mode&1u)?(x1-x0+1==r[3]&&y1-y0+1==r[2]):(x1-x0+1==r[2]&&y1-y0+1==r[3]));
+            for(uint32_t v:{0u,r[3]/2u,r[3]-1u})for(uint32_t u:{0u,r[2]/2u,r[2]-1u}){
+                auto inside=from(mode,x1-x0+1u,y1-y0+1u,u,v);
+                auto whole=from(mode,w,h,r[0]+u,r[1]+v);
+                assert(inside.first+x0==whole.first && inside.second+y0==whole.second);
+            }
+            nm_pm4_a740_result_free(&res);
+        }
+    }
+    std::puts("PASS: Baldur A840 partial A2D rotation reads the pixels of the whole one");
+}
+
 int main(int argc, char **argv) {
+    test_baldur_a840_partial_rotation();
     test_baldur_a840_rotation();
     if(argc == 2 && !std::strcmp(argv[1], "--a840-rotation")) return 0;
     test_standalone_scanout();

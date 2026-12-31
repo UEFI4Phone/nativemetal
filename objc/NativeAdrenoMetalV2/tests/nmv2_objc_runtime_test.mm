@@ -7466,6 +7466,358 @@ static void test_baldur_r24_route(id<MTLDevice> dev) {
     puts("PASS: R24 A840 1x passes use SYSMEM without IB2 replay");
 }
 
+extern "C" void nm_v2_host_test_set_rot_owner(BOOL on);
+
+static id<MTLRenderPipelineState> r40_pipeline(id<MTLDevice> dev) {
+    MTLRenderPipelineDescriptor *d = [[MTLRenderPipelineDescriptor alloc] init];
+    d.vertexFunction = make_reflected_function(dev,@"r40_vs",MTLFunctionTypeVertex,NO,0u,NO);
+    d.fragmentFunction = make_reflected_function(dev,@"r40_fs",MTLFunctionTypeFragment,NO,0u,NO);
+    d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
+    id<MTLRenderPipelineState> p = [dev newRenderPipelineStateWithDescriptor:d error:nil];
+    assert(p);
+    return p;
+}
+
+// Runs the real command stream of a buffer on a small model of memory: one cell is 8 x 8 pixels and
+// holds the number of the last draw. `want` is the surface as it would be without a turned copy.
+struct R40Model {
+    static constexpr uint32_t PW=190, PH=304, C=8;
+    unsigned mode=0;
+    uint64_t plane=0;
+    std::map<uint64_t,std::vector<uint32_t>> logical; // by BO address, filled with junk at first
+    std::vector<uint32_t> phys=std::vector<uint32_t>(PW*PH), want=std::vector<uint32_t>(PW*PH);
+    struct Rect {uint32_t x,y,w,h;};
+    // What a draw count means: where it draws and what must be true before it.
+    struct Draw {uint64_t target; Rect r; bool look;};
+    std::map<uint32_t,Draw> draws;
+    std::map<uint64_t,std::vector<uint32_t>> clears; // target -> colors in order
+    std::vector<uint32_t> stamps;                    // plain copies in order
+    std::string story; // what this buffer did, printed when it goes wrong
+    template<class...A> void tell(const char *f,A...a){char b[200];snprintf(b,sizeof(b),f,a...);story+=b;}
+    const char *name(uint64_t va){return va==plane?"surface":logical.empty()||va==logical.begin()->first?"first":"second";}
+    uint32_t seenDraws=0, seenClears=0, looks=0, outs=0, backs=0;
+    uint64_t outCells=0, backCells=0;
+    static uint32_t cell(uint32_t mode,uint32_t lx,uint32_t ly){
+        const uint32_t px=mode==1?PW-1-ly:ly, py=mode==1?lx:PH-1-lx;
+        return py*PW+px;
+    }
+    std::vector<uint32_t> &log(uint64_t va){
+        auto &v=logical[va];
+        if(v.empty()){v.resize(PW*PH);for(uint32_t i=0;i<v.size();++i)v[i]=0xdead0000u+i;}
+        return v;
+    }
+    void put(uint64_t target,Rect r,uint32_t value){
+        if(target)tell("  gpu: %s %u,%u %ux%u = %x\n",name(target),r.x,r.y,r.w,r.h,value);
+        if(target==plane){
+            for(uint32_t y=r.y;y<r.y+r.h;++y)for(uint32_t x=r.x;x<r.x+r.w;++x)phys[y*PW+x]=want[y*PW+x]=value;
+        } else if(target) {
+            auto &v=log(target);
+            for(uint32_t y=r.y;y<r.y+r.h;++y)for(uint32_t x=r.x;x<r.x+r.w;++x){v[y*PH+x]=value;want[cell(mode,x,y)]=value;}
+        }
+    }
+    void same(const char *when){
+        for(uint32_t i=0;i<phys.size();++i)if(phys[i]!=want[i]){
+            fputs(story.c_str(),stderr);
+            fprintf(stderr,"R40 %s: cell %u,%u is %x, not %x (mode %u)\n",when,i%PW,i/PW,phys[i],want[i],mode);
+            assert(false && "surface differs");
+        }
+    }
+    void run(const std::vector<uint32_t> &w,uint32_t count){
+        std::map<uint32_t,uint32_t> reg;
+        auto blit=[&]{
+            const uint32_t cntl=reg[0x8c00], rot=cntl&7u;
+            const uint64_t dst=reg[0x8c18]|(uint64_t(reg[0x8c19])<<32), src=reg[0xb2c2]|(uint64_t(reg[0xb2c3])<<32);
+            const uint32_t tl=reg[0x8505],br=reg[0x8506];
+            const uint32_t x0=tl&0xffff,y0=tl>>16,x1=(br&0xffff)+1,y1=(br>>16)+1;
+            const bool toPlane=dst==plane, toLog=logical.count(dst)!=0;
+            if(!toPlane && !toLog)return;
+            if(cntl&0x80u){
+                auto &q=clears[dst];assert(!q.empty() && !x0 && !y0);
+                put(dst,{0,0,x1/C,y1/C},q.front());q.erase(q.begin());++seenClears;
+                return;
+            }
+            if(!rot){
+                assert(src!=plane && !logical.count(src)); // the stamp itself or a staging copy of it
+                assert(!stamps.empty() && !((x0|y0|x1|y1)%C));
+                put(dst,{x0/C,y0/C,(x1-x0)/C,(y1-y0)/C},stamps.front());stamps.erase(stamps.begin());
+                return;
+            }
+            const uint32_t sx0=reg[0x8501]>>8,sx1=(reg[0x8502]>>8)+1,sy0=reg[0x8503]>>8,sy1=(reg[0x8504]>>8)+1;
+            assert(!((x0|y0|x1|y1|sx0|sy0|sx1|sy1)%C) && sx1-sx0==y1-y0 && sy1-sy0==x1-x0);
+            const uint32_t cw=(x1-x0)/C,ch=(y1-y0)/C;
+            const uint64_t other=toPlane?src:dst;
+            tell("  gpu: %s -> %s at %u,%u %ux%u\n",name(src),name(dst),x0/C,y0/C,(x1-x0)/C,(y1-y0)/C);
+            assert((toPlane?src!=plane:src==plane) && logical.count(other));
+            auto &l=log(other);
+            for(uint32_t v=0;v<ch;++v)for(uint32_t u=0;u<cw;++u){
+                const uint32_t sx=sx0/C+(rot==1?v:ch-1-v), sy=sy0/C+(rot==1?cw-1-u:u);
+                const uint32_t dx=x0/C+u, dy=y0/C+v;
+                if(toPlane)phys[dy*PW+dx]=l[sy*PH+sx];
+                else l[dy*PH+dx]=phys[sy*PW+sx];
+            }
+            if(toPlane){assert(rot==(mode==1?1u:3u));++outs;outCells+=uint64_t(cw)*ch;}
+            else {assert(rot==(mode==1?3u:1u));++backs;backCells+=uint64_t(cw)*ch;}
+        };
+        for(uint32_t i=0;i<count;){
+            const uint32_t h=w[i],type=h>>28,n=type==4?h&0x7fu:h&0x7fffu;
+            assert((type==4||type==7) && i+1+n<=count);
+            const uint32_t op=(h>>16)&0x7f;
+            if(type==4)for(uint32_t k=0;k<n;++k)reg[((h>>8)&0x3ffff)+k]=w[i+1+k];
+            else if(op==CP_CONTEXT_REG_BUNCH)for(uint32_t k=0;k<n;k+=2)reg[w[i+1+k]]=w[i+2+k];
+            else if(op==CP_BLIT)blit();
+            else if(op==0x38){
+                auto it=draws.find(w[i+3]);assert(it!=draws.end());
+                if(it->second.look){tell("  gpu: read %x\n",it->first);same("read inside the buffer");++looks;}
+                put(it->second.target,it->second.r,it->first);
+                ++seenDraws;
+            }
+            else if(op==0x33){ // CP_EXEC_CS: the width in groups is the number
+                auto it=draws.find(w[i+2]);assert(it!=draws.end());
+                put(it->second.target,it->second.r,it->first);
+                ++seenDraws;
+            }
+            i+=1+n;
+        }
+    }
+};
+
+extern "C" uint64_t nm_host_texture_va(id);
+static uint64_t r40_logical_va(id<MTLTexture> t) {
+    const uint64_t va=nm_host_texture_va(t);
+    assert(va);
+    return va;
+}
+
+static void test_baldur_r40_rot_area(id<MTLDevice> dev) {
+    const uint32_t prev=nm_v2_host_test_set_chip_id(dev,0x44050a01u);
+    id<MTLCommandQueue> q=[dev newCommandQueue];
+    id<MTLRenderPipelineState> pipe=r40_pipeline(dev);
+    auto *od=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:64 height:64 mipmapped:NO];
+    od.storageMode=MTLStorageModePrivate;od.usage=MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead;
+    id<MTLTexture> off=[dev newTextureWithDescriptor:od];
+    od.width=2432;od.height=2432;
+    id<MTLTexture> stamp=[dev newTextureWithDescriptor:od];
+    id<MTLComputePipelineState> cp=[dev newComputePipelineStateWithFunction:
+        make_synthetic_ir3_function(dev,@"r40_cs",MTLFunctionTypeKernel) error:nil];
+    assert(cp);
+    auto wrap=[&](IOSurfaceRef s,unsigned mode,MTLTextureUsage more=0)->id<MTLTexture>{
+        auto *d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                 width:mode?2432:1520 height:mode?1520:2432 mipmapped:NO];
+        d.storageMode=MTLStorageModeShared;d.usage=MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead|more;
+        if(mode)((void (*)(id,SEL,NSUInteger))objc_msgSend)(d,sel_registerName("setRotation:"),mode);
+        id<MTLTexture> t=[dev newTextureWithDescriptor:d iosurface:s plane:0];assert(t);
+        return t;
+    };
+    std::vector<uint32_t> words(1u<<18);
+    auto finish=[&](id<MTLCommandBuffer> cb,R40Model &m){
+        [cb commit];[cb waitUntilCompleted];
+        if(cb.error)fprintf(stderr,"R40: %s\n",cb.error.localizedDescription.UTF8String);
+        assert(!cb.error);
+        uint32_t n=0;
+        assert(nm_v2_host_test_emit_last_batch_pm4(dev,words.data(),(uint32_t)words.size(),&n));
+        m.run(words,n);
+        m.same("after the buffer");
+    };
+    auto pass=[&](id<MTLCommandBuffer> cb,id<MTLTexture> t,MTLLoadAction load){
+        auto *rp=[MTLRenderPassDescriptor renderPassDescriptor];
+        rp.colorAttachments[0].texture=t;rp.colorAttachments[0].loadAction=load;
+        rp.colorAttachments[0].storeAction=MTLStoreActionStore;
+        id<MTLRenderCommandEncoder> e=[cb renderCommandEncoderWithDescriptor:rp];assert(e);
+        [e setRenderPipelineState:pipe];
+        return e;
+    };
+    const uint32_t C=R40Model::C;
+    uint32_t tag=3;
+    auto draw=[&](id<MTLRenderCommandEncoder> e,R40Model &m,uint64_t target,R40Model::Rect r,bool look){
+        ++tag;
+        if(target)[e setScissorRect:MTLScissorRect{r.x*C,r.y*C,r.w*C,r.h*C}];
+        m.draws[tag]={target,r,look};
+        [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:tag];
+    };
+
+    // 1. The steady state of a compositor: small changes cost small copies, nothing is copied back.
+    for(unsigned mode:{1u,3u}) for(BOOL owner:{YES,NO}) @autoreleasepool {
+        nm_v2_host_test_set_rot_owner(owner);
+        IOSurfaceRef s=create_test_swapchain_iosurface(1520,2432,6144);
+        id<MTLTexture> t=wrap(s,mode);
+        R40Model m;m.mode=mode;
+        uint32_t none=0;m.plane=nm_host_rot_state([q commandBuffer],t,&none,&none,0,nullptr);
+        const uint64_t va=r40_logical_va(t);(void)m.log(va);
+        auto frame=[&](std::initializer_list<R40Model::Rect> rects,uint32_t passes=1){
+            m.outs=m.backs=0;m.outCells=m.backCells=0;
+            id<MTLCommandBuffer> cb=[q commandBuffer];
+            for(uint32_t k=0;k<passes;++k){
+                auto e=pass(cb,t,MTLLoadActionDontCare);
+                for(auto r:rects)draw(e,m,va,r,false);
+                [e endEncoding];
+            }
+            finish(cb,m);
+        };
+        const uint64_t all=uint64_t(R40Model::PW)*R40Model::PH;
+        frame({{10,20,10,4}});
+        // 10 x 4 cells become 10 x 4 on a 2-cell grid.
+        assert(m.outs==1 && m.outCells==40 && m.backs==1 && m.backCells==(owner?40:all));
+        frame({{10,20,10,4}});
+        assert(m.outs==1 && m.outCells==40 && m.backs==1 && m.backCells==all); // pays once
+        for(int k=0;k<3;++k){
+            frame({{10,20,10,4}},4);
+            assert(m.outs==1 && m.outCells==40 && m.backs==(owner?0u:1u));
+        }
+        frame({{0,0,20,20},{200,100,60,60}});
+        assert(m.outs==2 && m.outCells==400+3600 && m.backs==(owner?0u:1u));
+        frame({{0,0,304,190}});
+        assert(m.outs==1 && m.outCells==all && m.backs==(owner?0u:1u));
+        // Nothing drawn: nothing moves.
+        { id<MTLCommandBuffer> cb=[q commandBuffer];auto e=pass(cb,t,MTLLoadActionLoad);[e endEncoding];
+          m.outs=m.backs=0;finish(cb,m);assert(!m.outs && m.backs==(owner?0u:1u)); }
+        // Someone else changed the surface: one full copy back, then none again.
+        IOSurfaceLock(s,0,nullptr);IOSurfaceUnlock(s,0,nullptr);
+        for(auto &v:m.phys)v=0x7777;
+        m.want=m.phys;
+        frame({{4,4,4,4}});assert(m.backs==1);
+        for(int k=0;k<2;++k){frame({{4,4,4,4}});assert(m.backs==(owner?0u:1u));}
+        // So does the CPU, through any texture of the surface.
+        { std::vector<uint32_t> px(64,0x5555u);id<MTLTexture> up=wrap(s,0);
+          [up replaceRegion:MTLRegionMake2D(0,0,8,8) mipmapLevel:0 withBytes:px.data() bytesPerRow:32];
+          m.phys[0]=m.want[0]=0x5555u;
+          frame({{4,4,4,4}});assert(m.backs==1); }
+        // A failed buffer ends the trust as well.
+        { id<MTLCommandBuffer> bad=[q commandBuffer];auto e=[bad blitCommandEncoder];
+          id<MTLBuffer> small=[dev newBufferWithLength:64 options:MTLResourceStorageModeShared];
+          [e copyFromTexture:t sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0) sourceSize:MTLSizeMake(640,640,1)
+             toBuffer:small destinationOffset:0 destinationBytesPerRow:2560 destinationBytesPerImage:2560*640];
+          [e endEncoding];[bad commit];[bad waitUntilCompleted];
+          if(bad.error){frame({{4,4,4,4}});assert(m.backs==1);} else fprintf(stderr,"R40: the bad copy was accepted\n"); }
+        fprintf(stderr,"R40 mode=%u owner=%d steady state ok\n",mode,owner);
+        CFRelease(s);
+    }
+
+    // Joining rectangles for the way out can enclose pixels that no pass asked for: they have to be right too.
+    for(unsigned mode:{1u,3u}) for(BOOL owner:{YES,NO}) @autoreleasepool {
+        nm_v2_host_test_set_rot_owner(owner);
+        IOSurfaceRef s=create_test_swapchain_iosurface(1520,2432,6144);
+        id<MTLTexture> t=wrap(s,mode),up=wrap(s,0);
+        R40Model m;m.mode=mode;
+        uint32_t none=0;m.plane=nm_host_rot_state([q commandBuffer],t,&none,&none,0,nullptr);
+        const uint64_t va=r40_logical_va(t);(void)m.log(va);
+        id<MTLCommandBuffer> cb=[q commandBuffer];
+        auto e=pass(cb,t,MTLLoadActionLoad);
+        draw(e,m,va,{266,92,2,48},false);
+        [e endEncoding];
+        e=pass(cb,off,MTLLoadActionClear);[e setFragmentTexture:up atIndex:0];draw(e,m,0,{0,0,1,1},true);[e endEncoding];
+        for(R40Model::Rect r:{R40Model::Rect{224,120,24,54},{194,94,60,46}}){
+            e=pass(cb,t,MTLLoadActionLoad);draw(e,m,va,r,false);[e endEncoding];
+        }
+        for(auto &v:m.phys)v=0x7777;
+        m.want=m.phys; // what was on the surface before
+        finish(cb,m);
+        CFRelease(s);
+    }
+
+    // 2. Random buffers: turned and upright views of one surface, reads in between, clears, copies,
+    // events, new wrappers and foreign writes. The surface must always equal the ideal one.
+    uint32_t seed=0x40a5u;
+    if(const char *more=getenv("NMV2_ROT_SEED"))seed=uint32_t(strtoul(more,nullptr,0))*2654435761u|1u;
+    auto rnd=[&](uint32_t n){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed%n;};
+    uint64_t outs=0,backs=0,outCells=0,backCells=0,looks=0,buffers=0,targets=0;
+    for(unsigned round=0;round<36;++round) @autoreleasepool {
+        const unsigned mode=round&1?1u:3u;
+        const BOOL owner=(round&2)!=0;
+        nm_v2_host_test_set_rot_owner(owner);
+        IOSurfaceRef s=create_test_swapchain_iosurface(1520,2432,6144);
+        const bool rw=round%4==1; // shaders write the first wrapper
+        const MTLTextureUsage more=rw?MTLTextureUsageShaderWrite:0;
+        id<MTLTexture> t=wrap(s,mode,more),up=wrap(s,0),t2=wrap(s,mode);
+        R40Model m;m.mode=mode;
+        uint32_t none=0;m.plane=nm_host_rot_state([q commandBuffer],t,&none,&none,0,nullptr);
+        assert(r40_logical_va(up)==m.plane);
+        uint64_t va=r40_logical_va(t);(void)m.log(va);
+        const uint64_t va2=r40_logical_va(t2);(void)m.log(va2);
+        id<MTLEvent> ev=[dev newEvent];
+        for(unsigned f=0;f<24;++f) @autoreleasepool {
+            if(rnd(9)==0){ // another wrapper of the same surface; its own pixels start as junk
+                t=wrap(s,mode,more);m.logical.erase(va);va=r40_logical_va(t);m.logical.erase(va);(void)m.log(va);
+            }
+            if(rnd(9)==0){
+                IOSurfaceLock(s,0,nullptr);IOSurfaceUnlock(s,0,nullptr);
+                const uint32_t v=0x70000u+f;
+                for(uint32_t i=0;i<m.phys.size();i+=3)m.phys[i]=m.want[i]=v;
+            }
+            id<MTLCommandBuffer> cb=[q commandBuffer];
+            const unsigned steps=1+rnd(6);
+            m.story.clear();m.tell("buffer %u.%u owner=%d\n",round,f,owner);
+            for(unsigned k=0;k<steps;++k){
+                const unsigned what=rnd(rw?18:14);
+                const bool second=round%3==0 && rnd(3)==0;
+                m.tell("step %u: kind %u%s\n",k,what,second?" second wrapper":"");
+                if(what>=14){
+                    R40Model::Rect r{};
+                    r.w=1+rnd(40);r.h=1+rnd(40);r.x=rnd(R40Model::PH-r.w+1);r.y=rnd(R40Model::PW-r.h+1);
+                    if(what<16){
+                        ++tag;m.draws[tag]={va,r,false};
+                        auto e=[cb computeCommandEncoder];[e setComputePipelineState:cp];[e setTexture:t atIndex:0];
+                        [e dispatchThreadgroups:MTLSizeMake(tag,1,1) threadsPerThreadgroup:MTLSizeMake(1,1,1)];
+                        [e endEncoding];
+                    } else {
+                        auto e=pass(cb,off,MTLLoadActionClear);
+                        [e setFragmentTexture:t atIndex:0];
+                        ++tag;m.draws[tag]={va,r,false};
+                        [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:tag];
+                        [e endEncoding];
+                    }
+                } else if(what>=12){
+                    auto e=[cb blitCommandEncoder];
+                    const uint32_t w=1+rnd(190),h=1+rnd(190);
+                    m.stamps.push_back(0x200000u+(++tag));
+                    [e copyFromTexture:stamp sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0)
+                            sourceSize:MTLSizeMake(w*C,h*C,1) toTexture:what==12?(second?t2:t):up
+                      destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0,0,0)];
+                    [e endEncoding];
+                } else if(what<6 || what==11){
+                    const bool upright=what==5;
+                    const uint32_t W=upright?R40Model::PW:R40Model::PH,H=upright?R40Model::PH:R40Model::PW;
+                    const uint64_t to=upright?m.plane:second?va2:va;
+                    const unsigned l=rnd(8);
+                    const MTLLoadAction load=l==0?MTLLoadActionClear:l<4?MTLLoadActionDontCare:MTLLoadActionLoad;
+                    if(load==MTLLoadActionClear)m.clears[to].push_back(0x100000u+(++tag));
+                    auto e=pass(cb,upright?up:second?t2:t,load);
+                    for(unsigned n=rnd(4);n;--n){
+                        const uint32_t big=rnd(3)?24:W;
+                        R40Model::Rect r{};
+                        r.w=1+rnd(big<W?big:W);r.h=1+rnd(big<H?big:H);
+                        r.x=rnd(W-r.w+1);r.y=rnd(H-r.h+1);
+                        draw(e,m,to,r,false);++targets;
+                    }
+                    [e endEncoding];
+                } else if(what<10){
+                    auto e=pass(cb,off,MTLLoadActionClear);
+                    [e setFragmentTexture:what&1?(second||rw?t2:t):up atIndex:0];
+                    draw(e,m,0,{0,0,1,1},true);
+                    [e endEncoding];
+                } else {
+                    [cb encodeSignalEvent:ev value:++tag];
+                    auto e=pass(cb,off,MTLLoadActionClear);
+                    draw(e,m,0,{0,0,1,1},true); // everything drawn so far is visible to the waiter
+                    [e endEncoding];
+                }
+            }
+            finish(cb,m);++buffers;
+            for(auto &c:m.clears)assert(c.second.empty() && "a clear was lost");
+            assert(m.stamps.empty() && "a copy was lost");
+            assert(m.seenDraws==m.draws.size());
+        }
+        outs+=m.outs;backs+=m.backs;outCells+=m.outCells;backCells+=m.backCells;looks+=m.looks;
+        CFRelease(s);
+    }
+    nm_v2_host_test_set_rot_owner(NO);
+    fprintf(stderr,"R40 random: %llu buffers, %llu turned/upright draws, %llu reads; out %llu copies %.1f%%, back %llu copies %.1f%% of a full surface each\n",
+            (unsigned long long)buffers,(unsigned long long)targets,(unsigned long long)looks,
+            (unsigned long long)outs,outs?100.0*outCells/(outs*57760.0):0.0,
+            (unsigned long long)backs,backs?100.0*backCells/(backs*57760.0):0.0);
+    nm_v2_host_test_set_chip_id(dev,prev);
+    puts("PASS: R40 changed-area rotation equals drawing on the surface itself");
+}
+
 static void test_baldur_r21_stored(id<MTLDevice> dev) {
     auto prev=nm_v2_host_test_set_chip_id(dev,0x44050a01u);
     auto q=[dev newCommandQueue];
@@ -7506,7 +7858,7 @@ static void test_baldur_r21_stored(id<MTLDevice> dev) {
             };
             if(passes) {
                 auto e=begin(root,MTLLoadActionClear);assert(e);[e endEncoding];
-                check(1,0,-1,false);
+                check(0,0,-1,false); // r40: stored when something reads the surface or the buffer ends
             }
             for(int child:{0,1,2}){
                 auto e=begin(rt,MTLLoadActionClear);assert(e);
@@ -7520,7 +7872,10 @@ static void test_baldur_r21_stored(id<MTLDevice> dev) {
             [c dispatchThreadgroups:MTLSizeMake(1,1,1) threadsPerThreadgroup:MTLSizeMake(1,1,1)];
             [c endEncoding];assert(!cb.error);check(passes?1:0,0,1,true);
             if(passes==2){
-                auto e=begin(root,MTLLoadActionLoad);assert(e);[e endEncoding];check(2,0,-1,false);
+                auto e=begin(root,MTLLoadActionLoad);assert(e);
+                [e setRenderPipelineState:pipe];
+                [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+                [e endEncoding];check(1,0,-1,false);
             }
             [cb commit];[cb waitUntilCompleted];assert(!cb.error);
             check(passes,passes?1:0,-1,false);
@@ -7574,11 +7929,22 @@ static void test_baldur_a840_frontend(id<MTLDevice> dev) {
             auto actual = extract_a2d_blt_cntl_nonzero_rotates(words.data(), count);
             assert(actual == expected);
         };
-        run_single_pass(q, rotated, MTLLoadActionLoad);
+        id<MTLRenderPipelineState> pipe=r40_pipeline(dev);
+        auto drawOnce=[&](id<MTLTexture> t,MTLLoadAction load){
+            id<MTLCommandBuffer> cb=[q commandBuffer];
+            auto *rp=[MTLRenderPassDescriptor renderPassDescriptor];
+            rp.colorAttachments[0].texture=t;rp.colorAttachments[0].loadAction=load;
+            rp.colorAttachments[0].storeAction=MTLStoreActionStore;
+            id<MTLRenderCommandEncoder> enc=[cb renderCommandEncoderWithDescriptor:rp];assert(enc);
+            [enc setRenderPipelineState:pipe];
+            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+            [enc endEncoding];[cb commit];[cb waitUntilCompleted];assert(!cb.error);
+        };
+        drawOnce(rotated, MTLLoadActionLoad);
         assert(nm_v2_host_test_texture_gpu_rot_stats(rotated, &rot, &initialized, &reverseCount, nullptr));
         assert(initialized && reverseCount == 1u);
         checkTurns({ROTATE_270, ROTATE_90});
-        run_single_pass(q, rotated, MTLLoadActionLoad);
+        drawOnce(rotated, MTLLoadActionLoad);
         checkTurns({ROTATE_270, ROTATE_90});
         assert(nm_v2_host_test_texture_gpu_rot_stats(rotated, &rot, &initialized, &reverseCount, nullptr));
         assert(initialized && reverseCount == 2u);
@@ -7589,11 +7955,13 @@ static void test_baldur_a840_frontend(id<MTLDevice> dev) {
             rp.colorAttachments[0].loadAction=MTLLoadActionDontCare;
             rp.colorAttachments[0].storeAction=MTLStoreActionStore;
             id<MTLRenderCommandEncoder> enc=[cb renderCommandEncoderWithDescriptor:rp];assert(enc);
+            [enc setRenderPipelineState:pipe];
             [enc setScissorRect:MTLScissorRect{17,29,120,40}];
+            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
             [enc endEncoding];
         }
         [cb commit];[cb waitUntilCompleted];assert(!cb.error);
-        checkTurns({ROTATE_270, ROTATE_90, ROTATE_90}); // one publication per encoder
+        checkTurns({ROTATE_270, ROTATE_90}); // r40: both encoders share one publication
         assert(nm_v2_host_test_texture_gpu_rot_stats(rotated,&rot,&initialized,&reverseCount,nullptr));
         assert(reverseCount==3u);
         // Verify that a prior buffer write is sealed before this CB begins a render pass.
@@ -7611,7 +7979,7 @@ static void test_baldur_a840_frontend(id<MTLDevice> dev) {
         @autoreleasepool {
             id<MTLTexture> dc=[dev newTextureWithDescriptor:d iosurface:panel plane:0];
             assert(dc);
-            run_single_pass(q,dc,MTLLoadActionDontCare);
+            drawOnce(dc,MTLLoadActionDontCare);
             checkTurns({ROTATE_270, ROTATE_90});
         }
         SEL setter = sel_registerName("setRotation:");
@@ -9851,6 +10219,7 @@ int main() {
         NMV2_RUN_TEST(test_baldur_r24_route, dev);
         NMV2_RUN_TEST(test_baldur_r23_gmem, dev);
         NMV2_RUN_TEST(test_baldur_r21_stored, dev);
+        NMV2_RUN_TEST(test_baldur_r40_rot_area, dev);
         NMV2_RUN_TEST(test_baldur_r20_descriptor, dev);
         NMV2_RUN_TEST(test_baldur_a840_frontend, dev);
         NMV2_RUN_TEST(test_baldur_async_snapshot, dev);

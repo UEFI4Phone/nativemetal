@@ -45,8 +45,11 @@ static bool fr_desktop() {
 static uint32_t a840_default_route() {
     static const uint32_t route = [] {
         const char *e = std::getenv("BALDUR_A840_ROUTE");
-        return e && e[0] >= '0' && e[0] < char('0' + nm::pm4::NM_A840_ROUTE_COUNT) && !e[1]
-            ? uint32_t(e[0] - '0') : uint32_t(nm::pm4::NM_A840_ROUTE_DIRECT);
+        if (e && e[0] >= '0' && e[0] < char('0' + nm::pm4::NM_A840_ROUTE_COUNT) && !e[1]) return uint32_t(e[0] - '0');
+#if defined(__APPLE__)
+        if (nm_baldur_tiled_app(getprogname())) return uint32_t(nm::pm4::NM_A840_ROUTE_LRZ);
+#endif
+        return uint32_t(nm::pm4::NM_A840_ROUTE_DIRECT);
     }();
     return route;
 }
@@ -10959,6 +10962,26 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 if (cmd.payload_bytes >= sizeof(ExplicitCopyUbwc)) {
                     std::memcpy(&ex_cu, payload_base + cmd.payload_offset, sizeof(ex_cu));
                 }
+                // Optional destination rectangle (x, y, w, h) after the UBWC words. The source
+                // window is the same area turned back; whole-surface copies keep both windows full.
+                uint32_t part[4] = {0u, 0u, dst_w, dst_h};
+                if (cmd.payload_bytes >= sizeof(ExplicitCopyUbwc) + sizeof(part)) {
+                    std::memcpy(part, payload_base + cmd.payload_offset + sizeof(ex_cu), sizeof(part));
+                    if (part[2] == 0u || part[3] == 0u || part[0] >= dst_w || part[1] >= dst_h ||
+                        part[2] > dst_w - part[0] || part[3] > dst_h - part[1] ||
+                        src_ubwc || dst_ubwc || src_bc_alias != NM_FMT_NONE) {
+                        return NM_EMIT_FAIL(NM_EMIT_ERR_INVALID_ARGUMENT);
+                    }
+                }
+                uint32_t src_x = part[0], src_y = part[1], src_w = part[2], src_h = part[3];
+                if (rot_mode == 1u) {
+                    src_x = part[1]; src_y = height - part[0] - part[2];
+                } else if (rot_mode == 2u) {
+                    src_x = width - part[0] - part[2]; src_y = height - part[1] - part[3];
+                } else if (rot_mode == 3u) {
+                    src_x = width - part[1] - part[3]; src_y = part[0];
+                }
+                if (rot_mode & 1u) std::swap(src_w, src_h);
                 uint64_t src_pixel_va = src_va;
                 uint64_t src_flag_va = src_va;
                 uint64_t dst_pixel_va = dst_va;
@@ -11153,8 +11176,8 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 st = writer.emit_pkt4(REG_A6XX_RB_A2D_DEST_FLAG_BUFFER_BASE, dst_flag_words, 3);
                 if (st != NM_EMIT_OK) return st;
 
-                const auto tl = GRAS_A2D_DEST_TL(A7XX, .x = 0, .y = 0);
-                const auto br = GRAS_A2D_DEST_BR(A7XX, .x = dst_w - 1, .y = dst_h - 1);
+                const auto tl = GRAS_A2D_DEST_TL(A7XX, .x = part[0], .y = part[1]);
+                const auto br = GRAS_A2D_DEST_BR(A7XX, .x = part[0] + part[2] - 1, .y = part[1] + part[3] - 1);
                 const uint32_t rect[2] = {
                     static_cast<uint32_t>(tl.value),
                     static_cast<uint32_t>(br.value),
@@ -11164,16 +11187,16 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
 
                 const auto sx0 = GRAS_A2D_SRC_XMIN(A7XX, .gras_a2d_src_xmin = 0);
                 const uint32_t src_win[4] = {
-                    0,
-                    static_cast<uint32_t>((width - 1) << 8),
-                    0,
-                    static_cast<uint32_t>((height - 1) << 8),
+                    src_x << 8,
+                    (src_x + src_w - 1) << 8,
+                    src_y << 8,
+                    (src_y + src_h - 1) << 8,
                 };
                 st = writer.emit_pkt4(sx0.reg, src_win, 4);
                 if (st != NM_EMIT_OK) return st;
 
-                const auto sc_tl = GRAS_A2D_SCISSOR_TL(A7XX, .x = 0, .y = 0);
-                const auto sc_br = GRAS_A2D_SCISSOR_BR(A7XX, .x = dst_w - 1, .y = dst_h - 1);
+                const auto sc_tl = GRAS_A2D_SCISSOR_TL(A7XX, .x = part[0], .y = part[1]);
+                const auto sc_br = GRAS_A2D_SCISSOR_BR(A7XX, .x = part[0] + part[2] - 1, .y = part[1] + part[3] - 1);
                 const uint32_t scissor[2] = {
                     static_cast<uint32_t>(sc_tl.value),
                     static_cast<uint32_t>(sc_br.value),

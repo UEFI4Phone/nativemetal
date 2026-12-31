@@ -362,6 +362,34 @@ impl PlanArenas {
     }
 }
 
+/// Most rectangles one rotated copy can carry.
+const BLIT_RECTS: usize = 2;
+const BLIT_ALL: u8 = 0xff;
+
+fn pack_blit_rects(
+    width: u32,
+    height: u32,
+    rot_mode: u8,
+    rects: Option<&[[u32; 4]]>,
+) -> Result<(u8, [[u16; 4]; BLIT_RECTS]), PlanError> {
+    let mut out = [[0u16; 4]; BLIT_RECTS];
+    let Some(rects) = rects else {
+        return Ok((BLIT_ALL, out));
+    };
+    let (dw, dh) = if rot_mode & 1 == 1 { (height, width) } else { (width, height) };
+    if rects.len() > BLIT_RECTS || dw > 0xffff || dh > 0xffff {
+        return Err(EmitStatus::InvalidArgument.into());
+    }
+    for (o, r) in out.iter_mut().zip(rects) {
+        let [x, y, w, h] = *r;
+        if w == 0 || h == 0 || x >= dw || y >= dh || w > dw - x || h > dh - y {
+            return Err(EmitStatus::BoundsOverflow.into());
+        }
+        *o = [x as u16, y as u16, w as u16, h as u16];
+    }
+    Ok((rects.len() as u8, out))
+}
+
 /// One recorded encoder command. `Copy` and small: variable-length or large payloads live in the
 /// owning plan's `PlanArenas` and are referenced by index / `ArenaRange`.
 #[derive(Debug, Clone, Copy)]
@@ -531,6 +559,13 @@ enum PlannedOp {
         width: u32,
         height: u32,
         rot_mode: u8,
+        /// Destination rectangles; `BLIT_ALL` copies the whole surface, 0 emits nothing.
+        rect_count: u8,
+        /// Memory barrier before and after the copy (only when something is copied).
+        fenced: bool,
+        /// Non-zero while the front end may still change the rectangles.
+        tag: u32,
+        rects: [[u16; 4]; BLIT_RECTS],
     },
     BlitCopyBufferToTexture {
         src_buf: NmResourceToken,
@@ -3139,7 +3174,100 @@ impl CommandPlan {
             width,
             height,
             rot_mode: rot_mode & 3,
+            rect_count: BLIT_ALL,
+            fenced: false,
+            tag: 0,
+            rects: [[0; 4]; BLIT_RECTS],
         });
+    }
+
+    /// Rotated copy limited to destination rectangles, surrounded by memory barriers.
+    /// `before_pass` places it in front of the open render pass, like
+    /// `blit_copy_buffer_before_active_pass`. `rects: None` copies everything.
+    /// With `later` the rectangles may still be replaced through `set_blit_rects`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn blit_rotate_regions(
+        &mut self,
+        src: NmResourceToken,
+        dst: NmResourceToken,
+        width: u32,
+        height: u32,
+        rot_mode: u8,
+        rects: Option<&[[u32; 4]]>,
+        before_pass: bool,
+        later: bool,
+    ) -> Result<u32, PlanError> {
+        static NEXT_TAG: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(1);
+        let (rect_count, rects) = pack_blit_rects(width, height, rot_mode, rects)?;
+        let tag = if later {
+            match NEXT_TAG.fetch_add(1, core::sync::atomic::Ordering::Relaxed) {
+                0 => NEXT_TAG.fetch_add(1, core::sync::atomic::Ordering::Relaxed),
+                t => t,
+            }
+        } else {
+            0
+        };
+        self.explicit_leases.add(src, ACCESS_READ);
+        self.explicit_leases.add(dst, ACCESS_WRITE);
+        let op = PlannedOp::BlitCopyTexture {
+            src,
+            dst,
+            width,
+            height,
+            rot_mode: rot_mode & 3,
+            rect_count,
+            fenced: true,
+            tag,
+            rects,
+        };
+        let mut at = self.ops.len();
+        if self.active_pass_id != 0 {
+            if !before_pass {
+                return Err(PlanError::PassAlreadyOpen(self.active_pass_id));
+            }
+            at = self
+                .ops
+                .iter()
+                .rposition(|o| {
+                    matches!(o, PlannedOp::BeginPass { pass_id, .. } if *pass_id == self.active_pass_id)
+                })
+                .ok_or(EmitStatus::InvalidArgument)?;
+        }
+        self.ops.insert(at, op);
+        for &mut (_, ref mut op_idx) in &mut self.ubo_patch_entries {
+            if *op_idx >= at {
+                *op_idx += 1;
+            }
+        }
+        Ok(tag)
+    }
+
+    /// Replace the rectangles of a `later` copy that is still in this batch.
+    pub fn set_blit_rects(
+        &mut self,
+        want: u32,
+        new: Option<&[[u32; 4]]>,
+    ) -> Result<(), PlanError> {
+        for op in self.ops.iter_mut() {
+            if let PlannedOp::BlitCopyTexture {
+                tag,
+                width,
+                height,
+                rot_mode,
+                rect_count,
+                rects,
+                ..
+            } = op
+            {
+                if want != 0 && *tag == want {
+                    let (n, r) = pack_blit_rects(*width, *height, *rot_mode, new)?;
+                    *rect_count = n;
+                    *rects = r;
+                    return Ok(());
+                }
+            }
+        }
+        Err(EmitStatus::InvalidArgument.into())
     }
 
     /// Phase 3 Layer 8A: Hardware A2D / M2M Buffer -> Texture region copy (`NM_CMD_BLIT_COPY_BUFFER_TO_TEXTURE`).
@@ -8328,13 +8456,34 @@ impl CommandPlan {
                         reserved: 0,
                     });
                 }
+                PlannedOp::BlitCopyTexture { rect_count: 0, .. } => {}
                 PlannedOp::BlitCopyTexture {
                     src,
                     dst,
                     width,
                     height,
                     rot_mode,
+                    rect_count,
+                    fenced,
+                    rects,
+                    ..
                 } => {
+                    let fence = NmCommandRecord {
+                        opcode: CommandOpcode::Barrier as u16,
+                        flags: base_flags
+                            | command_flags::REQUIRES_CACHE_FLUSH
+                            | command_flags::REQUIRES_CACHE_INVALIDATE,
+                        pass_id: cur_pass_id,
+                        resource_start: 0,
+                        resource_count: 0,
+                        payload_offset: 0,
+                        payload_bytes: 0,
+                        inline_args: [0; 5],
+                    };
+                    if fenced {
+                        bump_pass_read_synced(pass_read_synced_gen, pass_read_synced_cur_gen);
+                        commands.push(fence);
+                    }
                     let src_idx = ensure_res(src, &mut resources, res_index_by_id)?;
                     let dst_idx = ensure_res(dst, &mut resources, res_index_by_id)?;
                     let src_desc = resources[src_idx as usize];
@@ -8414,8 +8563,13 @@ impl CommandPlan {
                         } else {
                             None
                         };
+                    let copies = if rect_count == BLIT_ALL { 1 } else { usize::from(rect_count) };
+                    for copy in 0..copies {
                     let (ct_pay_off, ct_pay_bytes) =
-                        if src_explicit_ubwc.is_some() || dst_explicit_ubwc.is_some() {
+                        if rect_count != BLIT_ALL
+                            || src_explicit_ubwc.is_some()
+                            || dst_explicit_ubwc.is_some()
+                        {
                             while payload.len() % 8 != 0 {
                                 payload.push(0);
                             }
@@ -8436,7 +8590,14 @@ impl CommandPlan {
                             payload.extend_from_slice(&sfl.to_le_bytes());
                             payload.extend_from_slice(&dfp.to_le_bytes());
                             payload.extend_from_slice(&dfl.to_le_bytes());
-                            (off, 48u32)
+                            if rect_count == BLIT_ALL {
+                                (off, 48u32)
+                            } else {
+                                for v in rects[copy] {
+                                    payload.extend_from_slice(&u32::from(v).to_le_bytes());
+                                }
+                                (off, 64u32)
+                            }
                         } else {
                             (0u32, 0u32)
                         };
@@ -8479,6 +8640,10 @@ impl CommandPlan {
                         access_flags: ACCESS_WRITE,
                         reserved: 0,
                     });
+                    }
+                    if fenced {
+                        commands.push(fence);
+                    }
                 }
                 PlannedOp::BlitCopyBufferToTexture {
                     src_buf,
@@ -12536,6 +12701,120 @@ mod plan_arena_tests {
         assert_copy::<PlannedOp>();
         // Large payloads (pipelines, pass descriptors) live in the plan's arenas.
         assert!(core::mem::size_of::<PlannedOp>() <= 128, "{}", core::mem::size_of::<PlannedOp>());
+    }
+
+    /// Opcodes with the destination rectangle of every rotated copy.
+    fn rotated_ops(plan: CommandPlan, reg: &ResourceRegistry) -> Vec<(u16, [u32; 4])> {
+        let mut cache = CacheOwnershipTracker::default();
+        let f = plan.freeze_to_batch(reg, &mut cache, 1).unwrap();
+        native_metal_schema::validate_command_batch(&f.batch_bytes, 1).unwrap();
+        let hdr = unsafe {
+            core::ptr::read_unaligned(
+                f.batch_bytes.as_ptr().cast::<native_metal_schema::NmCommandBatchHeader>(),
+            )
+        };
+        let sz = core::mem::size_of::<NmCommandRecord>();
+        (0..hdr.command_count as usize)
+            .map(|i| {
+                let at = hdr.commands_offset as usize + i * sz;
+                let c = unsafe {
+                    core::ptr::read_unaligned(f.batch_bytes[at..].as_ptr().cast::<NmCommandRecord>())
+                };
+                let mut r = [0u32; 4];
+                if c.payload_bytes == 64 {
+                    let p = hdr.payload_offset as usize + c.payload_offset as usize;
+                    assert_eq!(c.opcode, CommandOpcode::BlitCopyTexture as u16);
+                    assert!(f.batch_bytes[p..p + 48].iter().all(|&b| b == 0));
+                    for (k, v) in r.iter_mut().enumerate() {
+                        let b = p + 48 + k * 4;
+                        *v = u32::from_le_bytes(f.batch_bytes[b..b + 4].try_into().unwrap());
+                    }
+                }
+                (c.opcode, r)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn rotated_region_copies_keep_order_and_empty_ones_vanish() {
+        let (mut reg, t) = setup();
+        let logical = register(&mut reg, 20, ResourceKind::Texture2D, 192 * 128 * 4, 192, 128);
+        let plane = register(&mut reg, 21, ResourceKind::Texture2D, 128 * 192 * 4, 128, 192);
+        const COPY: u16 = CommandOpcode::BlitCopyTexture as u16;
+        const FENCE: u16 = CommandOpcode::Barrier as u16;
+        const DRAW: u16 = CommandOpcode::DrawPrimitives as u16;
+        let pass = |plan: &mut CommandPlan| {
+            let color = [RenderPassAttachment {
+                texture: t.rt,
+                resolve_texture: None,
+                load_action: LoadAction::Load,
+                store_action: StoreAction::Store,
+                clear_value: [0; 4],
+            }];
+            plan.begin_render_pass_from_parts(&color, None, 256, 256, 1, RenderMode::Sysmem, 0, 0, false, 0)
+                .unwrap();
+            plan.bind_render_pipeline(pso(&t)).unwrap();
+            plan.draw_primitives(PrimitiveType::TriangleList, 0, 3, 1, 0).unwrap();
+        };
+        let mut plan = new_plan();
+        pass(&mut plan);
+        plan.end_render_pass().unwrap();
+        // Two rectangles are placed in front of the second, still open pass.
+        let later = plan
+            .blit_rotate_regions(plane, logical, 128, 192, 3, Some(&[]), true, true)
+            .unwrap();
+        assert_ne!(later, 0);
+        pass(&mut plan);
+        assert!(plan
+            .blit_rotate_regions(logical, plane, 192, 128, 1, None, false, false)
+            .is_err());
+        plan.blit_rotate_regions(
+            logical,
+            plane,
+            192,
+            128,
+            1,
+            Some(&[[0, 16, 32, 48], [64, 0, 64, 192]]),
+            true,
+            false,
+        )
+        .unwrap();
+        plan.end_render_pass().unwrap();
+        let ops = |v: Vec<(u16, [u32; 4])>| -> Vec<(u16, [u32; 4])> {
+            v.into_iter().filter(|(o, _)| [COPY, FENCE, DRAW].contains(o)).collect()
+        };
+        let mut both = ops(rotated_ops(plan, &reg));
+        let copies: Vec<_> = both.iter().filter(|(o, _)| *o == COPY).map(|(_, r)| *r).collect();
+        assert_eq!(copies, vec![[0, 16, 32, 48], [64, 0, 64, 192]], "the empty one is gone");
+        both.retain(|(o, _)| *o != FENCE);
+        assert_eq!(both.iter().map(|(o, _)| *o).collect::<Vec<_>>(), [DRAW, COPY, COPY, DRAW]);
+
+        // The rectangles of the first copy arrive after everything else was recorded.
+        let mut plan = new_plan();
+        let first = plan
+            .blit_rotate_regions(plane, logical, 128, 192, 3, Some(&[]), false, true)
+            .unwrap();
+        assert_ne!(first, later);
+        pass(&mut plan);
+        plan.end_render_pass().unwrap();
+        assert!(plan.set_blit_rects(later, None).is_err(), "belongs to another batch");
+        assert!(plan.set_blit_rects(first, Some(&[[0, 0, 193, 1]])).is_err());
+        plan.set_blit_rects(first, Some(&[[176, 112, 16, 16]])).unwrap();
+        plan.blit_rotate_regions(logical, plane, 192, 128, 1, None, false, false).unwrap();
+        let seq = ops(rotated_ops(plan, &reg));
+        assert_eq!(seq[0].0, FENCE);
+        assert_eq!(seq[1], (COPY, [176, 112, 16, 16]));
+        assert_eq!(seq[2].0, FENCE);
+        let last = seq.iter().rposition(|(o, _)| *o == COPY).unwrap();
+        assert_eq!(seq[last], (COPY, [0; 4]), "a whole copy carries no rectangle");
+        assert_eq!((seq[last - 1].0, seq[last + 1].0), (FENCE, FENCE));
+        assert!(seq[2..last].iter().any(|(o, _)| *o == DRAW));
+        let mut plan = new_plan();
+        for bad in [[128u32, 0, 1, 1], [0, 192, 1, 1], [0, 0, 0, 4], [127, 0, 2, 1]] {
+            assert!(plan
+                .blit_rotate_regions(logical, plane, 192, 128, 1, Some(&[bad]), false, false)
+                .is_err());
+        }
     }
 
     #[test]

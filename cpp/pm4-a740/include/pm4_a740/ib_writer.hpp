@@ -1169,7 +1169,7 @@ struct NmSysmemLrzState {
 };
 
 // How much of the tiled route single-sampled passes without framebuffer fetch may take on A840.
-// DIRECT is the default. The R31 speed-up used all of it at once, and Genshin's characters got wrong colours
+// DIRECT is the default; the apps in nm_baldur_tiled_app start on LRZ. The R31 speed-up used all of it at once, and Genshin's characters got wrong colours
 // and textures; which step does it is not known. The console's flight recorder walks through the steps without
 // a new image: recorder off is the default, generation g is (g - 1) % NM_A840_ROUTE_COUNT (nm_fr_test).
 // BALDUR_A840_ROUTE=0..3 sets the default of a process. The desktop always stays DIRECT.
