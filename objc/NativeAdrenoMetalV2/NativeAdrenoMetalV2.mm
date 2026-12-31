@@ -26449,6 +26449,12 @@ static NMV2Function *nm_v2_clone_compiled_function(NMV2Function *src) {
     memcpy(fn->_idivUboSlots, src->_idivUboSlots, sizeof(fn->_idivUboSlots));
     memcpy(fn->_idivUboOffsets, src->_idivUboOffsets, sizeof(fn->_idivUboOffsets));
 #if NM_V2_HAS_AIR_COMPILER
+    // The binning VS is published under src's lock, separately from the
+    // immutable AIR result. Copy the pair coherently on specialization hits.
+    NMV2_LOCK(src) {
+        fn->_binningVariant = src->_binningVariant;
+        fn->_binningVariantAttempted = src->_binningVariantAttempted;
+    }
     if (src->_hasAirCompiled) {
         fn->_airCompiled = src->_airCompiled;
         fn->_hasAirCompiled = YES;
