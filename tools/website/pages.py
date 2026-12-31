@@ -43,7 +43,28 @@ def layout(title, body, here=""):
     return re.sub(r"\{\{(\w+)\}\}", lambda key: values[key.group(1)], base)
 
 
-def home(gpus, data):
+def credit_list(credits):
+    rows = []
+    for item in credits:
+        name = link(item["url"], html.escape(item["name"])) if item["url"] else html.escape(item["name"])
+        people = ", ".join(html.escape(person) for person in item["by"] if person not in item["name"])
+        licence = "<small>%s</small>" % html.escape(item["licence"]) if item["licence"] else ""
+        rows.append("<li><div>%s%s</div><p>%s%s</p></li>" % (
+            name, "<span>%s</span>" % people if people else "", both(html.escape(item["en"]), html.escape(item["zh"])), licence))
+    return '<ul class="credits">%s</ul>' % "".join(rows)
+
+
+def readme_credits(credits, language):
+    """The same list as a table for README.md and README.zh.md."""
+    head = "| Project | Authors | What it is used for | Licence |" if language == "en" else "| 项目 | 作者 | 用在哪里 | 许可证 |"
+    rows = [head, "|---|---|---|---|"]
+    for item in credits:
+        name = "[%s](%s)" % (item["name"], item["url"]) if item["url"] else item["name"]
+        rows.append("| %s | %s | %s | %s |" % (name, ", ".join(item["by"]), item[language], item["licence"]))
+    return "\n".join(rows)
+
+
+def home(gpus, data, credits):
     main_gpu = next(gpu for gpu in gpus if gpu["state"] == "porting")
     features = data["gpus"][main_gpu["name"]]
     cards = []
@@ -72,6 +93,9 @@ def home(gpus, data):
 <h2>%s</h2>
 %s
 <ol class="steps">%s</ol>
+<h2 id="credit">%s</h2>
+%s
+%s
 """ % (
         both("A Metal driver for Adreno GPUs", "Adreno\u00a0GPU\u00a0的 Metal\u00a0驱动"),
         both("NativeMetal brings native Metal to devices with a Qualcomm Adreno GPU. It compiles shaders straight to the "
@@ -89,7 +113,10 @@ def home(gpus, data):
         link("progress.html", "Other GPUs and all Metal methods", "其他 GPU 和全部 Metal 方法"),
         both("How it works", "它是怎么工作的"),
         both("A draw call goes through these parts, in this order. The folder is where the code is.",
-             "一次绘制按顺序经过这几部分，下面写的是代码所在的文件夹。", "p"), steps)
+             "一次绘制按顺序经过这几部分，下面写的是代码所在的文件夹。", "p"), steps,
+        both("Credits", "Credit"),
+        both("NativeMetal uses code and methods from these projects. Thanks to their authors.",
+             "NativeMetal 使用了下面这些项目的代码和方法，感谢它们的作者。", "p"), credit_list(credits))
     return layout(("NativeMetal", "NativeMetal"), body, "home")
 
 

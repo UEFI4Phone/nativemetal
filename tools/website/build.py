@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause-Patent
-"""Writes the website and the pictures of the README into docs/.
+"""Writes the website and the pictures of the README into docs/, and the list of credits into the READMEs.
 
     python3 tools/website/build.py           writes the files; open docs/index.html to look at them
     python3 tools/website/build.py --check   writes nothing and fails when docs/ is out of date
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,8 +24,9 @@ import pages  # noqa: E402
 def build():
     gpus = gpu_table.load()
     data = count.collect(gpus)
+    credits = json.loads((HERE / "credits.json").read_text(encoding="utf-8"))
     files = {
-        "index.html": pages.home(gpus, data),
+        "index.html": pages.home(gpus, data, credits),
         "progress.html": pages.progress_page(gpus, data),
         "contribute.html": pages.contribute_page(*((ROOT / name).read_text(encoding="utf-8")
                                                    for name in ("CONTRIBUTING.md", "CONTRIBUTING.zh.md"))),
@@ -43,6 +45,13 @@ def build():
             main_gpu = next(gpu["name"] for gpu in gpus if gpu["state"] == "porting")
             files[name % "progress"] = drawings.progress_picture(
                 "Adreno " + main_gpu, data["gpus"][main_gpu], count.FEATURE_STATES, language, theme)
+        name = {"en": "README.md", "zh": "README.zh.md"}[language]
+        readme, found = re.subn(r"(<!-- credits.json -->\n).*?(\n<!-- end of credits -->)",
+                                lambda m: m.group(1) + pages.readme_credits(credits, language) + m.group(2),
+                                (ROOT / name).read_text(encoding="utf-8"), flags=re.S)
+        if found != 1:
+            raise SystemExit(name + ": no place for the credits")
+        files["../" + name] = readme
     return files, data
 
 
@@ -50,6 +59,7 @@ def main():
     files, data = build()
     docs = ROOT / "docs"
     present = {p.relative_to(docs).as_posix() for p in docs.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+    present |= {"../README.md", "../README.zh.md"}
     if "--check" in sys.argv:
         old = [name for name, text in files.items()
                if name not in present or (docs / name).read_text(encoding="utf-8") != text]

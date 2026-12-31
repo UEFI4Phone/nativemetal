@@ -57,19 +57,34 @@ python3 tools/run_objc_tests.py   # macOS only
 
 You need a recent Rust; we use 1.98. The complete driver also needs the version of Mesa in `manifests/mesa_pin.json` and the UniXNU kernel driver, which are not in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) explains how to build it.
 
-## Origins and licence
+## Credits
 
-This project uses code from other projects. Thanks to their authors:
+NativeMetal uses code and methods from these projects. Thanks to their authors.
 
-| Code | From |
-|---|---|
-| Most of the driver | [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) (`19d7e705`); its authors are on its [contributors page](https://github.com/UniXNU/NativeMetal/graphs/contributors) |
-| The generation 8 (Adreno 840) code | [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland), through [pull request 141](https://github.com/UniXNU/NativeMetal/pull/141) by zhangxucheng018 |
-| The counting rules in `BaldurPassShadow` | the `opd2515` branch of [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal); its own list of origins is [NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) |
-| Other changes added later | see `Ported-from` in the commit messages |
+<!-- credits.json -->
+| Project | Authors | What it is used for | Licence |
+|---|---|---|---|
+| [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) | Jelly10086, zus12873, breezeczz, rponeawa, Allenwdk | Most of the driver. This repository started from its commit 19d7e705. | BSD-2-Clause-Patent |
+| [iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland) | mzakamin-hub | The generation 8 (Adreno 840) code: commands, descriptors, cache order. | MIT, BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#141](https://github.com/UniXNU/NativeMetal/pull/141) | zhangxucheng018 | The pull request through which the Adreno 840 code came to us. | BSD-2-Clause-Patent |
+| [unixnu-elden](https://github.com/Thxsry/unixnu-elden) | Thxsry | The Adreno 830 code that the iceland project started from. | MIT |
+| [Mesa](https://gitlab.freedesktop.org/mesa/mesa) |  | The register database, the ir3 shader compiler, and Turnip as the reference for register values and command order. | MIT |
+| [Direct3D 11 reference tessellator](https://gitlab.freedesktop.org/mesa/mesa/-/tree/main/src/poly/cl) | Microsoft | The points of a tessellated patch, after its version in Mesa. | MIT |
+| [UniXNU/AdrenoMetal](https://github.com/UniXNU/AdrenoMetal) | rponeawa, bluseliu50, Jelly10086, HuJK, Allenwdk, GIT-LINCC, zus12873 | The limits that a device reports, texture alignment, and the pacing of the window server. | MIT |
+| [UniXNU/UniXNU](https://github.com/UniXNU/UniXNU) |  | The kernel driver that the commands go to. It is not in this repository. | BSD-2-Clause-Patent |
+| [ios-on-switch-lmao](https://github.com/brunostjohn/ios-on-switch-lmao) | brunostjohn | Waiting without a lock, reading the attachments of a render pass, and the thread of the shader compiler. Only files marked MIT. | MIT |
+| [UniXNU-xiaomipad8pro](https://github.com/lenzhang/UniXNU-xiaomipad8pro) | lenzhang | The method for a draw that reads its own attachments. No text is copied. |  |
+| [UniXNU/NativeMetal#119](https://github.com/UniXNU/NativeMetal/pull/119) | snwct | Binary archives. | BSD-2-Clause-Patent |
+| UniXNU/NativeMetal#149, #152 | Kerfand | The table that finds the resources of a pass, and the shader cache in memory. The two pull requests are not online any more. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#154](https://github.com/UniXNU/NativeMetal/pull/154) | ye3912 | Writing the shader cache to disk in the background. | BSD-2-Clause-Patent |
+| [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal/tree/opd2515) | GuangYiDing | The counting rules in BaldurPassShadow. Its own list of origins is cpp/pm4-a740/NOTICE.opd2515. | BSD-2-Clause-Patent, MIT |
+| [AnyPS5](https://boykopovar.github.io/AnyPS5/progress.html) | boykopovar | The idea for the progress page. No code is copied. |  |
+<!-- end of credits -->
 
-The upstream history was not kept when this repository was published, so it does not show who first wrote a line. Please look it up upstream.
+The upstream history was not kept when this repository was published, so it does not show who first wrote a line. Please look it up upstream. Changes that were added later name their source as `Ported-from` in the commit message.
 
-The licence is BSD-2-Clause-Patent, see [LICENSE](LICENSE). A few files are MIT and say so.
+## Licence
+
+BSD-2-Clause-Patent, see [LICENSE](LICENSE). The notices of the code that came from MIT projects are in [NOTICE](NOTICE).
 
 Apple and Metal are trademarks of Apple Inc. Adreno is a trademark of Qualcomm Incorporated. All rights belong to their respective owners.

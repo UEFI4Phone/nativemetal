@@ -57,19 +57,34 @@ python3 tools/run_objc_tests.py   # 只能在 macOS 上跑
 
 需要较新的 Rust，我们用的是 1.98。完整的驱动还需要 `manifests/mesa_pin.json` 里那个版本的 Mesa，以及 UniXNU 内核驱动，这两样不在本仓库里。编译方法见上游的[文档](https://unixnu.com/drivers/native-metal)。
 
-## 来源和许可证
+## Credit
 
-本项目使用了其他项目的代码，感谢这些作者：
+NativeMetal 使用了下面这些项目的代码和方法，感谢它们的作者。
 
-| 代码 | 来自 |
-|---|---|
-| 大部分驱动代码 | [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal)（`19d7e705`），作者请看它的[贡献者页面](https://github.com/UniXNU/NativeMetal/graphs/contributors) |
-| 第 8 代（Adreno 840）的代码 | [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)，通过 zhangxucheng018 提交的 [PR 141](https://github.com/UniXNU/NativeMetal/pull/141) |
-| `BaldurPassShadow` 里的统计规则 | [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal) 的 `opd2515` 分支，它自己的来源说明在 [NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) |
-| 后来加入的其他改动 | 请看提交说明里的 `Ported-from` |
+<!-- credits.json -->
+| 项目 | 作者 | 用在哪里 | 许可证 |
+|---|---|---|---|
+| [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) | Jelly10086, zus12873, breezeczz, rponeawa, Allenwdk | 大部分驱动代码。本仓库从它的 19d7e705 开始。 | BSD-2-Clause-Patent |
+| [iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland) | mzakamin-hub | 第 8 代（Adreno 840）的代码：命令、描述符、缓存顺序。 | MIT, BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#141](https://github.com/UniXNU/NativeMetal/pull/141) | zhangxucheng018 | 我们通过这个 PR 取得了 Adreno 840 的代码。 | BSD-2-Clause-Patent |
+| [unixnu-elden](https://github.com/Thxsry/unixnu-elden) | Thxsry | iceland 项目所基于的 Adreno 830 代码。 | MIT |
+| [Mesa](https://gitlab.freedesktop.org/mesa/mesa) |  | 寄存器定义、ir3 着色器编译器，以及作为寄存器值和命令顺序参考的 Turnip。 | MIT |
+| [Direct3D 11 reference tessellator](https://gitlab.freedesktop.org/mesa/mesa/-/tree/main/src/poly/cl) | Microsoft | 曲面细分的取点方法，来自它在 Mesa 里的版本。 | MIT |
+| [UniXNU/AdrenoMetal](https://github.com/UniXNU/AdrenoMetal) | rponeawa, bluseliu50, Jelly10086, HuJK, Allenwdk, GIT-LINCC, zus12873 | 设备上报的各项上限、纹理对齐，以及窗口服务的出帧节奏。 | MIT |
+| [UniXNU/UniXNU](https://github.com/UniXNU/UniXNU) |  | 接收命令的内核驱动，不在本仓库里。 | BSD-2-Clause-Patent |
+| [ios-on-switch-lmao](https://github.com/brunostjohn/ios-on-switch-lmao) | brunostjohn | 不加锁的等待、读取渲染通道的附件、着色器编译线程。只用了标明 MIT 的文件。 | MIT |
+| [UniXNU-xiaomipad8pro](https://github.com/lenzhang/UniXNU-xiaomipad8pro) | lenzhang | 绘制时读取自己附件的处理方法，没有复制代码。 |  |
+| [UniXNU/NativeMetal#119](https://github.com/UniXNU/NativeMetal/pull/119) | snwct | 二进制归档。 | BSD-2-Clause-Patent |
+| UniXNU/NativeMetal#149, #152 | Kerfand | 查找渲染通道资源的表，以及内存里的着色器缓存。这两个 PR 现在已经打不开。 | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#154](https://github.com/UniXNU/NativeMetal/pull/154) | ye3912 | 在后台把着色器缓存写入磁盘。 | BSD-2-Clause-Patent |
+| [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal/tree/opd2515) | GuangYiDing | BaldurPassShadow 里的统计规则。它自己的来源说明在 cpp/pm4-a740/NOTICE.opd2515。 | BSD-2-Clause-Patent, MIT |
+| [AnyPS5](https://boykopovar.github.io/AnyPS5/progress.html) | boykopovar | 进度页面的想法，没有复制代码。 |  |
+<!-- end of credits -->
 
-我们发布的时候没有带上上游的提交记录，所以在这里看不到每一行代码原来的作者，请到上游查看。
+发布的时候没有带上上游的提交记录，所以在这里看不到每一行代码原来的作者，请到上游查看。后来加入的改动，来源写在提交说明的 `Ported-from` 里。
 
-本项目使用 BSD-2-Clause-Patent 许可证，请看 [LICENSE](LICENSE)。少数文件使用 MIT 许可证，文件里有注明。
+## 许可证
+
+本项目使用 BSD-2-Clause-Patent 许可证，请看 [LICENSE](LICENSE)。来自 MIT 项目的代码，版权声明在 [NOTICE](NOTICE)。
 
 本项目中提到的 Apple、Metal 是 Apple Inc. 的商标，Adreno 是 Qualcomm Incorporated（高通）的商标，最终权利归相关公司所有。

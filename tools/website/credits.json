@@ -1,0 +1,158 @@
+[
+ {
+  "name": "UniXNU/NativeMetal",
+  "url": "https://github.com/UniXNU/NativeMetal",
+  "by": [
+   "Jelly10086",
+   "zus12873",
+   "breezeczz",
+   "rponeawa",
+   "Allenwdk"
+  ],
+  "en": "Most of the driver. This repository started from its commit 19d7e705.",
+  "zh": "大部分驱动代码。本仓库从它的 19d7e705 开始。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "iceland-gpu-userland",
+  "url": "https://github.com/mzakamin-hub/iceland-gpu-userland",
+  "by": [
+   "mzakamin-hub"
+  ],
+  "en": "The generation 8 (Adreno 840) code: commands, descriptors, cache order.",
+  "zh": "第 8 代（Adreno 840）的代码：命令、描述符、缓存顺序。",
+  "licence": "MIT, BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#141",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/141",
+  "by": [
+   "zhangxucheng018"
+  ],
+  "en": "The pull request through which the Adreno 840 code came to us.",
+  "zh": "我们通过这个 PR 取得了 Adreno 840 的代码。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "unixnu-elden",
+  "url": "https://github.com/Thxsry/unixnu-elden",
+  "by": [
+   "Thxsry"
+  ],
+  "en": "The Adreno 830 code that the iceland project started from.",
+  "zh": "iceland 项目所基于的 Adreno 830 代码。",
+  "licence": "MIT"
+ },
+ {
+  "name": "Mesa",
+  "url": "https://gitlab.freedesktop.org/mesa/mesa",
+  "by": [],
+  "en": "The register database, the ir3 shader compiler, and Turnip as the reference for register values and command order.",
+  "zh": "寄存器定义、ir3 着色器编译器，以及作为寄存器值和命令顺序参考的 Turnip。",
+  "licence": "MIT"
+ },
+ {
+  "name": "Direct3D 11 reference tessellator",
+  "url": "https://gitlab.freedesktop.org/mesa/mesa/-/tree/main/src/poly/cl",
+  "by": [
+   "Microsoft"
+  ],
+  "en": "The points of a tessellated patch, after its version in Mesa.",
+  "zh": "曲面细分的取点方法，来自它在 Mesa 里的版本。",
+  "licence": "MIT"
+ },
+ {
+  "name": "UniXNU/AdrenoMetal",
+  "url": "https://github.com/UniXNU/AdrenoMetal",
+  "by": [
+   "rponeawa",
+   "bluseliu50",
+   "Jelly10086",
+   "HuJK",
+   "Allenwdk",
+   "GIT-LINCC",
+   "zus12873"
+  ],
+  "en": "The limits that a device reports, texture alignment, and the pacing of the window server.",
+  "zh": "设备上报的各项上限、纹理对齐，以及窗口服务的出帧节奏。",
+  "licence": "MIT"
+ },
+ {
+  "name": "UniXNU/UniXNU",
+  "url": "https://github.com/UniXNU/UniXNU",
+  "by": [],
+  "en": "The kernel driver that the commands go to. It is not in this repository.",
+  "zh": "接收命令的内核驱动，不在本仓库里。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "ios-on-switch-lmao",
+  "url": "https://github.com/brunostjohn/ios-on-switch-lmao",
+  "by": [
+   "brunostjohn"
+  ],
+  "en": "Waiting without a lock, reading the attachments of a render pass, and the thread of the shader compiler. Only files marked MIT.",
+  "zh": "不加锁的等待、读取渲染通道的附件、着色器编译线程。只用了标明 MIT 的文件。",
+  "licence": "MIT"
+ },
+ {
+  "name": "UniXNU-xiaomipad8pro",
+  "url": "https://github.com/lenzhang/UniXNU-xiaomipad8pro",
+  "by": [
+   "lenzhang"
+  ],
+  "en": "The method for a draw that reads its own attachments. No text is copied.",
+  "zh": "绘制时读取自己附件的处理方法，没有复制代码。",
+  "licence": ""
+ },
+ {
+  "name": "UniXNU/NativeMetal#119",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/119",
+  "by": [
+   "snwct"
+  ],
+  "en": "Binary archives.",
+  "zh": "二进制归档。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#149, #152",
+  "url": "",
+  "by": [
+   "Kerfand"
+  ],
+  "en": "The table that finds the resources of a pass, and the shader cache in memory. The two pull requests are not online any more.",
+  "zh": "查找渲染通道资源的表，以及内存里的着色器缓存。这两个 PR 现在已经打不开。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#154",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/154",
+  "by": [
+   "ye3912"
+  ],
+  "en": "Writing the shader cache to disk in the background.",
+  "zh": "在后台把着色器缓存写入磁盘。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "GuangYiDing/NativeMetal",
+  "url": "https://github.com/GuangYiDing/NativeMetal/tree/opd2515",
+  "by": [
+   "GuangYiDing"
+  ],
+  "en": "The counting rules in BaldurPassShadow. Its own list of origins is cpp/pm4-a740/NOTICE.opd2515.",
+  "zh": "BaldurPassShadow 里的统计规则。它自己的来源说明在 cpp/pm4-a740/NOTICE.opd2515。",
+  "licence": "BSD-2-Clause-Patent, MIT"
+ },
+ {
+  "name": "AnyPS5",
+  "url": "https://boykopovar.github.io/AnyPS5/progress.html",
+  "by": [
+   "boykopovar"
+  ],
+  "en": "The idea for the progress page. No code is copied.",
+  "zh": "进度页面的想法，没有复制代码。",
+  "licence": ""
+ }
+]
