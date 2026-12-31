@@ -10249,9 +10249,11 @@ int main() {
 #endif
         NMV2_RUN_TEST(test_baldur_icon_gate, dev);
         NMV2_RUN_TEST(test_baldur_r41_queue_limits);
+        NMV2_RUN_TEST(test_baldur_r41_cache_folder);
 #if !defined(NM_V2_NO_AIR_COMPILER)
         NMV2_RUN_TEST(test_baldur_r41_air_lru, dev);
         NMV2_RUN_TEST(test_baldur_r41_cache_chain, dev);
+        NMV2_RUN_TEST(test_baldur_r41_cache_burst, dev);
         NMV2_RUN_TEST(test_baldur_r24_ycbcr, dev);
         NMV2_RUN_TEST(test_baldur_r30_vertex_attributes, dev);
         NMV2_RUN_TEST(test_baldur_r32_draw_constants, dev);

@@ -2,12 +2,11 @@
 // Adapted from UniXNU/NativeMetal #154 (ye3912, 8558ee13), async writes only.
 // Never enqueue a borrowed pointer, incomplete AIR object or a live device.
 // Keep the existing validated formats, temp file + fsync + atomic rename.
-#include <dirent.h>
-#include <sys/file.h>
+#include "NMShaderCacheFolder.hpp"
 
 namespace nm::cache_io {
-static constexpr size_t MaxPending = 64, MaxPendingBytes = 16u << 20;
-static constexpr size_t FileLimit = 16384, ByteLimit = 128u << 20; // per cache root
+// As many entries as the AIR memory cache keeps, so most waiting values are shared with it.
+static constexpr size_t MaxPending = 512, MaxPendingBytes = 16u << 20;
 
 struct Counters {
     std::atomic<uint64_t> queued{0}, full{0}, quota{0}, failed{0}, stored{0}, airStored{0};
@@ -38,104 +37,39 @@ static dispatch_queue_t queue() {
     return q;
 }
 
-// Work only on the utility queue. Do not follow links or remove prior cache
-// files. Count existing entries in the flat layout and both sharding levels.
-// Holding a nonblocking advisory lock through a burst serializes cooperating
-// writers. Release it on a timer, so the next burst rechecks actual usage.
-struct Directory {
-    std::string path;
-    int fd = -1;
-    size_t files = 0, bytes = 0, visited = 0;
-    bool scanned = false;
-    void release() {
-        if (fd >= 0) close(fd);
-        fd = -1; path.clear(); files = bytes = visited = 0; scanned = false;
-    }
-    ~Directory() { release(); }
-    static constexpr int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW;
-    bool scan(int input, unsigned depth) {
-        if (input < 0) return false;
-        DIR *d = fdopendir(input);
-        if (!d) { close(input); return false; }
-        bool ok = false;
-        for (;;) {
-            errno = 0;
-            const dirent *e = readdir(d);
-            if (!e) { ok = !errno; break; }
-            const char *name = e->d_name;
-            if (!strcmp(name, ".") || !strcmp(name, "..")) continue;
-            if (++visited > FileLimit * 3) break;
-            struct stat st{};
-            if (fstatat(dirfd(d), name, &st, AT_SYMLINK_NOFOLLOW)) break;
-            if (S_ISDIR(st.st_mode)) {
-                if (depth < 2 && strlen(name) == 2 && strspn(name, "0123456789abcdef") == 2 &&
-                    !scan(openat(dirfd(d), name, flags), depth+1)) break;
-            } else if (S_ISREG(st.st_mode)) {
-                if (++files > FileLimit || st.st_size < 0 || uint64_t(st.st_size) > ByteLimit - bytes) break;
-                bytes += size_t(st.st_size);
-            }
-        }
-        closedir(d);
-        return ok;
-    }
-    bool begin(const std::string &dir) {
-        if (fd >= 0) return path == dir;
-        fd = open(dir.c_str(), flags);
-        if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB)) { release(); return false; }
-        path = dir;
-        scanned = scan(dup(fd), 0);
+static bool writeNow(const std::string &dir, size_t size, bool (^write)(const char *)) {
+    Folder &folder = Folder::at(dir);
+    if (!folder.mayWrite()) stats.quota.fetch_add(1, std::memory_order_relaxed);
+    else if (!write(dir.c_str())) stats.failed.fetch_add(1, std::memory_order_relaxed);
+    else {
+        folder.wrote(size);
+        stats.stored.fetch_add(1, std::memory_order_relaxed);
         return true;
     }
-    bool admit(size_t size) {
-        if (!scanned || files >= FileLimit || size > ByteLimit - bytes) return false;
-        ++files; bytes += size; // Over-charge overwrites until the next scan.
-        return true;
-    }
-};
-static Directory *roots() {
-    // One AIR root and one PSO root. Tests can change these between calls.
-    static auto *r = new Directory[2];
-    return r;
+    return false;
 }
-static bool admitDisk(const std::string &dir, size_t upperBound) {
-    auto *r = roots();
-    for (unsigned i=0; i<2; ++i) {
-        if (r[i].fd >= 0 && r[i].path==dir) return r[i].admit(upperBound);
-    }
-    unsigned i = r[0].fd < 0 ? 0 : 1;
-    if (r[i].fd >= 0) return false;
-    if (!r[i].begin(dir)) return false;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 500 * NSEC_PER_MSEC), queue(), ^{
-        r[i].release();
-    });
-    return r[i].admit(upperBound);
-}
-
-static bool enqueue(const char *path, size_t size, bool (^write)(const char *)) {
-    // Include a conservative allowance for path, header, revision, key and
-    // block captures. The underlying cache formats encode no larger tables
-    // than the in-memory objects and bound individual records independently.
-    if (!path || !*path || !size || size > MaxPendingBytes - 8192u ||
-        !budget().enter(size+8192u)) {
+// A compiled shader is never dropped because the queue is full: the thread that
+// compiled it writes it, as every thread did before R41. That also slows the
+// compilers down to the speed of the disk until the queue has room again.
+static void enqueue(const char *path, size_t size, bool (^write)(const char *)) {
+    if (!path || !*path || !size) return;
+    const std::string dir(path);
+    const size_t held = size + dir.size() + 512u; // key, revision and block
+    if (!budget().enter(held)) {
         stats.full.fetch_add(1, std::memory_order_relaxed);
-        return false;
+        writeNow(dir, size, write);
+        return;
     }
     stats.queued.fetch_add(1, std::memory_order_relaxed);
-    const std::string dir(path);
     dispatch_async(queue(), ^{
-        @autoreleasepool {
-            if (!admitDisk(dir,size+8192u)) stats.quota.fetch_add(1, std::memory_order_relaxed);
-            else if (!write(dir.c_str())) stats.failed.fetch_add(1, std::memory_order_relaxed);
-            else stats.stored.fetch_add(1, std::memory_order_relaxed);
-        }
-        budget().leave(size+8192u);
+        @autoreleasepool { writeNow(dir, size, write); }
+        budget().leave(held);
     });
-    return true;
 }
 
 #if NM_V2_HAS_AIR_CACHE
 static void air(const char *path, NmAirCacheKey key, bool metalNaming, nm::air_lru::Pinned value) {
-    if (!value) { stats.full.fetch_add(1, std::memory_order_relaxed); return; }
+    if (!value) { stats.failed.fetch_add(1, std::memory_order_relaxed); return; }
     enqueue(path, value->bytes, ^bool(const char *dir) {
         const auto rc = nm_air_cache_store_ex(dir,&key,metalNaming ? 1 : 0,&value->shader);
         if (rc != NM_AIR_CACHE_STORED) return false;
@@ -160,9 +94,7 @@ static void pso(const char *path, bool metalNaming, nm::pso_cache::Key key,
 }
 #ifdef NM_V2_HOST_TEST
 static void drain() {
-    dispatch_sync(queue(), ^{
-        for (unsigned i=0;i<2;++i) roots()[i].release();
-    });
+    dispatch_sync(queue(), ^{});
 }
 #endif
 } // namespace nm::cache_io
@@ -177,15 +109,20 @@ extern "C" bool nm_r41_queue_stress(const char *dir) {
     q.leave(MaxPendingBytes);
     dispatch_semaphore_t start = dispatch_semaphore_create(0);
     dispatch_async(queue(), ^{dispatch_semaphore_wait(start,DISPATCH_TIME_FOREVER);});
-    const auto full = stats.full.load(), skipped = stats.quota.load();
-    unsigned accepted = 0;
-    for (size_t i=0; i<=MaxPending; ++i) {
-        if (enqueue(dir, 1, ^bool(const char *){ return true; })) ++accepted;
+    const auto full = stats.full.load(), stored = stats.stored.load();
+    constexpr unsigned extra = 5;
+    static std::atomic<unsigned> written; // static: the blocks must not copy it
+    written = 0;
+    unsigned direct = 0;
+    for (size_t i=0; i<MaxPending+extra; ++i) {
+        const unsigned before = written.load();
+        enqueue(dir, 1, ^bool(const char *){ written.fetch_add(1); return true; });
+        direct += written.load()-before;
     }
     dispatch_semaphore_signal(start);
     drain();
-    return accepted == MaxPending && stats.full.load()==full+1 &&
-        stats.quota.load()==skipped+MaxPending && budget().count==0 && budget().bytes==0;
+    return direct == extra && written.load() == MaxPending+extra && stats.full.load()==full+extra &&
+        stats.stored.load()==stored+MaxPending+extra && budget().count==0 && budget().bytes==0;
 }
 #if NM_V2_HAS_AIR_CACHE
 extern "C" void nm_r41_enqueue_air(const char *path, NmAirCacheKey key, bool flat, const NmAirCompiledShader *src) {

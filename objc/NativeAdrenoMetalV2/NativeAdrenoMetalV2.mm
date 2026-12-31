@@ -46613,6 +46613,8 @@ static inline Class nm_v2_device_superclass(void) {
         @"cache_disk_queued": @(nm::cache_io::stats.queued.load(std::memory_order_relaxed)),
         @"cache_disk_queue_full": @(nm::cache_io::stats.full.load(std::memory_order_relaxed)),
         @"cache_disk_quota_skip": @(nm::cache_io::stats.quota.load(std::memory_order_relaxed)),
+        @"cache_disk_evicted": @(nm::cache_io::Folder::evicted.load(std::memory_order_relaxed)),
+        @"cache_disk_checks": @(nm::cache_io::Folder::checks.load(std::memory_order_relaxed)),
         @"cache_disk_errors": @(nm::cache_io::stats.failed.load(std::memory_order_relaxed)),
         @"cache_disk_stores": @(nm::cache_io::stats.stored.load(std::memory_order_relaxed)),
         @"cache_air_stores": @(nm::cache_io::stats.airStored.load(std::memory_order_relaxed)),

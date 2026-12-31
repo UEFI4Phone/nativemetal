@@ -341,6 +341,13 @@ inline bool fsync_fd(int fd) {
     return ::fsync(fd) == 0;
 }
 
+// The size limit removes the least recently used files first: a hit refreshes the
+// file time, at most once a day. Not for a read-only cache that another user owns.
+inline void mark_used(int fd, const struct stat &st) {
+    const time_t age = ::time(nullptr) - st.st_mtime;
+    if ((age > 86400 || age < -86400) && st.st_uid == ::geteuid()) (void)::futimens(fd, nullptr);
+}
+
 inline uint64_t key_prefix_u64(const Key &key) {
     uint64_t v = 0u;
     for (int i = 0; i < 8; ++i) {
@@ -775,6 +782,7 @@ inline Status load(const char *cache_dir,
         if (n == 0) break;
         got += static_cast<size_t>(n);
     }
+    detail::mark_used(fd, st);
     (void)::close(fd);
     if (got != raw.size()) return Status::ErrCorrupt;
 

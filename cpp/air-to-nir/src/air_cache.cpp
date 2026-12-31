@@ -204,6 +204,13 @@ bool fsync_fd(int fd) {
     return ::fsync(fd) == 0;
 }
 
+// The size limit removes the least recently used files first: a hit refreshes the
+// file time, at most once a day. Not for a read-only cache that another user owns.
+void mark_used(int fd, const struct stat &st) {
+    const time_t age = ::time(nullptr) - st.st_mtime;
+    if ((age > 86400 || age < -86400) && st.st_uid == ::geteuid()) (void)::futimens(fd, nullptr);
+}
+
 bool is_metal_sandbox_cache_dir(const char *cache_dir) {
     return cache_dir &&
            (std::strstr(cache_dir, "/com.apple.metal/") != nullptr ||
@@ -1156,6 +1163,7 @@ NmAirCacheStatus nm_air_cache_load_ex(const char *cache_dir,
         if (n == 0) break;
         got += static_cast<size_t>(n);
     }
+    mark_used(fd, st);
     (void)::close(fd);
     if (got != raw.size()) return NM_AIR_CACHE_ERR_CORRUPT;
     return decode_cache_blob(raw.data(), raw.size(), chip_id, key, out_shader);
