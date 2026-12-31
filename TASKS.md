@@ -9,7 +9,8 @@
 
 ## 已经有人在做，请不要重复
 
-重心坐标、顶点放大、分层渲染、SIMD 矩阵乘、读回等待、420v/420f 视频格式。这些代码已经写好，正在检查，还没有合并。
+- 代码已经写好，还没有合并：重心坐标、顶点放大、分层渲染、SIMD 函数、读回等待、420v/420f 视频格式、顶点格式 `floatRG11B10`、`bfloat` 向量转换。
+- 正在写：Tile 着色器、显式 imageblock、光栅顺序组、不占内存的渲染目标、顶点格式 `floatRGB9E5`。
 
 它们修改了 `cpp/air-to-nir/src` 里的大部分文件和 `NativeAdrenoMetalV2.mm`。**合并之前，请只做第一组。** 第一组只增加测试，不会产生冲突。合并之后，这一节会删掉。
 
@@ -41,43 +42,28 @@
 
 每一项都可以在一个 PR 里完成。完成的标准是 AGENTS.md 里的，加上这里写的“验收”。
 
-### 2.1 顶点格式 `floatRG11B10` 和 `floatRGB9E5`
-
-- 依据：`registers/adreno/a6xx_enums.xml` 的 `FMT6_11_11_10_FLOAT`、`FMT6_9_9_9_E5_FLOAT`。840 能把 RG11B10 当作顶点格式读取，不能读 RGB9E5，所以 RGB9E5 需要在着色器里解码。
-- 验收：RG11B10 检查写进命令的格式编号；RGB9E5 把解码做成一个 kernel，和苹果 GPU 比较，要包含指数为 0 和 31 的数。
-
-### 2.2 `bfloat` 向量
-
-- 现在单个数值能用，向量转换会编译失败（`tools/website/shaders/8_bfloat_vec.metal`）。
-- 验收：这个着色器能编译；`bfloat2/3/4` 和 `float` 之间的转换、加法、乘法都和苹果 GPU 比较。
-
-### 2.3 acquire/release 原子操作
+### 2.1 acquire/release 原子操作
 
 - 网站上是“暂未确定”，因为测试用的着色器还没有编译成功。请先写出正确的测试着色器，再看编译器是否保留了内存顺序。
 - 验收：检查中间代码里的屏障和 `memory_order` 对应。只比较总和不够，因为没有屏障时，结果也经常是对的。
 
-### 2.4 可编程采样位置
+### 2.2 可编程采样位置
 
 - 依据：`vulkan/tu_pipeline.cc` 里 `sample_locations_enable` 相关的函数。请注意 840 是第 8 代，寄存器和第 7 代不同。
 - 验收：检查 2 倍和 4 倍采样时写进命令的每个坐标；不设置位置时，命令和以前完全相同；坐标超出范围时报告错误。
 
-### 2.5 深度测试之后的覆盖 `post_depth_coverage`
+### 2.3 深度测试之后的覆盖 `post_depth_coverage`
 
 - 依据：`registers/adreno/a6xx.xml` 的 `POSTDEPTHCOVERAGE`。现在着色器能编译，但是标记没有作用。
 - 验收：有标记的着色器会打开这一位，没有标记的不变。两种情况都要有测试。
 
-### 2.6 光栅顺序组
-
-- 依据：`registers/adreno/a6xx.xml` 的 `FLUSH_PER_OVERLAP_AND_OVERWRITE`，以及 `vulkan/tu_pipeline.cc` 对它的使用。
-- 验收：只有使用了 `raster_order_group` 的管线才会打开；下一个不使用的管线会恢复原来的值。
-
-### 2.7 可变光栅化率
+### 2.4 可变光栅化率
 
 - 依据：Mesa 的 `fragment_density_map`，`vulkan/tu_cmd_buffer.cc`、`vulkan/tu_device.cc`。
 - 这一项比较大，请拆成两个 PR：先做 `MTLRasterizationRateMap` 对象和坐标换算，再做渲染命令。
 - 验收：坐标换算和 Mac 上同样参数的 `MTLRasterizationRateMap` 比较，每个查询函数都要比较。
 
-### 2.8 纹理视图池、颜色附件映射、着色器日志
+### 2.5 纹理视图池、颜色附件映射、着色器日志
 
 - 三项分开做。这三项主要是接口，硬件部分很少。
 - 验收：映射之后写进命令的附件顺序；池里的视图和直接创建的视图，描述符完全相同；日志超出缓冲区时不会写到外面。
@@ -86,7 +72,6 @@
 
 下面的功能会影响很多地方。请先提交一个只有设计的 PR（`docs/design/功能名.md`），写清楚硬件怎样支持、需要改哪些文件、怎样验证、分成几个 PR。**得到同意之后再写代码。**
 
-- Tile 着色器和 imageblock，非正方形 tile 派发也包含在内
 - 在着色器里编码间接命令，包括间接命令里的曲面细分和屏障
 - 函数指针和动态库
 - 网格着色器
