@@ -409,6 +409,7 @@ static void test_device_capability_answers(id<MTLDevice> dev) {
     NMV2_CAP_CHECK(getBool("supportsTessellation") && getBool("supportsIndirectTessellation"));
 #endif
     NMV2_CAP_CHECK([dev queryTimestampFrequency] == 1000000000ULL);
+    NMV2_CAP_CHECK(getBool("supportsBinaryArchives"));
     NMV2_CAP_CHECK(getBool("supportsArgumentBuffers"));
     // [[barycentric_coord]] does not compile, so neither may say YES.
     NMV2_CAP_CHECK(!getBool("areBarycentricCoordsSupported"));
@@ -10160,6 +10161,8 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
 #include "nmv2_r40m_features_test.inc"
 #include "nmv2_r41_cache_test.inc"
 
+#include "nmv2_binary_archive_tests.inc"
+
 int main() {
     // Enable opt-in volatile backing purge for host purgeable-state tests unless caller overrides.
     setenv("NATIVE_METAL_ENABLE_VOLATILE_PURGE", "1", 0);
@@ -10230,6 +10233,8 @@ int main() {
         NMV2_RUN_TEST(test_a740_shared_rt_ubwc_gate_small_slab_and_wc_iosurface, dev);
         NMV2_RUN_TEST(test_a740_scheduled_present_and_ios_feature_sets, dev);
         NMV2_RUN_TEST(test_tier2_null_desc_gpu_handle_and_heap_cs_only_tiled63, dev);
+        NMV2_RUN_TEST(test_binary_archives_arc01_to_arc06, dev);
+        NMV2_RUN_TEST(test_r41_binary_archive_a840, dev);
         NMV2_RUN_TEST(test_ubwc_rotation_eviction_ubw0_unpair_and_repromotion, dev);
         NMV2_RUN_TEST(test_gpu_rot_logical_init_on_first_load_vs_clear, dev);
 #if defined(NM_V2_TEST_IPAD_CAPS)
