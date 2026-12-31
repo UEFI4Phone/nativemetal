@@ -51,17 +51,21 @@ typedef enum NmAirStatus {
 } NmAirStatus;
 
 enum NmAirCompileFlags {
-    NM_AIR_FLAG_ALLOW_FP16      = 1u << 0, /* Preserve native 16-bit half ALU (mad.f16) */
-    NM_AIR_FLAG_BINDLESS        = 1u << 1, /* Emit A740 bindless_resource_ir3 descriptors */
-    NM_AIR_FLAG_CAPTURE_DISASM  = 1u << 2, /* Capture IR3 disassembly string */
-    NM_AIR_FLAG_CAPTURE_NIR     = 1u << 3, /* Capture lowered NIR text */
+    NM_AIR_FLAG_ALLOW_FP16 = 1u << 0,      /* Preserve native 16-bit half ALU (mad.f16) */
+    NM_AIR_FLAG_BINDLESS = 1u << 1,        /* Emit A740 bindless_resource_ir3 descriptors */
+    NM_AIR_FLAG_CAPTURE_DISASM = 1u << 2,  /* Capture IR3 disassembly string */
+    NM_AIR_FLAG_CAPTURE_NIR = 1u << 3,     /* Capture lowered NIR text */
     NM_AIR_FLAG_VERIFY_MTLB_SHA = 1u << 4, /* Verify MTLB per-module SHA-256 hash */
-    NM_AIR_FLAG_FS_DESC_SET_1   = 1u << 5, /* Emit Fragment bindless resources in desc_set=1 (SP_BINDLESS_BASE[1]) for VS/FS isolation */
+    NM_AIR_FLAG_FS_DESC_SET_1 =
+        1u << 5, /* Emit Fragment bindless resources in desc_set=1 (SP_BINDLESS_BASE[1]) for VS/FS isolation */
     NM_AIR_FLAG_RASTER_SAMPLES_2 = 1u << 6, /* Render pipeline rasterSampleCount == 2 (air.get_num_samples) */
     NM_AIR_FLAG_RASTER_SAMPLES_4 = 1u << 7, /* Render pipeline rasterSampleCount == 4 (air.get_num_samples) */
-    NM_AIR_FLAG_SINGLE_SAMPLE    = 1u << 8, /* Lower texture2d_ms/MS fb-fetch/sample queries to 1x 2D */
-    NM_AIR_FLAG_TIER2_ARGBUF     = 1u << 9, /* Lower air.indirect_buffer pointers as Tier-2 64-bit GlobalAddr / desc_set 2&3 */
-    NM_AIR_FLAG_BINNING_PASS     = 1u << 10, /* Compile position-only VSC binning VS variant (ir3 v->binning) */
+    NM_AIR_FLAG_SINGLE_SAMPLE = 1u << 8,    /* Lower texture2d_ms/MS fb-fetch/sample queries to 1x 2D */
+    NM_AIR_FLAG_TIER2_ARGBUF =
+        1u << 9, /* Lower air.indirect_buffer pointers as Tier-2 64-bit GlobalAddr / desc_set 2&3 */
+    NM_AIR_FLAG_BINNING_PASS = 1u << 10, /* Compile position-only VSC binning VS variant (ir3 v->binning) */
+    NM_AIR_FLAG_VERTEX_AMPLIFICATION =
+        1u << 11, /* Enable dynamic vertex amplification (vaTable[384..399] + VS layer/viewport offset) */
 };
 
 enum NmAirReflectionFlags {

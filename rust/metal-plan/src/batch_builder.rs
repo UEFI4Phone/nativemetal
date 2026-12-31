@@ -6161,7 +6161,10 @@ impl CommandPlan {
                                             pass_draws,
                                             has_fb_fetch_barrier,
                                         );
+                                    // Tiles are stored to the first layer only.
+                                    let layered = array_len > 1 && !sysmem_illegal_ds;
                                     if (tiles > 1 && has_uav_write)
+                                        || layered
                                         || ((has_midpass_barrier || fb_fetch_gmem_unsupported)
                                             && !sysmem_illegal_ds)
                                         || zero_draw_clear_sysmem
@@ -6169,6 +6172,8 @@ impl CommandPlan {
                                     {
                                         sysmem_reason = if tiles > 1 && has_uav_write {
                                             "gmem downgraded: several bins with storage writes"
+                                        } else if layered {
+                                            "gmem downgraded: layered render targets"
                                         } else if fb_fetch_gmem_unsupported {
                                             "gmem downgraded: msaa or depth-only fb-fetch"
                                         } else if has_midpass_barrier && !sysmem_illegal_ds {
@@ -12195,6 +12200,37 @@ mod deferred_store_action_tests {
         assert_eq!(pl.render_mode, RenderMode::Gmem as u32);
         assert_eq!(pl.colors[0].store_action, StoreAction::MultisampleResolve as u16);
         assert_ne!(pl.colors[0].flags & attachment_flags::HAS_RESOLVE_TARGET, 0);
+
+        // Tiles are stored to the first layer only, so a layered pass is drawn directly.
+        for (layers, mode) in [(1, RenderMode::Gmem), (2, RenderMode::Sysmem)] {
+            let mut plan = CommandPlan::new(
+                2,
+                BackendKind::XnuAdreno,
+                0,
+                batch_flags::RELEASE_NO_SAMPLING | batch_flags::ALLOW_GMEM_BINNING,
+            );
+            let rp = RenderPassDescriptor {
+                color_attachments: vec![RenderPassAttachment {
+                    texture: msaa_tok,
+                    resolve_texture: Some(res_tok),
+                    load_action: LoadAction::Clear,
+                    store_action: StoreAction::MultisampleResolve,
+                    clear_value: [0; 4],
+                }],
+                depth_stencil_attachment: None,
+                render_width: 300,
+                render_height: 150,
+                sample_count: 4,
+                render_mode: RenderMode::Gmem,
+                stencil_clear_value: 0,
+                stencil_flags: 0,
+            };
+            plan.begin_render_pass_with_desc_array_len(rp, true, layers).unwrap();
+            plan.end_render_pass().unwrap();
+            let frozen = plan.freeze_to_batch(&reg, &mut cache, 1).unwrap();
+            let pl = extract_begin_pass_payload(&frozen.batch_bytes);
+            assert_eq!(pl.render_mode, mode as u32, "{layers} layers");
+        }
         // Resolve target must be leased for write in the frozen batch!
         assert!(frozen
             .leases
@@ -12503,6 +12539,7 @@ mod deferred_store_action_tests {
                 None,
             )
             .unwrap();
+
         let mut msaa_pso = pso;
         msaa_pso.sample_count = 4;
         let mut plan = CommandPlan::new(

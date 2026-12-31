@@ -28,6 +28,8 @@ import contextlib
 import json
 import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -102,6 +104,26 @@ def compile_object(cmd: list[str], source: Path, obj: Path) -> str:
     made_by.unlink(missing_ok=True)
     run([*cmd, "-MMD", "-MF", str(made_from)])
     made_by.write_text("\n".join(cmd))
+    return str(obj)
+
+
+def patched_ir3_shader(mesa_build: Path, folder: Path, sdk: str) -> str:
+    """Compiles Mesa's ir3_shader.c with our patch, the way Mesa's build does. Linked first, it takes the place of the
+    one in libfreedreno_ir3.a."""
+    patch = ROOT / "cpp/air-to-nir/mesa/ir3_shader.patch"
+    entries = json.loads((mesa_build / "compile_commands.json").read_text(encoding="utf-8"))
+    entry = next(e for e in entries if e["file"].endswith("/ir3/ir3_shader.c") and "libfreedreno_ir3.a.p" in e["command"])
+    original = (Path(entry["directory"]) / entry["file"]).resolve()
+    source, obj = folder / "ir3_shader.c", folder / "ir3_shader.o"
+    newest = max(patch.stat().st_mtime_ns, original.stat().st_mtime_ns)
+    if obj.is_file() and obj.stat().st_mtime_ns > newest:
+        return str(obj)
+    shutil.copyfile(original, source)
+    run(["patch", "--silent", str(source), str(patch)])
+    command = shlex.split(entry["command"])
+    flags = command[1:command.index("-MD")]
+    run([command[0], "-I" + str(original.parent), *flags, "-c", str(source), "-o", str(obj)], cwd=mesa_build,
+        env={**os.environ, "SDKROOT": sdk})
     return str(obj)
 
 
@@ -184,7 +206,7 @@ def main() -> int:
         os.makedirs(args.build_dir, exist_ok=True)
     folder = contextlib.nullcontext(args.build_dir) if args.build_dir else tempfile.TemporaryDirectory()
     with folder as td:
-        td_path = Path(td)
+        td_path = Path(td).resolve()
         env = os.environ.copy()
         cargo_target = Path(env.get("CARGO_TARGET_DIR") or (td_path / "cargo-target"))
         env["CARGO_TARGET_DIR"] = str(cargo_target)
@@ -252,7 +274,8 @@ def main() -> int:
                 mesa_flags += ["-isystem", os.path.join(args.mesa_build, sub)]
 
             work += [(mesa_flags, air_dir / "src" / name, td_path / ("air_" + Path(name).stem + ".o")) for name in AIR_SOURCES]
-            mesa_libs = [os.path.join(args.mesa_build, lib) for lib in MESA_LIBS] + ["-lz"]
+            mesa_libs = [patched_ir3_shader(Path(args.mesa_build), td_path, sdk)]
+            mesa_libs += [*(os.path.join(args.mesa_build, lib) for lib in MESA_LIBS), "-lz"]
             for zdir in ("/opt/homebrew/lib", "/usr/local/lib"):
                 if os.path.isfile(os.path.join(zdir, "libzstd.dylib")) or os.path.isfile(os.path.join(zdir, "libzstd.a")):
                     mesa_libs += [f"-L{zdir}", "-lzstd"]

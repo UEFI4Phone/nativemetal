@@ -63,6 +63,15 @@ enum ModuleCode : uint32_t {
     MOD_SOURCE_FILENAME = 16,
 };
 
+// Decode LLVM bitcode alignment encoding (0 = unspecified, k > 0 = 2^(k-1)).
+// LLVM 15+ allows MaxAlignmentExponent=32 (align_enc=33); cap at 2^29 so uint32_t
+// shifts never overflow and signed NIR align_mul stays positive.
+static inline uint32_t decode_bitcode_alignment(uint32_t align_enc) {
+    if (align_enc == 0u) return 0u;
+    const uint32_t exp = align_enc - 1u;
+    return (exp >= 29u) ? (1u << 29) : (1u << exp);
+}
+
 enum ConstantsCode : uint32_t {
     CST_SETTYPE = 1,
     CST_NULL = 2,
@@ -110,6 +119,7 @@ enum FunctionCode : uint32_t {
     FN_INST_PHI = 16,
     FN_INST_ALLOCA = 19,
     FN_INST_LOAD = 20,
+    FN_INST_STORE_OLD = 24,
     FN_INST_EXTRACTVAL = 26,
     FN_INST_INSERTVAL = 27,
     FN_INST_CMP2 = 28,
@@ -1127,7 +1137,9 @@ private:
             return true;
         };
 
-        return walk_block(
+        // STORE_OLD has no value type field, even for forward references.
+        std::vector<std::pair<uint32_t, uint32_t>> old_store_refs;
+        const bool parsed = walk_block(
             BLK_FUNCTION, abbrev_w, end_pos,
             [&](uint32_t sid, unsigned saw, size_t sub_end, std::string &e) {
                 if (sid == BLK_CONSTANTS) {
@@ -1157,13 +1169,20 @@ private:
                         size_t idx = 0;
                         uint32_t lhs = 0, lhs_tid = 0, rhs = 0, rhs_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, lhs, lhs_tid)) {
-                            e = "INST_BINOP missing lhs"; return false;
+                            e = "INST_BINOP missing lhs";
+                            return false;
                         }
-                        if (idx >= rec.vals.size()) { e = "INST_BINOP missing rhs"; return false; }
+                        if (idx >= rec.vals.size()) {
+                            e = "INST_BINOP missing rhs";
+                            return false;
+                        }
                         bool fwd = false;
                         rhs = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                         (void)rhs_tid;
-                        if (idx >= rec.vals.size()) { e = "INST_BINOP missing opcode"; return false; }
+                        if (idx >= rec.vals.size()) {
+                            e = "INST_BINOP missing opcode";
+                            return false;
+                        }
                         AirInst inst;
                         inst.kind = InstKind::BinOp;
                         inst.type_id = lhs_tid;
@@ -1176,7 +1195,8 @@ private:
                         size_t idx = 0;
                         uint32_t op = 0, op_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, op, op_tid) || idx >= rec.vals.size()) {
-                            e = "INST_UNOP malformed"; return false;
+                            e = "INST_UNOP malformed";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::UnOp;
@@ -1190,7 +1210,8 @@ private:
                         size_t idx = 0;
                         uint32_t src = 0, src_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, src, src_tid) || idx + 1 >= rec.vals.size()) {
-                            e = "INST_CAST malformed"; return false;
+                            e = "INST_CAST malformed";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::Cast;
@@ -1204,7 +1225,8 @@ private:
                         size_t idx = 0;
                         uint32_t lhs = 0, lhs_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, lhs, lhs_tid) || idx + 1 >= rec.vals.size()) {
-                            e = "INST_CMP malformed"; return false;
+                            e = "INST_CMP malformed";
+                            return false;
                         }
                         bool fwd = false;
                         const uint32_t rhs = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
@@ -1217,7 +1239,8 @@ private:
                         uint32_t i1_tid = 0;
                         for (uint32_t t = 0; t < mod_.types.size(); ++t) {
                             if (mod_.types[t].kind == TypeKind::Integer && mod_.types[t].bit_width == 1) {
-                                i1_tid = t; break;
+                                i1_tid = t;
+                                break;
                             }
                         }
                         if (i1_tid == 0 && (mod_.types.empty() || mod_.types[0].kind != TypeKind::Integer || mod_.types[0].bit_width != 1)) {
@@ -1232,12 +1255,17 @@ private:
                                 if (mod_.types[t].kind == TypeKind::Vector &&
                                     mod_.types[t].count == cnt &&
                                     mod_.types[t].elem_type == i1_tid) {
-                                    vec_i1 = t; found = true; break;
+                                    vec_i1 = t;
+                                    found = true;
+                                    break;
                                 }
                             }
                             if (!found) {
                                 vec_i1 = static_cast<uint32_t>(mod_.types.size());
-                                AirType vt; vt.kind = TypeKind::Vector; vt.count = cnt; vt.elem_type = i1_tid;
+                                AirType vt;
+                                vt.kind = TypeKind::Vector;
+                                vt.count = cnt;
+                                vt.elem_type = i1_tid;
                                 mod_.types.push_back(std::move(vt));
                             }
                             inst.type_id = vec_i1;
@@ -1252,17 +1280,22 @@ private:
                         size_t idx = 0;
                         uint32_t tv = 0, t_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, tv, t_tid) || idx >= rec.vals.size()) {
-                            e = "INST_SELECT missing false val"; return false;
+                            e = "INST_SELECT missing false val";
+                            return false;
                         }
                         bool fwd = false;
                         const uint32_t fv = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                         uint32_t cv = 0, c_tid = 0;
                         if (rec.code == FN_INST_VSELECT) {
                             if (!pop_val_and_type(rec.vals, idx, cur_vid, cv, c_tid)) {
-                                e = "INST_VSELECT missing cond"; return false;
+                                e = "INST_VSELECT missing cond";
+                                return false;
                             }
                         } else {
-                            if (idx >= rec.vals.size()) { e = "INST_SELECT missing cond"; return false; }
+                            if (idx >= rec.vals.size()) {
+                                e = "INST_SELECT missing cond";
+                                return false;
+                            }
                             cv = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                         }
                         AirInst inst;
@@ -1277,7 +1310,8 @@ private:
                         uint32_t vec = 0, vec_tid = 0, elt = 0, elt_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, vec, vec_tid) ||
                             !pop_val_and_type(rec.vals, idx, cur_vid, elt, elt_tid)) {
-                            e = "INST_EXTRACTELT malformed"; return false;
+                            e = "INST_EXTRACTELT malformed";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::ExtractElement;
@@ -1289,12 +1323,14 @@ private:
                         size_t idx = 0;
                         uint32_t vec = 0, vec_tid = 0, elt_idx = 0, elt_idx_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, vec, vec_tid) || idx >= rec.vals.size()) {
-                            e = "INST_INSERTELT malformed"; return false;
+                            e = "INST_INSERTELT malformed";
+                            return false;
                         }
                         bool fwd = false;
                         const uint32_t val = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, elt_idx, elt_idx_tid)) {
-                            e = "INST_INSERTELT missing index"; return false;
+                            e = "INST_INSERTELT missing index";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::InsertElement;
@@ -1306,12 +1342,14 @@ private:
                         size_t idx = 0;
                         uint32_t v1 = 0, v1_tid = 0, mask = 0, mask_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, v1, v1_tid) || idx >= rec.vals.size()) {
-                            e = "INST_SHUFFLEVEC malformed"; return false;
+                            e = "INST_SHUFFLEVEC malformed";
+                            return false;
                         }
                         bool fwd = false;
                         const uint32_t v2 = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, mask, mask_tid)) {
-                            e = "INST_SHUFFLEVEC missing mask"; return false;
+                            e = "INST_SHUFFLEVEC missing mask";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::ShuffleVector;
@@ -1325,12 +1363,17 @@ private:
                                 if (mod_.types[t].kind == TypeKind::Vector &&
                                     mod_.types[t].elem_type == elem_tid &&
                                     mod_.types[t].count == res_cnt) {
-                                    res_tid = t; found = true; break;
+                                    res_tid = t;
+                                    found = true;
+                                    break;
                                 }
                             }
                             if (!found) {
                                 res_tid = static_cast<uint32_t>(mod_.types.size());
-                                AirType vt; vt.kind = TypeKind::Vector; vt.elem_type = elem_tid; vt.count = res_cnt;
+                                AirType vt;
+                                vt.kind = TypeKind::Vector;
+                                vt.elem_type = elem_tid;
+                                vt.count = res_cnt;
                                 mod_.types.push_back(std::move(vt));
                             }
                         }
@@ -1342,7 +1385,8 @@ private:
                         size_t idx = 0;
                         uint32_t agg = 0, agg_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, agg, agg_tid) || idx >= rec.vals.size()) {
-                            e = "INST_EXTRACTVAL malformed"; return false;
+                            e = "INST_EXTRACTVAL malformed";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::ExtractValue;
@@ -1366,7 +1410,8 @@ private:
                         uint32_t agg = 0, agg_tid = 0, val = 0, val_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, agg, agg_tid) ||
                             !pop_val_and_type(rec.vals, idx, cur_vid, val, val_tid) || idx >= rec.vals.size()) {
-                            e = "INST_INSERTVAL malformed"; return false;
+                            e = "INST_INSERTVAL malformed";
+                            return false;
                         }
                         AirInst inst;
                         inst.kind = InstKind::InsertValue;
@@ -1378,7 +1423,10 @@ private:
                         return emit_inst(std::move(inst), true, false);
                     }
                     case FN_INST_ALLOCA: {
-                        if (rec.vals.size() < 4) { e = "INST_ALLOCA malformed"; return false; }
+                        if (rec.vals.size() < 4) {
+                            e = "INST_ALLOCA malformed";
+                            return false;
+                        }
                         const uint32_t op0_tid = static_cast<uint32_t>(rec.vals[0]);
                         const uint32_t size_val = static_cast<uint32_t>(rec.vals[2]);
                         const uint64_t align_flags = rec.vals[3];
@@ -1397,7 +1445,7 @@ private:
                         inst.kind = InstKind::Alloca;
                         inst.type_id = ptr_tid;
                         inst.aux_type_id = alloc_tid;
-                        inst.alignment = align_enc ? (1u << (align_enc - 1u)) : 0;
+                        inst.alignment = decode_bitcode_alignment(align_enc);
                         inst.operands = {size_val};
                         return emit_inst(std::move(inst), true, false);
                     }
@@ -1405,7 +1453,8 @@ private:
                         size_t idx = 0;
                         uint32_t ptr = 0, ptr_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, ptr, ptr_tid)) {
-                            e = "INST_LOAD malformed"; return false;
+                            e = "INST_LOAD malformed";
+                            return false;
                         }
                         uint32_t res_tid = 0;
                         // Modern LLVM bitcode (AIR 2.x) includes explicit result type when 3+ operands remain.
@@ -1419,24 +1468,53 @@ private:
                         AirInst inst;
                         inst.kind = InstKind::Load;
                         inst.type_id = res_tid;
-                        inst.alignment = align_enc ? (1u << (align_enc - 1u)) : 0;
+                        inst.alignment = decode_bitcode_alignment(align_enc);
                         inst.is_volatile = is_vol;
                         inst.operands = {ptr};
                         return emit_inst(std::move(inst), true, false);
+                    }
+                    case FN_INST_STORE_OLD: {
+                        size_t idx = 0;
+                        uint32_t ptr = 0, tid = 0;
+                        if (!pop_val_and_type(rec.vals, idx, cur_vid, ptr, tid) || tid >= mod_.types.size() ||
+                            rec.vals.size() != idx + 3 || rec.vals[idx] > UINT32_MAX || rec.vals[idx + 1] > 32 ||
+                            rec.vals[idx + 2] > 1) {
+                            e = "INST_STORE_OLD invalid encoding";
+                            return false;
+                        }
+                        const auto &t = mod_.types[tid];
+                        if (t.kind != TypeKind::Pointer || t.is_opaque_ptr || t.elem_type >= mod_.types.size() ||
+                            mod_.types[t.elem_type].kind == TypeKind::Void) {
+                            e = "INST_STORE_OLD requires a typed pointer";
+                            return false;
+                        }
+                        bool fwd = false;
+                        const auto val = resolve_rel_val(cur_vid, rec.vals[idx], fwd);
+                        old_store_refs.emplace_back(ptr, tid);
+                        old_store_refs.emplace_back(val, t.elem_type);
+                        const auto enc = rec.vals[idx + 1];
+                        AirInst inst;
+                        inst.kind = InstKind::Store;
+                        inst.type_id = 0;
+                        inst.operands = {ptr, val};
+                        inst.alignment = enc ? 1u << (enc - 1) : 0u;
+                        inst.is_volatile = rec.vals[idx + 2] != 0;
+                        return emit_inst(std::move(inst), false, false);
                     }
                     case FN_INST_STORE: {
                         size_t idx = 0;
                         uint32_t ptr = 0, ptr_tid = 0, val = 0, val_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, ptr, ptr_tid) ||
                             !pop_val_and_type(rec.vals, idx, cur_vid, val, val_tid)) {
-                            e = "INST_STORE malformed"; return false;
+                            e = "INST_STORE malformed";
+                            return false;
                         }
                         const uint32_t align_enc = idx < rec.vals.size() ? static_cast<uint32_t>(rec.vals[idx++]) : 0;
                         const bool is_vol = idx < rec.vals.size() ? (rec.vals[idx++] != 0) : false;
                         AirInst inst;
                         inst.kind = InstKind::Store;
                         inst.type_id = 0;
-                        inst.alignment = align_enc ? (1u << (align_enc - 1u)) : 0;
+                        inst.alignment = decode_bitcode_alignment(align_enc);
                         inst.is_volatile = is_vol;
                         inst.operands = {ptr, val};
                         return emit_inst(std::move(inst), false, false);
@@ -1448,13 +1526,17 @@ private:
                         bool inbounds = (rec.code == FN_INST_INBOUNDS_GEP_OLD);
                         uint32_t src_elem_tid = 0;
                         if (rec.code == FN_INST_GEP) {
-                            if (rec.vals.size() < 3) { e = "INST_GEP malformed"; return false; }
+                            if (rec.vals.size() < 3) {
+                                e = "INST_GEP malformed";
+                                return false;
+                            }
                             inbounds = (rec.vals[idx++] & 1u) != 0;
                             src_elem_tid = static_cast<uint32_t>(rec.vals[idx++]);
                         }
                         uint32_t base_ptr = 0, base_ptr_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, base_ptr, base_ptr_tid)) {
-                            e = "INST_GEP missing base pointer"; return false;
+                            e = "INST_GEP missing base pointer";
+                            return false;
                         }
                         if (src_elem_tid == 0 && base_ptr_tid < mod_.types.size() &&
                             mod_.types[base_ptr_tid].kind == TypeKind::Pointer) {
@@ -1470,7 +1552,8 @@ private:
                         while (idx < rec.vals.size()) {
                             uint32_t iv = 0, iv_tid = 0;
                             if (!pop_val_and_type(rec.vals, idx, cur_vid, iv, iv_tid)) {
-                                e = "INST_GEP malformed index"; return false;
+                                e = "INST_GEP malformed index";
+                                return false;
                             }
                             inst.operands.push_back(iv);
                             if (first_idx) {
@@ -1496,23 +1579,33 @@ private:
                         return emit_inst(std::move(inst), true, false);
                     }
                     case FN_INST_CALL: {
-                        if (rec.vals.size() < 3) { e = "INST_CALL malformed"; return false; }
+                        if (rec.vals.size() < 3) {
+                            e = "INST_CALL malformed";
+                            return false;
+                        }
                         size_t idx = 0;
                         (void)rec.vals[idx++]; // param_attr_id
                         const uint64_t ccinfo = rec.vals[idx++];
                         uint32_t fmf = 0;
                         if (ccinfo & (1ull << 17)) {
-                            if (idx >= rec.vals.size()) { e = "INST_CALL missing FMF"; return false; }
+                            if (idx >= rec.vals.size()) {
+                                e = "INST_CALL missing FMF";
+                                return false;
+                            }
                             fmf = static_cast<uint32_t>(rec.vals[idx++]);
                         }
                         uint32_t explicit_ftid = 0;
                         if (ccinfo & (1ull << 15)) {
-                            if (idx >= rec.vals.size()) { e = "INST_CALL missing explicit fn type"; return false; }
+                            if (idx >= rec.vals.size()) {
+                                e = "INST_CALL missing explicit fn type";
+                                return false;
+                            }
                             explicit_ftid = static_cast<uint32_t>(rec.vals[idx++]);
                         }
                         uint32_t callee = 0, callee_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, callee, callee_tid)) {
-                            e = "INST_CALL missing callee"; return false;
+                            e = "INST_CALL missing callee";
+                            return false;
                         }
                         uint32_t ftid = explicit_ftid;
                         if (ftid == 0 && callee_tid < mod_.types.size()) {
@@ -1558,7 +1651,10 @@ private:
                         return emit_inst(std::move(inst), !is_void, false);
                     }
                     case FN_INST_PHI: {
-                        if (rec.vals.empty()) { e = "INST_PHI empty"; return false; }
+                        if (rec.vals.empty()) {
+                            e = "INST_PHI empty";
+                            return false;
+                        }
                         AirInst inst;
                         inst.kind = InstKind::Phi;
                         inst.type_id = static_cast<uint32_t>(rec.vals[0]);
@@ -1577,14 +1673,18 @@ private:
                             size_t idx = 0;
                             uint32_t rv = 0, rt = 0;
                             if (!pop_val_and_type(rec.vals, idx, cur_vid, rv, rt)) {
-                                e = "INST_RET malformed"; return false;
+                                e = "INST_RET malformed";
+                                return false;
                             }
                             inst.operands = {rv};
                         }
                         return emit_inst(std::move(inst), false, true);
                     }
                     case FN_INST_BR: {
-                        if (rec.vals.empty()) { e = "INST_BR empty"; return false; }
+                        if (rec.vals.empty()) {
+                            e = "INST_BR empty";
+                            return false;
+                        }
                         AirInst inst;
                         inst.kind = InstKind::Br;
                         if (rec.vals.size() == 1) {
@@ -1597,12 +1697,16 @@ private:
                             bool fwd = false;
                             inst.br_cond_val = resolve_rel_val(cur_vid, rec.vals[2], fwd);
                         } else {
-                            e = "INST_BR invalid operand count"; return false;
+                            e = "INST_BR invalid operand count";
+                            return false;
                         }
                         return emit_inst(std::move(inst), false, true);
                     }
                     case FN_INST_SWITCH: {
-                        if (rec.vals.size() < 3) { e = "INST_SWITCH malformed"; return false; }
+                        if (rec.vals.size() < 3) {
+                            e = "INST_SWITCH malformed";
+                            return false;
+                        }
                         AirInst inst;
                         inst.kind = InstKind::Switch;
                         // Standard LLVM SWITCH: [type_id, cond_rel, default_bb, (case_val_id, case_bb)...]
@@ -1634,7 +1738,8 @@ private:
                         size_t idx = 0;
                         uint32_t v = 0, tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, v, tid)) {
-                            e = "INST_FREEZE malformed"; return false;
+                            e = "INST_FREEZE malformed";
+                            return false;
                         }
                         // Represent freeze as identity Cast (opcode = 0xFFFF) so value IDs match 1:1.
                         AirInst inst;
@@ -1660,14 +1765,19 @@ private:
                         size_t idx = 0;
                         uint32_t ptr = 0, ptr_tid = 0, val = 0, val_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, ptr, ptr_tid)) {
-                            e = "INST_ATOMICRMW missing ptr"; return false;
+                            e = "INST_ATOMICRMW missing ptr";
+                            return false;
                         }
                         if (rec.code == FN_INST_ATOMICRMW) {
                             if (!pop_val_and_type(rec.vals, idx, cur_vid, val, val_tid)) {
-                                e = "INST_ATOMICRMW missing val"; return false;
+                                e = "INST_ATOMICRMW missing val";
+                                return false;
                             }
                         } else {
-                            if (idx >= rec.vals.size()) { e = "INST_ATOMICRMW_OLD missing val"; return false; }
+                            if (idx >= rec.vals.size()) {
+                                e = "INST_ATOMICRMW_OLD missing val";
+                                return false;
+                            }
                             bool fwd = false;
                             val = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
                             val_tid = get_value_type(*fn, val);
@@ -1685,7 +1795,8 @@ private:
                         uint32_t ptr = 0, ptr_tid = 0, cmp = 0, cmp_tid = 0;
                         if (!pop_val_and_type(rec.vals, idx, cur_vid, ptr, ptr_tid) ||
                             !pop_val_and_type(rec.vals, idx, cur_vid, cmp, cmp_tid) || idx >= rec.vals.size()) {
-                            e = "INST_CMPXCHG malformed"; return false;
+                            e = "INST_CMPXCHG malformed";
+                            return false;
                         }
                         bool fwd = false;
                         const uint32_t nw = resolve_rel_val(cur_vid, rec.vals[idx++], fwd);
@@ -1693,7 +1804,8 @@ private:
                         uint32_t i1_tid = 0;
                         for (uint32_t t = 0; t < mod_.types.size(); ++t) {
                             if (mod_.types[t].kind == TypeKind::Integer && mod_.types[t].bit_width == 1) {
-                                i1_tid = t; break;
+                                i1_tid = t;
+                                break;
                             }
                         }
                         AirType st;
@@ -1708,7 +1820,9 @@ private:
                         return emit_inst(std::move(inst), true, false);
                     }
                     default:
-                        // Debug / annotation records inside FUNCTION_BLOCK (e.g. DEBUG_LOC=32, DEBUG_LOC_AGAIN=33)
+                        // LLVM DEBUG_LOC_AGAIN=33, DEBUG_LOC=35 and debug records
+                        // 61..66 do not consume SSA IDs. BLOCKADDR_USERS=60 is not debug.
+                        if (rec.code == 35 || (rec.code >= 61 && rec.code <= 66)) return true;
                         if (rec.code == 32 || rec.code == 33 || rec.code == 45 || rec.code == 55) {
                             return true;
                         }
@@ -1718,6 +1832,15 @@ private:
                 }
             },
             err);
+        if (!parsed) return false;
+        for (const auto &[id, type] : old_store_refs) {
+            const auto *ref = mod_.lookup_value(fn, id);
+            if (!ref || ref->type_id != type) {
+                err = "INST_STORE_OLD missing or mistyped operand";
+                return false;
+            }
+        }
+        return true;
     }
 
     bool parse_value_symtab_block(unsigned abbrev_w, size_t end_pos, std::string &err) {
@@ -1837,7 +1960,7 @@ private:
                         gv.addr_space = addr_space;
                         gv.is_const = is_const;
                         gv.init_val_id = init_id;
-                        gv.alignment = align_enc ? (1u << (align_enc - 1u)) : 0;
+                        gv.alignment = decode_bitcode_alignment(align_enc);
                         if (sec_idx > 0 && sec_idx <= mod_.sections.size()) {
                             gv.section = mod_.sections[sec_idx - 1];
                         }

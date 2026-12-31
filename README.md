@@ -77,6 +77,11 @@ NativeMetal uses code and methods from these projects. Thanks to their authors.
 | [UniXNU/NativeMetal#119](https://github.com/UniXNU/NativeMetal/pull/119) | snwct | Binary archives. | BSD-2-Clause-Patent |
 | UniXNU/NativeMetal#149, #152 | Kerfand | The table that finds the resources of a pass, and the shader cache in memory. The two pull requests are not online any more. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#154](https://github.com/UniXNU/NativeMetal/pull/154) | ye3912 | Writing the shader cache to disk in the background. | BSD-2-Clause-Patent |
+| [snwct/NativeMetal_SM8750](https://github.com/snwct/NativeMetal_SM8750) | snwct | Barycentric coordinates and vertex amplification. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#108](https://github.com/UniXNU/NativeMetal/pull/108) | BapiGso | SIMD groups of 32 in compute shaders. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#121](https://github.com/UniXNU/NativeMetal/pull/121) | Weverses | Calculating with the elements of a SIMD matrix. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#158, #159, #160](https://github.com/UniXNU/NativeMetal/pull/160) | DinnerABC | The LOD bias of a sampler, LOD queries, and atomics on memory that may be missing. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#162, #163](https://github.com/UniXNU/NativeMetal/pull/162) | InSnh-Gd | Missing functions of the shader language, alignment, and shorter code for filling memory. | BSD-2-Clause-Patent |
 | [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal/tree/opd2515) | GuangYiDing | The counting rules in BaldurPassShadow. Its own list of origins is cpp/pm4-a740/NOTICE.opd2515. | BSD-2-Clause-Patent, MIT |
 | [AnyPS5](https://boykopovar.github.io/AnyPS5/progress.html) | boykopovar | The idea for the progress page. No code is copied. |  |
 <!-- end of credits -->

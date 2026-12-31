@@ -99,3 +99,9 @@ python3 cpp/air-to-nir/tools/precompile_corpus.py \
   --cache-dir <output_cache_dir> \
   --report-json <output_report.json>
 ```
+
+## The patch for Mesa
+
+`mesa/ir3_shader.patch` adds one function to Mesa's `ir3_shader.c`, `nm_ir3_main_vs()`. It compiles a vertex shader once. Mesa's own function also compiles the version for binning, which this driver asks for separately when it needs it. `tools/run_objc_tests.py` compiles the patched file itself and links it before `libfreedreno_ir3.a`.
+
+Without the patch the driver uses Mesa's own function: link with `-Wl,-U,_nm_ir3_main_vs`. Vertex shaders then take longer to compile.

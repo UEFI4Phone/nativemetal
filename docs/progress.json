@@ -1,15 +1,15 @@
 {
- "driver": "R41.3",
+ "driver": "R43",
  "date": "2026-12-31",
  "gpus": {
   "840": {
-   "implemented": 66,
+   "implemented": 70,
    "total": 118,
    "count": {
-    "tested": 17,
-    "code": 49,
-    "partial": 13,
-    "unported": 28,
+    "tested": 18,
+    "code": 52,
+    "partial": 12,
+    "unported": 25,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -336,7 +336,9 @@
       {
        "name": "Tile shaders",
        "zh": "Tile 着色器",
-       "state": "unported"
+       "state": "unported",
+       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
+       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -402,9 +404,9 @@
       {
        "name": "Layered rendering",
        "zh": "分层渲染",
-       "state": "partial",
-       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
-       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+       "state": "code",
+       "note_zh": "这种渲染不使用图块内存",
+       "note": "Such a pass is drawn without tile memory"
       },
       {
        "name": "Indirect tessellation arguments",
@@ -448,21 +450,21 @@
       {
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
-       "state": "unported",
-       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
-       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+       "state": "partial",
+       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
+       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
       }
      ],
      "count": {
       "tested": 2,
-      "code": 2,
+      "code": 3,
       "partial": 1,
-      "unported": 3,
+      "unported": 2,
       "no-hardware": 0,
       "unknown": 1
      },
      "total": 9,
-     "implemented": 4
+     "implemented": 5
     },
     {
      "name": "Apple6",
@@ -504,9 +506,9 @@
       {
        "name": "Vertex amplification",
        "zh": "顶点放大",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Render dynamic libraries",
@@ -558,9 +560,9 @@
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
        "zh": "bfloat",
-       "state": "partial",
-       "note_zh": "单个数值能用，向量转换编译失败",
-       "note": "Scalars work, vector conversions do not compile"
+       "state": "tested",
+       "note_zh": "结果和苹果 GPU 相同",
+       "note": "The results are the same as on an Apple GPU"
       },
       {
        "name": "Global built-ins and bindings",
@@ -591,15 +593,15 @@
       }
      ],
      "count": {
-      "tested": 2,
-      "code": 5,
-      "partial": 5,
-      "unported": 6,
+      "tested": 3,
+      "code": 6,
+      "partial": 4,
+      "unported": 5,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 20,
-     "implemented": 7
+     "implemented": 9
     },
     {
      "name": "Apple7",
@@ -628,8 +630,8 @@
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
        "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
-       "note": "x*y and accumulating from zero are refused; being changed in R42"
+       "note_zh": "x*y 和从零累加会被拒绝",
+       "note": "x*y and accumulating from zero are refused"
       },
       {
        "name": "Primitive ID",
@@ -639,9 +641,9 @@
       {
        "name": "Barycentric coordinates",
        "zh": "重心坐标",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Mesh shading",
@@ -777,25 +779,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 9,
+      "code": 10,
       "partial": 1,
-      "unported": 15,
+      "unported": 14,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 10
+     "implemented": 11
     }
    ]
   },
   "750": {
-   "implemented": 66,
+   "implemented": 70,
    "total": 118,
    "count": {
-    "tested": 17,
-    "code": 49,
-    "partial": 13,
-    "unported": 28,
+    "tested": 18,
+    "code": 52,
+    "partial": 12,
+    "unported": 25,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -1122,7 +1124,9 @@
       {
        "name": "Tile shaders",
        "zh": "Tile 着色器",
-       "state": "unported"
+       "state": "unported",
+       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
+       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -1188,9 +1192,9 @@
       {
        "name": "Layered rendering",
        "zh": "分层渲染",
-       "state": "partial",
-       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
-       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+       "state": "code",
+       "note_zh": "这种渲染不使用图块内存",
+       "note": "Such a pass is drawn without tile memory"
       },
       {
        "name": "Indirect tessellation arguments",
@@ -1234,21 +1238,21 @@
       {
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
-       "state": "unported",
-       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
-       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+       "state": "partial",
+       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
+       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
       }
      ],
      "count": {
       "tested": 2,
-      "code": 2,
+      "code": 3,
       "partial": 1,
-      "unported": 3,
+      "unported": 2,
       "no-hardware": 0,
       "unknown": 1
      },
      "total": 9,
-     "implemented": 4
+     "implemented": 5
     },
     {
      "name": "Apple6",
@@ -1290,9 +1294,9 @@
       {
        "name": "Vertex amplification",
        "zh": "顶点放大",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Render dynamic libraries",
@@ -1344,9 +1348,9 @@
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
        "zh": "bfloat",
-       "state": "partial",
-       "note_zh": "单个数值能用，向量转换编译失败",
-       "note": "Scalars work, vector conversions do not compile"
+       "state": "tested",
+       "note_zh": "结果和苹果 GPU 相同",
+       "note": "The results are the same as on an Apple GPU"
       },
       {
        "name": "Global built-ins and bindings",
@@ -1377,15 +1381,15 @@
       }
      ],
      "count": {
-      "tested": 2,
-      "code": 5,
-      "partial": 5,
-      "unported": 6,
+      "tested": 3,
+      "code": 6,
+      "partial": 4,
+      "unported": 5,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 20,
-     "implemented": 7
+     "implemented": 9
     },
     {
      "name": "Apple7",
@@ -1414,8 +1418,8 @@
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
        "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
-       "note": "x*y and accumulating from zero are refused; being changed in R42"
+       "note_zh": "x*y 和从零累加会被拒绝",
+       "note": "x*y and accumulating from zero are refused"
       },
       {
        "name": "Primitive ID",
@@ -1425,9 +1429,9 @@
       {
        "name": "Barycentric coordinates",
        "zh": "重心坐标",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Mesh shading",
@@ -1563,25 +1567,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 9,
+      "code": 10,
       "partial": 1,
-      "unported": 15,
+      "unported": 14,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 10
+     "implemented": 11
     }
    ]
   },
   "740": {
-   "implemented": 62,
+   "implemented": 66,
    "total": 118,
    "count": {
-    "tested": 15,
-    "code": 47,
-    "partial": 17,
-    "unported": 28,
+    "tested": 16,
+    "code": 50,
+    "partial": 16,
+    "unported": 25,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -1914,7 +1918,9 @@
       {
        "name": "Tile shaders",
        "zh": "Tile 着色器",
-       "state": "unported"
+       "state": "unported",
+       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
+       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -1980,9 +1986,9 @@
       {
        "name": "Layered rendering",
        "zh": "分层渲染",
-       "state": "partial",
-       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
-       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+       "state": "code",
+       "note_zh": "这种渲染不使用图块内存",
+       "note": "Such a pass is drawn without tile memory"
       },
       {
        "name": "Indirect tessellation arguments",
@@ -2026,21 +2032,21 @@
       {
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
-       "state": "unported",
-       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
-       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+       "state": "partial",
+       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
+       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
       }
      ],
      "count": {
       "tested": 1,
-      "code": 2,
+      "code": 3,
       "partial": 2,
-      "unported": 3,
+      "unported": 2,
       "no-hardware": 0,
       "unknown": 1
      },
      "total": 9,
-     "implemented": 3
+     "implemented": 4
     },
     {
      "name": "Apple6",
@@ -2082,9 +2088,9 @@
       {
        "name": "Vertex amplification",
        "zh": "顶点放大",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Render dynamic libraries",
@@ -2136,9 +2142,9 @@
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
        "zh": "bfloat",
-       "state": "partial",
-       "note_zh": "单个数值能用，向量转换编译失败",
-       "note": "Scalars work, vector conversions do not compile"
+       "state": "tested",
+       "note_zh": "结果和苹果 GPU 相同",
+       "note": "The results are the same as on an Apple GPU"
       },
       {
        "name": "Global built-ins and bindings",
@@ -2169,15 +2175,15 @@
       }
      ],
      "count": {
-      "tested": 2,
-      "code": 5,
-      "partial": 5,
-      "unported": 6,
+      "tested": 3,
+      "code": 6,
+      "partial": 4,
+      "unported": 5,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 20,
-     "implemented": 7
+     "implemented": 9
     },
     {
      "name": "Apple7",
@@ -2206,8 +2212,8 @@
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
        "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
-       "note": "x*y and accumulating from zero are refused; being changed in R42"
+       "note_zh": "x*y 和从零累加会被拒绝",
+       "note": "x*y and accumulating from zero are refused"
       },
       {
        "name": "Primitive ID",
@@ -2217,9 +2223,9 @@
       {
        "name": "Barycentric coordinates",
        "zh": "重心坐标",
-       "state": "unported",
-       "note_zh": "已合入开发中的 R42",
-       "note": "Merged into R42, in development"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Mesh shading",
@@ -2355,25 +2361,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 9,
+      "code": 10,
       "partial": 1,
-      "unported": 15,
+      "unported": 14,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 10
+     "implemented": 11
     }
    ]
   }
  },
  "methods": {
-  "implemented": 578,
+  "implemented": 580,
   "total": 1124,
   "count": {
-   "code": 578,
-   "partial": 63,
-   "unported": 483
+   "code": 580,
+   "partial": 57,
+   "unported": 487
   },
   "groups": [
    {
@@ -4665,7 +4671,7 @@
      },
      {
       "name": "setVertexAmplificationCount:viewMappings:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "setCullMode:",
@@ -4965,19 +4971,19 @@
      },
      {
       "name": "setTileBytes:length:atIndex:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "setTileBuffer:offset:atIndex:",
-      "state": "partial"
+      "state": "unported"
      },
      {
       "name": "setTileBufferOffset:atIndex:",
-      "state": "partial"
+      "state": "unported"
      },
      {
       "name": "setTileBuffers:offsets:withRange:",
-      "state": "partial"
+      "state": "unported"
      },
      {
       "name": "setTileTexture:atIndex:",
@@ -5025,7 +5031,7 @@
      },
      {
       "name": "dispatchThreadsPerTile:",
-      "state": "code"
+      "state": "unported"
      },
      {
       "name": "setThreadgroupMemoryLength:offset:atIndex:",
@@ -5097,12 +5103,12 @@
      }
     ],
     "count": {
-     "code": 82,
-     "partial": 19,
-     "unported": 38
+     "code": 83,
+     "partial": 14,
+     "unported": 42
     },
     "total": 139,
-    "implemented": 82
+    "implemented": 83
    },
    {
     "name": "MTLFunctionHandle",
@@ -5237,7 +5243,7 @@
      },
      {
       "name": "imageblockMemoryLengthForDimensions:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "functionHandleWithFunction:stage:",
@@ -5325,12 +5331,12 @@
      }
     ],
     "count": {
-     "code": 15,
-     "partial": 5,
+     "code": 16,
+     "partial": 4,
      "unported": 7
     },
     "total": 27,
-    "implemented": 15
+    "implemented": 16
    },
    {
     "name": "MTLParallelRenderCommandEncoder",

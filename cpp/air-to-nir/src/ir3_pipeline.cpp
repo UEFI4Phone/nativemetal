@@ -16,6 +16,9 @@
 
 #ifdef NM_AIR_HAS_MESA
 extern "C" {
+// Optional one-shot Mesa entry point. Other builds retain the stock getter.
+struct ir3_shader_variant *nm_ir3_main_vs(struct ir3_shader *, const struct ir3_shader_key *, bool)
+    __attribute__((weak_import));
 #include "util/half_float.h"
 #include "util/hash_table.h"
 #include "util/u_ycbcr.h"
@@ -6140,7 +6143,8 @@ bool run_frontend_nir_passes(nir_shader *nir, std::string &budget_err,
                             case nir_intrinsic_load_barycentric_pixel:
                             case nir_intrinsic_load_barycentric_centroid:
                             case nir_intrinsic_load_barycentric_sample:
-                                break;
+                            case nir_intrinsic_load_barycentric_at_sample:
+                            case nir_intrinsic_load_barycentric_at_offset: break;
                             case nir_intrinsic_store_deref: {
                                 nir_deref_instr *d = nir_src_as_deref(intr->src[0]);
                                 if (!d || !nir_deref_mode_is_in_set(d, nir_var_shader_out | nir_var_function_temp)) {
@@ -11746,8 +11750,13 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
 
     const bool want_binning = (entry.stage == AirStage::Vertex && opts.binning_pass);
     struct ir3_shader_key key{};
-    struct ir3_shader_variant *v =
-        ir3_shader_get_variant(shader, &key, want_binning, opts.capture_disasm, nullptr, nullptr);
+    // Private one-use VS; never elide an explicit binning request, including retries.
+    auto get_variant = [&](struct ir3_shader *s, bool binning) {
+        if (entry.stage == AirStage::Vertex && compiler->gen >= 8u && !want_binning && !binning && nm_ir3_main_vs)
+            return nm_ir3_main_vs(s, &key, opts.capture_disasm);
+        return ir3_shader_get_variant(s, &key, binning, opts.capture_disasm, nullptr, nullptr);
+    };
+    struct ir3_shader_variant *v = get_variant(shader, want_binning);
     if (!v || !v->bin || v->info.size == 0 || v->info.sizedwords == 0) {
         ir3_shader_destroy(shader);
         if (pre_lsr_unroll_nir) ralloc_free(pre_lsr_unroll_nir);
@@ -11772,8 +11781,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
             struct ir3_shader *s2 = ir3_shader_from_nir(compiler, spill_retry_nir, &single_opts);
             spill_retry_nir = nullptr;
             if (s2) {
-                struct ir3_shader_variant *v2 =
-                    ir3_shader_get_variant(s2, &key, false, opts.capture_disasm, nullptr, nullptr);
+                struct ir3_shader_variant *v2 = get_variant(s2, false);
                 if (v2 && v2->bin && v2->info.size > 0 && v2->info.sizedwords > 0 &&
                     v2->pvtmem_size < v->pvtmem_size) {
                     if (s_log_fs_spill && entry.stage == AirStage::Fragment) {
@@ -11817,7 +11825,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
             struct ir3_shader_variant *v_alt = nullptr;
             struct ir3_shader_options alt_opts = sh_opts;
             if (s_alt) {
-                v_alt = ir3_shader_get_variant(s_alt, &key, false, opts.capture_disasm, nullptr, nullptr);
+                v_alt = get_variant(s_alt, false);
                 if (alt_single_clone && v_alt && v_alt->info.double_threadsize && v_alt->pvtmem_size > 0u) {
                     struct ir3_shader_options single_opts = sh_opts;
                     single_opts.api_wavesize = IR3_SINGLE_ONLY;
@@ -11825,8 +11833,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                     struct ir3_shader *s_alt2 = ir3_shader_from_nir(compiler, alt_single_clone, &single_opts);
                     alt_single_clone = nullptr;
                     if (s_alt2) {
-                        struct ir3_shader_variant *v_alt2 =
-                            ir3_shader_get_variant(s_alt2, &key, false, opts.capture_disasm, nullptr, nullptr);
+                        struct ir3_shader_variant *v_alt2 = get_variant(s_alt2, false);
                         if (v_alt2 && v_alt2->bin && v_alt2->info.size > 0 && v_alt2->info.sizedwords > 0 &&
                             v_alt2->pvtmem_size < v_alt->pvtmem_size) {
                             ir3_shader_destroy(s_alt);
@@ -11901,9 +11908,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                 nir_shader *mid_safe = (safe_delay_nir != nullptr) ? nir_shader_clone(nullptr, mid_nir) : nullptr;
                 nir_shader *mid_w128 = eligible_occ_clone ? nir_shader_clone(nullptr, mid_nir) : nullptr;
                 struct ir3_shader *s_mid = ir3_shader_from_nir(compiler, mid_nir, &sh_opts);
-                struct ir3_shader_variant *v_mid = s_mid
-                    ? ir3_shader_get_variant(s_mid, &key, false, opts.capture_disasm, nullptr, nullptr)
-                    : nullptr;
+                struct ir3_shader_variant *v_mid = s_mid ? get_variant(s_mid, false) : nullptr;
                 const bool mid_better =
                     s_mid && v_mid && v_mid->bin && v_mid->info.size > 0 && v_mid->info.sizedwords > 0 &&
                     ((v_mid->pvtmem_size < v->pvtmem_size) ||
@@ -11973,7 +11978,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
             struct ir3_shader_variant *v_cons = nullptr;
             struct ir3_shader_options cons_opts = sh_opts;
             if (s_cons) {
-                v_cons = ir3_shader_get_variant(s_cons, &key, false, opts.capture_disasm, nullptr, nullptr);
+                v_cons = get_variant(s_cons, false);
                 if (cons_single_clone && v_cons && v_cons->info.double_threadsize && v_cons->pvtmem_size > 0u) {
                     struct ir3_shader_options single_opts = sh_opts;
                     single_opts.api_wavesize = IR3_SINGLE_ONLY;
@@ -11981,8 +11986,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                     struct ir3_shader *s_cons2 = ir3_shader_from_nir(compiler, cons_single_clone, &single_opts);
                     cons_single_clone = nullptr;
                     if (s_cons2) {
-                        struct ir3_shader_variant *v_cons2 =
-                            ir3_shader_get_variant(s_cons2, &key, false, opts.capture_disasm, nullptr, nullptr);
+                        struct ir3_shader_variant *v_cons2 = get_variant(s_cons2, false);
                         if (v_cons2 && v_cons2->bin && v_cons2->info.size > 0 && v_cons2->info.sizedwords > 0 &&
                             v_cons2->pvtmem_size < v_cons->pvtmem_size) {
                             ir3_shader_destroy(s_cons);
@@ -12059,9 +12063,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                 nir_shader *fb_safe = (safe_delay_nir != nullptr) ? nir_shader_clone(nullptr, fb_nir) : nullptr;
                 nir_shader *fb_w128 = eligible_occ_clone ? nir_shader_clone(nullptr, fb_nir) : nullptr;
                 struct ir3_shader *s_fb = ir3_shader_from_nir(compiler, fb_nir, &sh_opts);
-                struct ir3_shader_variant *v_fb = s_fb
-                    ? ir3_shader_get_variant(s_fb, &key, want_binning, opts.capture_disasm, nullptr, nullptr)
-                    : nullptr;
+                struct ir3_shader_variant *v_fb = s_fb ? get_variant(s_fb, want_binning) : nullptr;
                 const bool fb_better =
                     s_fb && v_fb && v_fb->bin && v_fb->info.size > 0 && v_fb->info.sizedwords > 0 &&
                     ((v_fb->pvtmem_size < v->pvtmem_size) ||
@@ -12143,9 +12145,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
             nir_shader *fb_safe = (safe_delay_nir != nullptr) ? nir_shader_clone(nullptr, fb_nir) : nullptr;
             nir_shader *fb_w128 = eligible_occ_clone ? nir_shader_clone(nullptr, fb_nir) : nullptr;
             struct ir3_shader *s_fb = ir3_shader_from_nir(compiler, fb_nir, &sh_opts);
-            struct ir3_shader_variant *v_fb = s_fb
-                ? ir3_shader_get_variant(s_fb, &key, want_binning, opts.capture_disasm, nullptr, nullptr)
-                : nullptr;
+            struct ir3_shader_variant *v_fb = s_fb ? get_variant(s_fb, want_binning) : nullptr;
             const bool fb_better =
                 s_fb && v_fb && v_fb->bin && v_fb->info.size > 0 && v_fb->info.sizedwords > 0 &&
                 ((v_fb->pvtmem_size < v->pvtmem_size) ||
@@ -12233,9 +12233,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                 nir_shader *fb_w128 = eligible_occ_clone ? nir_shader_clone(nullptr, fb_nir) : nullptr;
                 struct ir3_shader *s_fb = ir3_shader_from_nir(compiler, fb_nir, &sh_opts);
                 fb_nir = nullptr;
-                struct ir3_shader_variant *v_fb = s_fb
-                    ? ir3_shader_get_variant(s_fb, &key, want_binning, opts.capture_disasm, nullptr, nullptr)
-                    : nullptr;
+                struct ir3_shader_variant *v_fb = s_fb ? get_variant(s_fb, want_binning) : nullptr;
                 const bool fb_better =
                     s_fb && v_fb && v_fb->bin && v_fb->info.size > 0 && v_fb->info.sizedwords > 0 &&
                     ((v_fb->pvtmem_size < v->pvtmem_size) ||
@@ -12311,8 +12309,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                 struct ir3_shader *s_dbl = ir3_shader_from_nir(compiler, w128_retry_nir, &dbl_opts);
                 w128_retry_nir = nullptr;
                 if (s_dbl) {
-                    struct ir3_shader_variant *v_dbl =
-                        ir3_shader_get_variant(s_dbl, &key, false, opts.capture_disasm, nullptr, nullptr);
+                    struct ir3_shader_variant *v_dbl = get_variant(s_dbl, false);
                     const bool waves_ok =
                         v_dbl && v_dbl->info.max_waves >= 4 &&
                         ((eff_min_waves > 0 && static_cast<int>(v_dbl->info.max_waves) >= eff_min_waves) ||
@@ -12355,9 +12352,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                     {
                         TightSyGuard guard(caps[ci]);
                         s_t = ir3_shader_from_nir(compiler, attempt_nir, &dbl_opts);
-                        if (s_t) {
-                            v_t = ir3_shader_get_variant(s_t, &key, false, opts.capture_disasm, nullptr, nullptr);
-                        }
+                        if (s_t) { v_t = get_variant(s_t, false); }
                     }
                     const bool better_w128 =
                         s_t && v_t && v_t->bin && v_t->info.size > 0 && v_t->info.sizedwords > 0 &&
@@ -12446,9 +12441,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                         {
                             TightSyGuard guard(caps[ci]);
                             s_fb = ir3_shader_from_nir(compiler, attempt_nir, &dbl_opts);
-                            if (s_fb) {
-                                v_fb = ir3_shader_get_variant(s_fb, &key, false, opts.capture_disasm, nullptr, nullptr);
-                            }
+                            if (s_fb) { v_fb = get_variant(s_fb, false); }
                         }
                         const bool better =
                             s_fb && v_fb && v_fb->bin && v_fb->info.size > 0 && v_fb->info.sizedwords > 0 &&
@@ -12563,9 +12556,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                     {
                         TightSyGuard guard(caps[ci]);
                         s_t = ir3_shader_from_nir(compiler, attempt_nir, &occ_opts);
-                        if (s_t) {
-                            v_t = ir3_shader_get_variant(s_t, &key, false, opts.capture_disasm, nullptr, nullptr);
-                        }
+                        if (s_t) { v_t = get_variant(s_t, false); }
                     }
                     if (accept_occ_cand(v_t)) {
                         if (s_log_w128 || s_log_licm) {
@@ -12618,9 +12609,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                         {
                             TightSyGuard guard(caps[ci]);
                             s_fb = ir3_shader_from_nir(compiler, attempt_nir, &occ_opts);
-                            if (s_fb) {
-                                v_fb = ir3_shader_get_variant(s_fb, &key, false, opts.capture_disasm, nullptr, nullptr);
-                            }
+                            if (s_fb) { v_fb = get_variant(s_fb, false); }
                         }
                         if (accept_occ_cand(v_fb)) {
                             if (s_log_w128 || s_log_licm) {
@@ -12683,8 +12672,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
         occ_tight_nir = nullptr;
         struct ir3_shader *s2 = ir3_shader_from_nir(compiler, low_occ_nir, &single_opts);
         if (s2) {
-            struct ir3_shader_variant *v2 =
-                ir3_shader_get_variant(s2, &key, false, opts.capture_disasm, nullptr, nullptr);
+            struct ir3_shader_variant *v2 = get_variant(s2, false);
             const uint32_t cur_waves = static_cast<uint32_t>(std::max<int>(0, v->info.max_waves));
             const uint32_t alt_waves =
                 v2 ? static_cast<uint32_t>(std::max<int>(0, v2->info.max_waves)) : 0u;
@@ -12727,8 +12715,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
             struct ir3_shader *s_safe = ir3_shader_from_nir(safe_compiler, safe_delay_nir, &final_sh_opts);
             safe_delay_nir = nullptr;
             if (s_safe) {
-                struct ir3_shader_variant *v_safe =
-                    ir3_shader_get_variant(s_safe, &key, want_binning, opts.capture_disasm, nullptr, nullptr);
+                struct ir3_shader_variant *v_safe = get_variant(s_safe, want_binning);
                 if (v_safe && v_safe->bin && v_safe->info.size > 0 && v_safe->info.sizedwords > 0) {
                     ir3_shader_destroy(shader);
                     shader = s_safe;

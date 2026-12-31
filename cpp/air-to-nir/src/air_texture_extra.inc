@@ -12,7 +12,7 @@
                 else if (args[i].ssa && !coord && is_fp_type(args[i].type_id)) coord = args[i].ssa;
             }
             const uint32_t nc = is_array ? ccomps - 1u : ccomps;
-            if (!smp || !coord || coord->num_components < nc) {
+            if (!smp || !coord || coord->num_components < nc || (coord->bit_size != 16 && coord->bit_size != 32)) {
                 return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, name + " malformed operands");
             }
             if (coord->bit_size == 16) coord = nir_f2f32(&b_, coord);
@@ -36,7 +36,8 @@
             nir_def *lod = nir_channel(&b_, &tex->def, starts_with(name, "air.calculate_clamped_lod_") ? 0 : 1);
             uint32_t rnc = 1, rbs = 32;
             bool rfp = true;
-            get_vec_info(inst.type_id, rnc, rbs, rfp);
+            if (!get_vec_info(inst.type_id, rnc, rbs, rfp) || !rfp || rnc != 1 || (rbs != 16 && rbs != 32))
+                return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, name + " requires scalar floating LOD");
             out.type_id = inst.type_id;
             out.ssa = rbs == 16u ? nir_f2f16(&b_, lod) : lod;
             return true;

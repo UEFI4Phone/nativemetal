@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(14) /* v14: stage_in fetched by the shader, more of the standard library */
+#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(15) /* v15: SIMD, atomics, alignment and LOD */
 #define NM_AIR_CACHE_KEY_BYTES      UINT32_C(32)
 #define NM_AIR_CACHE_KEY_HEX_LEN    UINT32_C(65) /* 64 lowercase hex chars + NUL */
 

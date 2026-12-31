@@ -1,5 +1,5 @@
 {
- "compiler": "R41.3 (AIR compiler of the commit published as main)",
+ "compiler": "R43",
  "date": "2026-12-31",
  "language": "MSL 3.1 to 4.1",
  "results": {
@@ -95,8 +95,7 @@
    "ok": true
   },
   "7_bary": {
-   "ok": false,
-   "error": "unsupported AIR entry argument metadata for arg 2 (b) phase=AIR-entry kind=0 type=float3 addrspace=0"
+   "ok": true
   },
   "7_block_read": {
    "ok": true
@@ -117,8 +116,7 @@
    "ok": true
   },
   "8_bfloat_vec": {
-   "ok": false,
-   "error": "unsupported BF16 intrinsic: air.convert.f.v4f32.f.v4bf16"
+   "ok": true
   },
   "8_mma_loaded": {
    "ok": true

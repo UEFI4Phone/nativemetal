@@ -1,7 +1,7 @@
 {
- "driver": "R41.3",
+ "driver": "R43",
  "date": "2026-12-31",
- "next": "R42",
+ "next": "R43.1",
  "table": "Metal Feature Set Tables, 2026-10-23",
  "features": [
   {
@@ -542,7 +542,9 @@
    "state": "unported",
    "evidence": [
     "answer:supportsTileShaders=NO"
-   ]
+   ],
+   "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
+   "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
   },
   {
    "family": 4,
@@ -627,13 +629,13 @@
    "family": 5,
    "name": "Layered rendering",
    "zh": "分层渲染",
-   "state": "partial",
+   "state": "code",
    "evidence": [
     "answer:supportsLayeredRendering=YES",
     "shader:5_viewport_layer"
    ],
-   "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
-   "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+   "note_zh": "这种渲染不使用图块内存",
+   "note": "Such a pass is drawn without tile memory"
   },
   {
    "family": 5,
@@ -717,12 +719,12 @@
    "family": 5,
    "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
    "zh": "顶点格式 RGB9E5、RG11B10",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "absent:FloatRG11B10"
+    "test:test_baldur_packed_vertex"
    ],
-   "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
-   "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+   "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
+   "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
   },
   {
    "family": 6,
@@ -788,12 +790,13 @@
    "family": 6,
    "name": "Vertex amplification",
    "zh": "顶点放大",
-   "state": "unported",
+   "state": "code",
    "evidence": [
-    "answer:supportsVertexAmplification=NO"
+    "answer:supportsVertexAmplification=NO",
+    "test:test_baldur_vertex_amplification"
    ],
-   "note_zh": "已合入开发中的 R42",
-   "note": "Merged into R42, in development"
+   "note_zh": "真机测试之前，对外答不支持",
+   "note": "The device answers NO until it was tried on one"
   },
   {
    "family": 6,
@@ -879,13 +882,14 @@
    "family": 6,
    "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
    "zh": "bfloat",
-   "state": "partial",
+   "state": "tested",
    "evidence": [
     "shader:6_bfloat_scalar",
-    "refused:8_bfloat_vec"
+    "shader:8_bfloat_vec",
+    "test:test_baldur_bfloat_vectors"
    ],
-   "note_zh": "单个数值能用，向量转换编译失败",
-   "note": "Scalars work, vector conversions do not compile"
+   "note_zh": "结果和苹果 GPU 相同",
+   "note": "The results are the same as on an Apple GPU"
   },
   {
    "family": 6,
@@ -979,8 +983,8 @@
     "shader:8_mma_loaded",
     "refused:8_mul_plain"
    ],
-   "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
-   "note": "x*y and accumulating from zero are refused; being changed in R42"
+   "note_zh": "x*y 和从零累加会被拒绝",
+   "note": "x*y and accumulating from zero are refused"
   },
   {
    "family": 7,
@@ -995,13 +999,14 @@
    "family": 7,
    "name": "Barycentric coordinates",
    "zh": "重心坐标",
-   "state": "unported",
+   "state": "code",
    "evidence": [
     "answer:areBarycentricCoordsSupported=NO",
-    "refused:7_bary"
+    "shader:7_bary",
+    "test:test_baldur_barycentric"
    ],
-   "note_zh": "已合入开发中的 R42",
-   "note": "Merged into R42, in development"
+   "note_zh": "真机测试之前，对外答不支持",
+   "note": "The device answers NO until it was tried on one"
   },
   {
    "family": 7,

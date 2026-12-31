@@ -21,7 +21,7 @@
   </nav>
 </header>
 <main>
-<h1><span lang="en">Progress</span><span lang="zh">进度</span></h1><p lang="en">The support matrix of some GPUs, and how far the support has come.</p><p lang="zh">这里展示部分 GPU 的支持矩阵和支持进度。</p><h2><a href="adreno-840.html">Adreno 840</a> <span>66 / 118</span></h2><p lang="en">Port in progress</p><p lang="zh">正在移植</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>17</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>49</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>13</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>28</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>24 / 30</p><div><i class="mark unknown" data-en="MetalKit
+<h1><span lang="en">Progress</span><span lang="zh">进度</span></h1><p lang="en">The support matrix of some GPUs, and how far the support has come.</p><p lang="zh">这里展示部分 GPU 的支持矩阵和支持进度。</p><h2><a href="adreno-840.html">Adreno 840</a> <span>70 / 118</span></h2><p lang="en">Port in progress</p><p lang="zh">正在移植</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>18</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>52</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>12</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>25</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>24 / 30</p><div><i class="mark unknown" data-en="MetalKit
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalKit
 暂未确定：系统框架，没单独查"></i><i class="mark unknown" data-en="Metal Performance Shaders
 Not determined yet: Apple framework, not checked on its own" data-zh="Metal Performance Shaders
@@ -126,8 +126,8 @@ Code, not verified" data-zh="可读写纹理
 有代码，未验证"></i><i class="mark partial" data-en="Imageblocks
 Partly works: Compute only: explicit layout, one sample" data-zh="Imageblock
 部分可用：只有计算着色器里的显式单采样"></i><i class="mark unported" data-en="Tile shaders
-Not ported yet" data-zh="Tile 着色器
-暂未移植"></i><i class="mark no-hardware" data-en="Imageblock sample coverage control
+Not ported yet: There is a first version, switched off. It cannot read the pixels that were drawn before" data-zh="Tile 着色器
+暂未移植：有一个默认关闭的雏形，还读不到已经画好的像素"></i><i class="mark no-hardware" data-en="Imageblock sample coverage control
 Not in the GPU: No matching register in Mesa" data-zh="Imageblock 覆盖控制
 没有相应功能：在 Mesa 里找不到对应的寄存器"></i><i class="mark unported" data-en="Post-depth coverage
 Not ported yet: The shader compiles, the attribute has no effect" data-zh="深度测试后的覆盖
@@ -143,9 +143,9 @@ Code, not verified" data-zh="可读写立方体贴图
 Tested (on a computer)" data-zh="顶点缓冲动态步长
 已经测试（在电脑上）"></i><i class="mark code" data-en="Relaxed math
 Code, not verified" data-zh="宽松数学
-有代码，未验证"></i></div></section><section style="--squares:6"><h4>Apple5</h4><p>4 / 9</p><div><i class="mark partial" data-en="Layered rendering
-Partly works: Only layer 0 is stored when rendering through tile memory; changed in R42" data-zh="分层渲染
-部分可用：用图块内存渲染时只写回第 0 层，R42 改"></i><i class="mark tested" data-en="Indirect tessellation arguments
+有代码，未验证"></i></div></section><section style="--squares:6"><h4>Apple5</h4><p>5 / 9</p><div><i class="mark code" data-en="Layered rendering
+Code, not verified: Such a pass is drawn without tile memory" data-zh="分层渲染
+有代码，未验证：这种渲染不使用图块内存"></i><i class="mark tested" data-en="Indirect tessellation arguments
 Tested (on a computer)" data-zh="间接曲面细分
 已经测试（在电脑上）"></i><i class="mark unported" data-en="Tessellation in indirect command buffers
 Not ported yet" data-zh="间接命令里的曲面细分
@@ -159,9 +159,9 @@ Tested (on a computer): Except layered targets" data-zh="多重采样模板合�
 Not ported yet" data-zh="非正方形 tile 派发
 暂未移植"></i><i class="mark unknown" data-en="MetalFX frame interpolation
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalFX 插帧
-暂未确定：系统框架，没单独查"></i><i class="mark unported" data-en="MTLAttributeFormat.floatRGB9E5 and .floatRG11B10
-Not ported yet: The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one" data-zh="顶点格式 RGB9E5、RG11B10
-暂未移植：硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"></i></div></section><section style="--squares:6"><h4>Apple6</h4><p>7 / 20</p><div><i class="mark code" data-en="Array of textures (write)
+暂未确定：系统框架，没单独查"></i><i class="mark partial" data-en="MTLAttributeFormat.floatRGB9E5 and .floatRG11B10
+Partly works: RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it" data-zh="顶点格式 RGB9E5、RG11B10
+部分可用：RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"></i></div></section><section style="--squares:6"><h4>Apple6</h4><p>9 / 20</p><div><i class="mark code" data-en="Array of textures (write)
 Code, not verified" data-zh="纹理数组写入
 有代码，未验证"></i><i class="mark tested" data-en="Argument buffers tier 2
 Tested (on a computer)" data-zh="参数缓冲 2 级
@@ -173,9 +173,9 @@ Code, not verified" data-zh="SIMD 置换
 Not ported yet: Needs kernel work" data-zh="稀疏纹理
 暂未移植：要改内核"></i><i class="mark unported" data-en="Variable rasterization rate
 Not ported yet: The GPU can do it" data-zh="可变光栅化率
-暂未移植：硬件支持"></i><i class="mark unported" data-en="Vertex amplification
-Not ported yet: Merged into R42, in development" data-zh="顶点放大
-暂未移植：已合入开发中的 R42"></i><i class="mark partial" data-en="Render dynamic libraries
+暂未移植：硬件支持"></i><i class="mark code" data-en="Vertex amplification
+Code, not verified: The device answers NO until it was tried on one" data-zh="顶点放大
+有代码，未验证：真机测试之前，对外答不支持"></i><i class="mark partial" data-en="Render dynamic libraries
 Partly works: Linked when the pipeline is made; reported as unsupported" data-zh="动态库（渲染）
 部分可用：创建管线时链接，对外答不支持"></i><i class="mark partial" data-en="Compute dynamic libraries
 Partly works: Linked when the pipeline is made; reported as unsupported" data-zh="动态库（计算）
@@ -189,9 +189,9 @@ Code, not verified" data-zh="纹理原子操作
 Partly works: Code exists; reported as unsupported" data-zh="函数指针（计算）
 部分可用：有代码，对外答不支持"></i><i class="mark partial" data-en="Function pointers in render pipelines
 Partly works: Code exists; reported as unsupported" data-zh="函数指针（渲染）
-部分可用：有代码，对外答不支持"></i><i class="mark partial" data-en="MTLDataType.bfloat (brain float) scalar and vector cases
-Partly works: Scalars work, vector conversions do not compile" data-zh="bfloat
-部分可用：单个数值能用，向量转换编译失败"></i><i class="mark unknown" data-en="Global built-ins and bindings
+部分可用：有代码，对外答不支持"></i><i class="mark tested" data-en="MTLDataType.bfloat (brain float) scalar and vector cases
+Tested (on a computer): The results are the same as on an Apple GPU" data-zh="bfloat
+已经测试（在电脑上）：结果和苹果 GPU 相同"></i><i class="mark unknown" data-en="Global built-ins and bindings
 Not determined yet: The compiler reads some of it, not tested" data-zh="全局内建变量和绑定
 暂未确定：编译器能读一部分，没测过"></i><i class="mark code" data-en="Memory coherence for textures and buffers in shaders
 Code, not verified" data-zh="一致性内存
@@ -201,7 +201,7 @@ Not determined yet" data-zh="逐管线着色器验证
 Not ported yet" data-zh="着色器日志
 暂未移植"></i><i class="mark tested" data-en="Residency sets
 Tested (on a computer)" data-zh="驻留集
-已经测试（在电脑上）"></i></div></section><section style="--squares:7"><h4>Apple7</h4><p>10 / 28</p><div><i class="mark code" data-en="Border color
+已经测试（在电脑上）"></i></div></section><section style="--squares:7"><h4>Apple7</h4><p>11 / 28</p><div><i class="mark code" data-en="Border color
 Code, not verified" data-zh="采样边框颜色
 有代码，未验证"></i><i class="mark unported" data-en="Layered rendering to multisample textures
 Not ported yet" data-zh="分层多重采样渲染
@@ -210,12 +210,12 @@ Code, not verified" data-zh="四像素组归约
 有代码，未验证"></i><i class="mark code" data-en="SIMD-scoped reduction operations
 Code, not verified" data-zh="SIMD 归约
 有代码，未验证"></i><i class="mark partial" data-en="SIMD-scoped matrix multiply operations
-Partly works: x*y and accumulating from zero are refused; being changed in R42" data-zh="SIMD 矩阵乘
-部分可用：x*y 和从零累加会被拒绝，R42 在改"></i><i class="mark code" data-en="Primitive ID
+Partly works: x*y and accumulating from zero are refused" data-zh="SIMD 矩阵乘
+部分可用：x*y 和从零累加会被拒绝"></i><i class="mark code" data-en="Primitive ID
 Code, not verified" data-zh="图元编号
-有代码，未验证"></i><i class="mark unported" data-en="Barycentric coordinates
-Not ported yet: Merged into R42, in development" data-zh="重心坐标
-暂未移植：已合入开发中的 R42"></i><i class="mark unported" data-en="Mesh shading
+有代码，未验证"></i><i class="mark code" data-en="Barycentric coordinates
+Code, not verified: The device answers NO until it was tried on one" data-zh="重心坐标
+有代码，未验证：真机测试之前，对外答不支持"></i><i class="mark unported" data-en="Mesh shading
 Not ported yet" data-zh="网格着色器
 暂未移植"></i><i class="mark unknown" data-en="MetalFX temporal upscaling
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalFX 时间放大
@@ -257,7 +257,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><a href="adreno-750.html">Adreno 750</a> <span>66 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><p lang="en">The same features as the Adreno 840.</p><p lang="zh">功能和 Adreno 840 相同。</p><h2><a href="adreno-740.html">Adreno 740</a> <span>62 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>15</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>47</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>17</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>28</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>23 / 30</p><div><i class="mark unknown" data-en="MetalKit
+有代码，未验证"></i></div></section></div></div><h2><a href="adreno-750.html">Adreno 750</a> <span>70 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><p lang="en">The same features as the Adreno 840.</p><p lang="zh">功能和 Adreno 840 相同。</p><h2><a href="adreno-740.html">Adreno 740</a> <span>66 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>16</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>50</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>16</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>25</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>23 / 30</p><div><i class="mark unknown" data-en="MetalKit
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalKit
 暂未确定：系统框架，没单独查"></i><i class="mark unknown" data-en="Metal Performance Shaders
 Not determined yet: Apple framework, not checked on its own" data-zh="Metal Performance Shaders
@@ -362,8 +362,8 @@ Code, not verified" data-zh="可读写纹理
 有代码，未验证"></i><i class="mark partial" data-en="Imageblocks
 Partly works: Compute only: explicit layout, one sample" data-zh="Imageblock
 部分可用：只有计算着色器里的显式单采样"></i><i class="mark unported" data-en="Tile shaders
-Not ported yet" data-zh="Tile 着色器
-暂未移植"></i><i class="mark no-hardware" data-en="Imageblock sample coverage control
+Not ported yet: There is a first version, switched off. It cannot read the pixels that were drawn before" data-zh="Tile 着色器
+暂未移植：有一个默认关闭的雏形，还读不到已经画好的像素"></i><i class="mark no-hardware" data-en="Imageblock sample coverage control
 Not in the GPU: No matching register in Mesa" data-zh="Imageblock 覆盖控制
 没有相应功能：在 Mesa 里找不到对应的寄存器"></i><i class="mark unported" data-en="Post-depth coverage
 Not ported yet: The shader compiles, the attribute has no effect" data-zh="深度测试后的覆盖
@@ -379,9 +379,9 @@ Code, not verified" data-zh="可读写立方体贴图
 Tested (on a computer)" data-zh="顶点缓冲动态步长
 已经测试（在电脑上）"></i><i class="mark code" data-en="Relaxed math
 Code, not verified" data-zh="宽松数学
-有代码，未验证"></i></div></section><section style="--squares:6"><h4>Apple5</h4><p>3 / 9</p><div><i class="mark partial" data-en="Layered rendering
-Partly works: Only layer 0 is stored when rendering through tile memory; changed in R42" data-zh="分层渲染
-部分可用：用图块内存渲染时只写回第 0 层，R42 改"></i><i class="mark tested" data-en="Indirect tessellation arguments
+有代码，未验证"></i></div></section><section style="--squares:6"><h4>Apple5</h4><p>4 / 9</p><div><i class="mark code" data-en="Layered rendering
+Code, not verified: Such a pass is drawn without tile memory" data-zh="分层渲染
+有代码，未验证：这种渲染不使用图块内存"></i><i class="mark tested" data-en="Indirect tessellation arguments
 Tested (on a computer)" data-zh="间接曲面细分
 已经测试（在电脑上）"></i><i class="mark unported" data-en="Tessellation in indirect command buffers
 Not ported yet" data-zh="间接命令里的曲面细分
@@ -395,9 +395,9 @@ Partly works: One sample only: this GPU has multisampling switched off by defaul
 Not ported yet" data-zh="非正方形 tile 派发
 暂未移植"></i><i class="mark unknown" data-en="MetalFX frame interpolation
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalFX 插帧
-暂未确定：系统框架，没单独查"></i><i class="mark unported" data-en="MTLAttributeFormat.floatRGB9E5 and .floatRG11B10
-Not ported yet: The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one" data-zh="顶点格式 RGB9E5、RG11B10
-暂未移植：硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"></i></div></section><section style="--squares:6"><h4>Apple6</h4><p>7 / 20</p><div><i class="mark code" data-en="Array of textures (write)
+暂未确定：系统框架，没单独查"></i><i class="mark partial" data-en="MTLAttributeFormat.floatRGB9E5 and .floatRG11B10
+Partly works: RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it" data-zh="顶点格式 RGB9E5、RG11B10
+部分可用：RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"></i></div></section><section style="--squares:6"><h4>Apple6</h4><p>9 / 20</p><div><i class="mark code" data-en="Array of textures (write)
 Code, not verified" data-zh="纹理数组写入
 有代码，未验证"></i><i class="mark tested" data-en="Argument buffers tier 2
 Tested (on a computer)" data-zh="参数缓冲 2 级
@@ -409,9 +409,9 @@ Code, not verified" data-zh="SIMD 置换
 Not ported yet: Needs kernel work" data-zh="稀疏纹理
 暂未移植：要改内核"></i><i class="mark unported" data-en="Variable rasterization rate
 Not ported yet: The GPU can do it" data-zh="可变光栅化率
-暂未移植：硬件支持"></i><i class="mark unported" data-en="Vertex amplification
-Not ported yet: Merged into R42, in development" data-zh="顶点放大
-暂未移植：已合入开发中的 R42"></i><i class="mark partial" data-en="Render dynamic libraries
+暂未移植：硬件支持"></i><i class="mark code" data-en="Vertex amplification
+Code, not verified: The device answers NO until it was tried on one" data-zh="顶点放大
+有代码，未验证：真机测试之前，对外答不支持"></i><i class="mark partial" data-en="Render dynamic libraries
 Partly works: Linked when the pipeline is made; reported as unsupported" data-zh="动态库（渲染）
 部分可用：创建管线时链接，对外答不支持"></i><i class="mark partial" data-en="Compute dynamic libraries
 Partly works: Linked when the pipeline is made; reported as unsupported" data-zh="动态库（计算）
@@ -425,9 +425,9 @@ Code, not verified" data-zh="纹理原子操作
 Partly works: Code exists; reported as unsupported" data-zh="函数指针（计算）
 部分可用：有代码，对外答不支持"></i><i class="mark partial" data-en="Function pointers in render pipelines
 Partly works: Code exists; reported as unsupported" data-zh="函数指针（渲染）
-部分可用：有代码，对外答不支持"></i><i class="mark partial" data-en="MTLDataType.bfloat (brain float) scalar and vector cases
-Partly works: Scalars work, vector conversions do not compile" data-zh="bfloat
-部分可用：单个数值能用，向量转换编译失败"></i><i class="mark unknown" data-en="Global built-ins and bindings
+部分可用：有代码，对外答不支持"></i><i class="mark tested" data-en="MTLDataType.bfloat (brain float) scalar and vector cases
+Tested (on a computer): The results are the same as on an Apple GPU" data-zh="bfloat
+已经测试（在电脑上）：结果和苹果 GPU 相同"></i><i class="mark unknown" data-en="Global built-ins and bindings
 Not determined yet: The compiler reads some of it, not tested" data-zh="全局内建变量和绑定
 暂未确定：编译器能读一部分，没测过"></i><i class="mark code" data-en="Memory coherence for textures and buffers in shaders
 Code, not verified" data-zh="一致性内存
@@ -437,7 +437,7 @@ Not determined yet" data-zh="逐管线着色器验证
 Not ported yet" data-zh="着色器日志
 暂未移植"></i><i class="mark tested" data-en="Residency sets
 Tested (on a computer)" data-zh="驻留集
-已经测试（在电脑上）"></i></div></section><section style="--squares:7"><h4>Apple7</h4><p>10 / 28</p><div><i class="mark code" data-en="Border color
+已经测试（在电脑上）"></i></div></section><section style="--squares:7"><h4>Apple7</h4><p>11 / 28</p><div><i class="mark code" data-en="Border color
 Code, not verified" data-zh="采样边框颜色
 有代码，未验证"></i><i class="mark unported" data-en="Layered rendering to multisample textures
 Not ported yet" data-zh="分层多重采样渲染
@@ -446,12 +446,12 @@ Code, not verified" data-zh="四像素组归约
 有代码，未验证"></i><i class="mark code" data-en="SIMD-scoped reduction operations
 Code, not verified" data-zh="SIMD 归约
 有代码，未验证"></i><i class="mark partial" data-en="SIMD-scoped matrix multiply operations
-Partly works: x*y and accumulating from zero are refused; being changed in R42" data-zh="SIMD 矩阵乘
-部分可用：x*y 和从零累加会被拒绝，R42 在改"></i><i class="mark code" data-en="Primitive ID
+Partly works: x*y and accumulating from zero are refused" data-zh="SIMD 矩阵乘
+部分可用：x*y 和从零累加会被拒绝"></i><i class="mark code" data-en="Primitive ID
 Code, not verified" data-zh="图元编号
-有代码，未验证"></i><i class="mark unported" data-en="Barycentric coordinates
-Not ported yet: Merged into R42, in development" data-zh="重心坐标
-暂未移植：已合入开发中的 R42"></i><i class="mark unported" data-en="Mesh shading
+有代码，未验证"></i><i class="mark code" data-en="Barycentric coordinates
+Code, not verified: The device answers NO until it was tried on one" data-zh="重心坐标
+有代码，未验证：真机测试之前，对外答不支持"></i><i class="mark unported" data-en="Mesh shading
 Not ported yet" data-zh="网格着色器
 暂未移植"></i><i class="mark unknown" data-en="MetalFX temporal upscaling
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalFX 时间放大
@@ -493,7 +493,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>578 / 1124</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>578</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>63</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>483</b></li></ul><h3>Metal 1–3 <span>578 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>82 / 139</p><div><i class="mark code" data-en="endEncoding
+有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>580 / 1124</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>580</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>57</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>487</b></li></ul><h3>Metal 1–3 <span>580 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>83 / 139</p><div><i class="mark code" data-en="endEncoding
 Written" data-zh="endEncoding
 已实现"></i><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:
 Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:
@@ -555,9 +555,9 @@ Written" data-zh="setViewport:
 Written" data-zh="setViewports:count:
 已实现"></i><i class="mark code" data-en="setFrontFacingWinding:
 Written" data-zh="setFrontFacingWinding:
-已实现"></i><i class="mark partial" data-en="setVertexAmplificationCount:viewMappings:
-Placeholder" data-zh="setVertexAmplificationCount:viewMappings:
-空函数"></i><i class="mark code" data-en="setCullMode:
+已实现"></i><i class="mark code" data-en="setVertexAmplificationCount:viewMappings:
+Written" data-zh="setVertexAmplificationCount:viewMappings:
+已实现"></i><i class="mark code" data-en="setCullMode:
 Written" data-zh="setCullMode:
 已实现"></i><i class="mark code" data-en="setDepthClipMode:
 Written" data-zh="setDepthClipMode:
@@ -705,15 +705,15 @@ Written" data-zh="drawPatches:patchIndexBuffer:patchIndexBufferOffset:indirectBu
 Written" data-zh="drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:
 已实现"></i><i class="mark code" data-en="drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:
 Written" data-zh="drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:
-已实现"></i><i class="mark partial" data-en="setTileBytes:length:atIndex:
-Placeholder" data-zh="setTileBytes:length:atIndex:
-空函数"></i><i class="mark partial" data-en="setTileBuffer:offset:atIndex:
-Placeholder" data-zh="setTileBuffer:offset:atIndex:
-空函数"></i><i class="mark partial" data-en="setTileBufferOffset:atIndex:
-Placeholder" data-zh="setTileBufferOffset:atIndex:
-空函数"></i><i class="mark partial" data-en="setTileBuffers:offsets:withRange:
-Placeholder" data-zh="setTileBuffers:offsets:withRange:
-空函数"></i><i class="mark partial" data-en="setTileTexture:atIndex:
+已实现"></i><i class="mark code" data-en="setTileBytes:length:atIndex:
+Written" data-zh="setTileBytes:length:atIndex:
+已实现"></i><i class="mark unported" data-en="setTileBuffer:offset:atIndex:
+Not ported yet" data-zh="setTileBuffer:offset:atIndex:
+暂未移植"></i><i class="mark unported" data-en="setTileBufferOffset:atIndex:
+Not ported yet" data-zh="setTileBufferOffset:atIndex:
+暂未移植"></i><i class="mark unported" data-en="setTileBuffers:offsets:withRange:
+Not ported yet" data-zh="setTileBuffers:offsets:withRange:
+暂未移植"></i><i class="mark partial" data-en="setTileTexture:atIndex:
 Placeholder" data-zh="setTileTexture:atIndex:
 空函数"></i><i class="mark partial" data-en="setTileTextures:withRange:
 Placeholder" data-zh="setTileTextures:withRange:
@@ -735,9 +735,9 @@ Not ported yet" data-zh="setTileIntersectionFunctionTable:atBufferIndex:
 Not ported yet" data-zh="setTileIntersectionFunctionTables:withBufferRange:
 暂未移植"></i><i class="mark unported" data-en="setTileAccelerationStructure:atBufferIndex:
 Not ported yet" data-zh="setTileAccelerationStructure:atBufferIndex:
-暂未移植"></i><i class="mark code" data-en="dispatchThreadsPerTile:
-Written" data-zh="dispatchThreadsPerTile:
-已实现"></i><i class="mark partial" data-en="setThreadgroupMemoryLength:offset:atIndex:
+暂未移植"></i><i class="mark unported" data-en="dispatchThreadsPerTile:
+Not ported yet" data-zh="dispatchThreadsPerTile:
+暂未移植"></i><i class="mark partial" data-en="setThreadgroupMemoryLength:offset:atIndex:
 Placeholder" data-zh="setThreadgroupMemoryLength:offset:atIndex:
 空函数"></i><i class="mark code" data-en="useResource:usage:
 Written" data-zh="useResource:usage:
@@ -1437,7 +1437,7 @@ Written" data-zh="setLabel:
 Written" data-zh="encodedLength
 已实现"></i><i class="mark code" data-en="alignment
 Written" data-zh="alignment
-已实现"></i></div></section><section style="--squares:7"><h4>Render<wbr>Pipeline<wbr>State</h4><p>15 / 27</p><div><i class="mark code" data-en="allocatedSize
+已实现"></i></div></section><section style="--squares:7"><h4>Render<wbr>Pipeline<wbr>State</h4><p>16 / 27</p><div><i class="mark code" data-en="allocatedSize
 Written" data-zh="allocatedSize
 已实现"></i><i class="mark unported" data-en="functionHandleWithName:stage:
 Not ported yet" data-zh="functionHandleWithName:stage:
@@ -1447,9 +1447,9 @@ Not ported yet" data-zh="functionHandleWithBinaryFunction:stage:
 Placeholder" data-zh="newRenderPipelineStateWithBinaryFunctions:error:
 空函数"></i><i class="mark partial" data-en="newRenderPipelineDescriptorForSpecialization
 Placeholder" data-zh="newRenderPipelineDescriptorForSpecialization
-空函数"></i><i class="mark partial" data-en="imageblockMemoryLengthForDimensions:
-Placeholder" data-zh="imageblockMemoryLengthForDimensions:
-空函数"></i><i class="mark code" data-en="functionHandleWithFunction:stage:
+空函数"></i><i class="mark code" data-en="imageblockMemoryLengthForDimensions:
+Written" data-zh="imageblockMemoryLengthForDimensions:
+已实现"></i><i class="mark code" data-en="functionHandleWithFunction:stage:
 Written" data-zh="functionHandleWithFunction:stage:
 已实现"></i><i class="mark code" data-en="newVisibleFunctionTableWithDescriptor:stage:
 Written" data-zh="newVisibleFunctionTableWithDescriptor:stage:

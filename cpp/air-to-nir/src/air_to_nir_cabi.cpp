@@ -640,6 +640,7 @@ const char *nm_air_compiler_revision(void) {
         if (env_on("NM_AIR_PACK_UCHAR4_STORE")) tag += "-packu4";
         if (env_off("NM_AIR_OPT_LSR")) tag += "-nolsr";
         if (env_off("NM_AIR_OPT_UNROLL4_RO_NOIF")) tag += "-nounr4";
+        if (env_off("NM_AIR_CS_SIMD32")) tag += "-nativewave";
         if (env_off("NM_AIR_ADDR_IMUL24")) tag += "-noimul24";
         if (env_off("NM_AIR_SINK_LOOP_SFU")) tag += "-nosinksfu";
         if (env_off("NM_AIR_UBO_DIV_SPEC")) tag += "-noubodiv";
@@ -2199,6 +2200,7 @@ NmAirStatus nm_air_compile(NmAirCompiler *compiler,
     lopts.single_sample = (req->flags & NM_AIR_FLAG_SINGLE_SAMPLE) != 0;
     lopts.tier2_argbuf = (req->flags & NM_AIR_FLAG_TIER2_ARGBUF) != 0;
     lopts.binning_pass = (req->flags & NM_AIR_FLAG_BINNING_PASS) != 0;
+    lopts.vertex_amplification = (req->flags & NM_AIR_FLAG_VERTEX_AMPLIFICATION) != 0;
     lopts.capture_disasm = (req->flags & NM_AIR_FLAG_CAPTURE_DISASM) != 0;
     lopts.capture_nir = (req->flags & NM_AIR_FLAG_CAPTURE_NIR) != 0;
     lopts.raster_sample_count = lopts.single_sample

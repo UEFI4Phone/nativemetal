@@ -136,6 +136,56 @@
   "licence": "BSD-2-Clause-Patent"
  },
  {
+  "name": "snwct/NativeMetal_SM8750",
+  "url": "https://github.com/snwct/NativeMetal_SM8750",
+  "by": [
+   "snwct"
+  ],
+  "en": "Barycentric coordinates and vertex amplification.",
+  "zh": "重心坐标和顶点放大。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#108",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/108",
+  "by": [
+   "BapiGso"
+  ],
+  "en": "SIMD groups of 32 in compute shaders.",
+  "zh": "计算着色器里 32 个一组的 SIMD。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#121",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/121",
+  "by": [
+   "Weverses"
+  ],
+  "en": "Calculating with the elements of a SIMD matrix.",
+  "zh": "对 SIMD 矩阵的元素做运算。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#158, #159, #160",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/160",
+  "by": [
+   "DinnerABC"
+  ],
+  "en": "The LOD bias of a sampler, LOD queries, and atomics on memory that may be missing.",
+  "zh": "采样器的 LOD 偏移、LOD 查询，以及对可能不存在的内存做原子操作。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#162, #163",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/162",
+  "by": [
+   "InSnh-Gd"
+  ],
+  "en": "Missing functions of the shader language, alignment, and shorter code for filling memory.",
+  "zh": "着色器语言里缺少的函数、对齐，以及更短的内存填充代码。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
   "name": "GuangYiDing/NativeMetal",
   "url": "https://github.com/GuangYiDing/NativeMetal/tree/opd2515",
   "by": [

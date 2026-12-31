@@ -198,8 +198,9 @@ def check_evidence(feature, raw, tests, shaders):
             return "test not found: " + value
         if kind == "answer":
             method, _, wanted = value.partition("=")
-            m = re.search(r"^- \(BOOL\)%s\s*\{\s*return\s+([^;]+);\s*\}" % re.escape(method), raw, re.M)
-            if not m or (wanted and m.group(1).strip() != wanted):
+            m = re.search(r"^- \(BOOL\)%s\s*\{\s*return\s+(?:nm_app_report::answer\(_cmd,\s*(\w+)\)|([^;]+));\s*\}" % re.escape(method),
+                          raw, re.M)
+            if not m or (wanted and (m.group(1) or m.group(2)).strip() != wanted):
                 return "the driver does not answer %s" % value
         if kind in ("shader", "refused"):
             if value not in shaders or shaders[value]["ok"] != (kind == "shader"):

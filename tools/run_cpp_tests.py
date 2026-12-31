@@ -143,6 +143,10 @@ def run_pm4_a740_tests(repo_root: Path) -> None:
             str(bin_path),
         ]
         subprocess.run(cmd, check=True)
+        for name in ("packed_vertex_test",):
+            other = [part.replace("pm4_a740_test", name) for part in cmd]
+            subprocess.run(other, check=True)
+            subprocess.run([other[-1]], check=True)
         streams = td_path / "gpu-streams.txt"
         subprocess.run(
             [str(bin_path), str(full_rd), str(split_rd), str(rd_3d), str(rd_gmem), str(rd_ubwc), str(rd_msaa_vp16), str(rd_layer67), str(rd_layer8a), str(rd_fusion), str(rd_p01)],

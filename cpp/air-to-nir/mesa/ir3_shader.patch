@@ -1,0 +1,74 @@
+--- a/src/freedreno/ir3/ir3_shader.c
++++ b/src/freedreno/ir3/ir3_shader.c
+@@ -578,7 +578,7 @@
+ 
+ static struct ir3_shader_variant *
+ create_variant(struct ir3_shader *shader, const struct ir3_shader_key *key,
+-               bool write_disasm, void *mem_ctx)
++               bool write_disasm, void *mem_ctx, bool main_only)
+ {
+    struct ir3_shader_variant *v = alloc_variant(shader, key, NULL, mem_ctx);
+ 
+@@ -587,14 +587,14 @@
+ 
+    v->disasm_info.write_disasm = write_disasm;
+ 
+-   if (needs_binning_variant(v)) {
++   if (!main_only && needs_binning_variant(v)) {
+       v->binning = alloc_variant(shader, key, v, mem_ctx);
+       if (!v->binning)
+          goto fail;
+       v->binning->disasm_info.write_disasm = write_disasm;
+    }
+ 
+-   if (ir3_disk_cache_retrieve(shader, v))
++   if (!main_only && ir3_disk_cache_retrieve(shader, v))
+       return v;
+ 
+    if (!shader->nir_finalized) {
+@@ -628,10 +628,11 @@
+    if (!compile_variant(shader, v))
+       goto fail;
+ 
+-   if (needs_binning_variant(v) && !compile_variant(shader, v->binning))
++   if (!main_only && needs_binning_variant(v) && !compile_variant(shader, v->binning))
+       goto fail;
+ 
+-   ir3_disk_cache_store(shader, v);
++   if (!main_only)
++      ir3_disk_cache_store(shader, v);
+ 
+    return v;
+ 
+@@ -645,7 +646,7 @@
+                           const struct ir3_shader_key *key,
+                           bool keep_ir)
+ {
+-   return create_variant(shader, key, keep_ir, NULL);
++   return create_variant(shader, key, keep_ir, NULL, false);
+ }
+ 
+ static inline struct ir3_shader_variant *
+@@ -673,7 +674,7 @@
+ 
+    if (!v) {
+       /* compile new variant if it doesn't exist already: */
+-      v = create_variant(shader, key, write_disasm, shader);
++      v = create_variant(shader, key, write_disasm, shader, false);
+       if (v) {
+          v->next = shader->variants;
+          shader->variants = v;
+@@ -1413,3 +1414,13 @@
+       }
+    }
+ }
++
++/* Private, single-owner AIR shader only. Do not publish an incomplete pair
++ * to shader->variants or the shared Mesa disk cache. Lifetime follows shader. */
++struct ir3_shader_variant *
++nm_ir3_main_vs(struct ir3_shader *, const struct ir3_shader_key *, bool);
++struct ir3_shader_variant *
++nm_ir3_main_vs(struct ir3_shader *s, const struct ir3_shader_key *key, bool disasm)
++{
++   return create_variant(s, key, disasm, s, true);
++}

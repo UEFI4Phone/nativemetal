@@ -188,6 +188,9 @@ extern "C" BOOL nm_v2_host_test_texture_backing_info(id<MTLTexture> tex,
                                                      BOOL *outIsShadow,
                                                      BOOL *outIsGpuReadOnly,
                                                      uint64_t *outRootToken);
+extern "C" BOOL nm_v2_host_test_inline_pso_state;
+extern "C" const uint8_t *nm_v2_host_test_transient_ptr(id<MTLDevice> device, uint64_t va, uint64_t *outBaseVa,
+                                                        uint64_t *outLeft);
 extern "C" BOOL nm_v2_host_test_emit_last_batch_pm4(id<MTLDevice> device,
                                                     uint32_t *outWords,
                                                     uint32_t maxWords,
@@ -418,7 +421,9 @@ static void test_device_capability_answers(id<MTLDevice> dev) {
     NMV2_CAP_CHECK([dev queryTimestampFrequency] == 1000000000ULL);
     NMV2_CAP_CHECK(getBool("supportsBinaryArchives"));
     NMV2_CAP_CHECK(getBool("supportsArgumentBuffers"));
-    // [[barycentric_coord]] does not compile, so neither may say YES.
+    // They compile (test_baldur_barycentric, test_baldur_vertex_amplification), but no A840 has drawn with them yet.
+    NMV2_CAP_CHECK(!getBool("supportsPullModelInterpolation") && !getBool("supportsVertexAmplification"));
+    NMV2_CAP_CHECK([dev supportsVertexAmplificationCount:1] && ![dev supportsVertexAmplificationCount:2]);
     NMV2_CAP_CHECK(!getBool("areBarycentricCoordsSupported"));
     NMV2_CAP_CHECK(!getBool("supportsShaderBarycentricCoordinates"));
     NMV2_CAP_CHECK([dev maxArgumentBufferSamplerCount] == 2048);
@@ -7122,6 +7127,7 @@ static void test_baldur_r23_gmem(id<MTLDevice> dev) {
 // CoreAnimation (24A446 four_cc_to_mtl_format) asks for the combined formats 500 ('420v'/'420f')
 // and 505 ('x420'/'xf20') on plane 0. Each must import, build the converter from the embedded
 // metallib (no runtime MSL compile) and record a conversion before it is first sampled.
+extern "C" BOOL nm_v2_test_raw420(id<MTLTexture>);
 static void test_baldur_r24_ycbcr(id<MTLDevice> dev) {
     const struct { uint32_t cc; NSUInteger fmt, bpe; } cases[] = {
         {'420v', 500, 1}, {'420f', 500, 1}, {'x420', 505, 2}, {'xf20', 505, 2}};
@@ -7153,6 +7159,15 @@ static void test_baldur_r24_ycbcr(id<MTLDevice> dev) {
                     c.cc, (unsigned long)c.fmt, (unsigned long)w, (unsigned long)h,
                     tex != nil, wrapped, origin, converted);
             assert(tex && wrapped && origin == 1 && converted);
+            d.pixelFormat = (MTLPixelFormat)540;
+            id<MTLTexture> raw = [dev newTextureWithDescriptor:d iosurface:surf plane:0];
+            if (c.bpe == 1) {
+                assert(raw && raw.pixelFormat == (MTLPixelFormat)540 && nm_v2_test_raw420(raw));
+                assert(![dev newTextureWithDescriptor:d iosurface:surf plane:1]);
+                d.usage = MTLTextureUsageShaderWrite;
+                assert(![dev newTextureWithDescriptor:d iosurface:surf plane:0]);
+            } else
+                assert(!raw);
             CFRelease(surf);
         }
     }
@@ -7180,6 +7195,8 @@ static void check_r30_attrs(id<MTLFunction> f, std::initializer_list<R30Attr> wa
         ++i;
     }
 }
+#include "nmv2_packed_vertex_test.inc"
+
 static void test_baldur_r30_vertex_attributes(id<MTLDevice> dev) {
     NSString *src = @R"(
         #include <metal_stdlib>
@@ -7375,6 +7392,220 @@ static void test_baldur_r32_draw_constants(id<MTLDevice> dev) {
         nm_v2_host_test_set_chip_id(dev, prev);
     }
     printf("PASS: R32 compiler constants %s, mask %s\n", preamble ? "in the preamble" : "loaded", mask ? mask : "default");
+}
+#endif
+
+#if !defined(NM_V2_NO_AIR_COMPILER)
+// A840 draws of a batch as the hardware gets them: the registers at each draw of 3 or 6 vertices, or indirect draw.
+static std::vector<std::map<uint32_t, uint32_t>> baldur_draw_registers(id<MTLDevice> dev) {
+    std::vector<uint32_t> w(131072);
+    uint32_t n = 0;
+    assert(nm_v2_host_test_emit_last_batch_pm4(dev, w.data(), (uint32_t)w.size(), &n));
+    std::map<uint32_t, uint32_t> reg;
+    std::vector<std::map<uint32_t, uint32_t>> draws;
+    for (uint32_t i = 0; i < n;) {
+        const uint32_t hd = w[i], type = hd >> 28, cnt = hd & (type == 4 ? 127u : 16383u), op = hd >> 16 & 127;
+        if (type == 4)
+            for (uint32_t k = 0; k < cnt; ++k) reg[(hd >> 8 & 0x3ffff) + k] = w[i + 1 + k];
+        if (type == 7 && (op == 0x5c || op == 0x5d))  // CP_CONTEXT_REG_BUNCH: pairs, or a header and pairs
+            for (uint32_t k = op == 0x5d ? 1 : 0; k + 1 < cnt; k += 2) reg[w[i + 1 + k] & 0x3ffff] = w[i + 2 + k];
+        if (type == 7 && (op == 0x2a || (op == 0x38 && cnt >= 3 && (w[i + 3] == 3u || w[i + 3] == 6u))))
+            draws.push_back(reg);
+        i += cnt + 1;
+    }
+    return draws;
+}
+
+// [[barycentric_coord]] and interpolant<>: each asks the hardware for the weights it needs (GRAS_CL_INTERP_CNTL).
+static void test_baldur_barycentric(id<MTLDevice> dev) {
+    NSString *src = @R"(
+        #include <metal_stdlib>
+        using namespace metal;
+        struct O { float4 p [[position]]; float4 c; float2 l [[center_no_perspective]]; };
+        vertex O v(uint i [[vertex_id]]) { O o; o.p = float4(float(i & 1), float(i >> 1), 0, 1 + float(i)); o.c = o.p; o.l = o.p.xy; return o; }
+        fragment float4 alone(float3 b [[barycentric_coord]]) { return float4(b, 1); }
+        fragment float4 center(O i [[stage_in]], float3 b [[barycentric_coord]]) { return i.c * b.xyzx; }
+        struct L { float3 b [[barycentric_coord, center_no_perspective]]; };
+        fragment half4 linear(L i [[stage_in]]) { return half4(half3(i.b), 1); }
+        fragment float4 pair(float2 b [[barycentric_coord]]) { return b.xyxy; }
+        struct P { float4 p [[position]]; interpolant<float4, interpolation::perspective> c; interpolant<float2, interpolation::no_perspective> l; };
+        fragment float4 pull_center(P i [[stage_in]]) { return i.c.interpolate_at_center(); }
+        fragment float4 pull_centroid(P i [[stage_in]]) { return i.c.interpolate_at_centroid(); }
+        fragment float4 pull_offset(P i [[stage_in]]) { return i.c.interpolate_at_offset(float2(0.25f, 0.75f)); }
+        fragment float4 pull_sample(P i [[stage_in]], constant uint &s [[buffer(0)]]) { return i.c.interpolate_at_sample(s); }
+        fragment float4 pull_linear(P i [[stage_in]]) { return i.l.interpolate_at_center().xyxy; }
+    )";
+    // IJ bits: persp pixel 1, centroid 2, sample 4, linear pixel 8, centroid 16, sample 32.
+    struct Case {
+        NSString *name;
+        uint32_t samples, all;
+    };
+    const Case cases[] = {{@"alone", 1, 1},       {@"center", 1, 1},      {@"linear", 1, 8},
+                          {@"pair", 4, 1},        {@"pull_center", 1, 1}, {@"pull_centroid", 4, 2},
+                          {@"pull_offset", 1, 1}, {@"pull_sample", 4, 1}, {@"pull_linear", 1, 8}};
+    NSError *err = nil;
+    id<MTLLibrary> lib = [dev newLibraryWithSource:src options:nil error:&err];
+    if (!lib) fprintf(stderr, "%s\n", err.description.UTF8String);
+    assert(lib);
+    const auto prev = nm_v2_host_test_set_chip_id(dev, 0x44050a01);
+    nm_v2_host_test_inline_pso_state = YES;  // registers in the command stream, not in a state group
+    for (const Case &c : cases) @autoreleasepool {
+            MTLRenderPipelineDescriptor *pd = [MTLRenderPipelineDescriptor new];
+            pd.vertexFunction = [lib newFunctionWithName:@"v"];
+            pd.fragmentFunction = [lib newFunctionWithName:c.name];
+            pd.rasterSampleCount = c.samples;
+            pd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+            id<MTLRenderPipelineState> pipe = [dev newRenderPipelineStateWithDescriptor:pd error:&err];
+            if (!pipe) fprintf(stderr, "%s: %s\n", c.name.UTF8String, err.description.UTF8String);
+            assert(pipe);
+            MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                                                                          width:64
+                                                                                         height:64
+                                                                                      mipmapped:NO];
+            td.usage = MTLTextureUsageRenderTarget;
+            td.storageMode = MTLStorageModePrivate;
+            td.sampleCount = c.samples;
+            if (c.samples > 1) td.textureType = MTLTextureType2DMultisample;
+            MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
+            rp.colorAttachments[0].texture = [dev newTextureWithDescriptor:td];
+            rp.colorAttachments[0].loadAction = MTLLoadActionClear;
+            rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+            const uint32_t sample = 2;
+            id<MTLCommandBuffer> cb = [[dev newCommandQueue] commandBuffer];
+            id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rp];
+            [enc setRenderPipelineState:pipe];
+            [enc setFragmentBytes:&sample length:4 atIndex:0];
+            [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+            [enc endEncoding];
+            [cb commit];
+            [cb waitUntilCompleted];
+            assert(!cb.error);
+            auto draws = baldur_draw_registers(dev);
+            assert(!draws.empty());
+            const uint32_t ij = draws.back()[0x8080] & 0x3fu;
+            fprintf(stderr, "barycentric %-14s draws=%zu ij=%02x\n", c.name.UTF8String, draws.size(), ij);
+            assert((ij & c.all) == c.all);
+        }
+    nm_v2_host_test_inline_pso_state = NO;
+    nm_v2_host_test_set_chip_id(dev, prev);
+    puts("PASS: barycentric coordinates and pull-model interpolation ask for their weights on A840");
+}
+
+// One draw per view, each with its own amplification id and viewport and layer offset, for all four kinds of draw.
+static void test_baldur_vertex_amplification(id<MTLDevice> dev) {
+    NSString *src = @R"(
+        #include <metal_stdlib>
+        using namespace metal;
+        struct O { float4 p [[position]]; float4 c; uint layer [[render_target_array_index]]; uint view [[viewport_array_index]]; };
+        vertex O both(uint i [[vertex_id]], ushort id [[amplification_id]], ushort n [[amplification_count]], constant float4x4 *m [[buffer(0)]]) {
+            O o; o.p = m[id] * float4(float(i)); o.c = float4(n); o.layer = 0; o.view = 0; return o; }
+        vertex float4 bare(uint i [[vertex_id]], constant float4x4 *m [[buffer(0)]]) { return m[0] * float4(float(i)); }
+        fragment float4 f(ushort id [[amplification_id]]) { return float4(float(id)); }
+    )";
+    NSError *err = nil;
+    id<MTLLibrary> lib = [dev newLibraryWithSource:src options:nil error:&err];
+    if (!lib) fprintf(stderr, "%s\n", err.description.UTF8String);
+    assert(lib);
+    const auto prev = nm_v2_host_test_set_chip_id(dev, 0x44050a01);
+    nm_v2_host_test_inline_pso_state = YES;  // registers in the command stream, not in a state group
+    id<MTLBuffer> ub = [dev newBufferWithLength:4096 options:MTLResourceStorageModeShared];
+    id<MTLBuffer> ib = [dev newBufferWithLength:4096 options:MTLResourceStorageModeShared];
+    MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+                                                                                  width:256
+                                                                                 height:256
+                                                                              mipmapped:NO];
+    td.textureType = MTLTextureType2DArray;
+    td.arrayLength = 4;
+    td.usage = MTLTextureUsageRenderTarget;
+    td.storageMode = MTLStorageModePrivate;
+    id<MTLTexture> target = [dev newTextureWithDescriptor:td];
+    MTLRenderPipelineDescriptor *pd = [MTLRenderPipelineDescriptor new];
+    pd.fragmentFunction = [lib newFunctionWithName:@"f"];
+    pd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+    pd.inputPrimitiveTopology = MTLPrimitiveTopologyClassTriangle;
+    const MTLVertexAmplificationViewMapping map[4] = {{0, 1}, {1, 0}, {2, 3}, {3, 2}};
+    for (NSString *name in @[ @"both", @"bare" ])
+        for (NSUInteger max : {1, 2, 4}) @autoreleasepool {
+                pd.vertexFunction = [lib newFunctionWithName:name];
+                pd.maxVertexAmplificationCount = max;
+                id<MTLRenderPipelineState> pipe = [dev newRenderPipelineStateWithDescriptor:pd error:&err];
+                if (!pipe) fprintf(stderr, "%s\n", err.description.UTF8String);
+                assert(pipe);
+                MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
+                rp.colorAttachments[0].texture = target;
+                rp.colorAttachments[0].loadAction = MTLLoadActionClear;
+                rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+                rp.renderTargetArrayLength = 4;
+                id<MTLCommandBuffer> cb = [[dev newCommandQueue] commandBuffer];
+                id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rp];
+                [enc setRenderPipelineState:pipe];
+                [enc setVertexBuffer:ub offset:0 atIndex:0];
+                MTLViewport vp[4];
+                for (int i = 0; i < 4; ++i) vp[i] = {i * 64.0, 0, 64, 256, 0, 1};
+                [enc setViewports:vp count:4];
+                [enc setVertexAmplificationCount:max viewMappings:map];
+                // Two alike indexed draws, which would become one multi-draw packet without amplification.
+                for (int i = 0; i < 2; ++i)
+                    [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                                    indexCount:6
+                                     indexType:MTLIndexTypeUInt16
+                                   indexBuffer:ib
+                             indexBufferOffset:0];
+                [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+                [enc drawPrimitives:MTLPrimitiveTypeTriangle indirectBuffer:ub indirectBufferOffset:256];
+                [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle
+                                 indexType:MTLIndexTypeUInt16
+                               indexBuffer:ib
+                         indexBufferOffset:0
+                            indirectBuffer:ub
+                      indirectBufferOffset:256];
+                [enc setVertexAmplificationCount:1 viewMappings:nullptr];
+                [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+                [enc endEncoding];
+                [cb commit];
+                [cb waitUntilCompleted];
+                assert(!cb.error);
+                auto draws = baldur_draw_registers(dev);
+                fprintf(stderr, "amplification %s max=%lu draws=%zu\n", name.UTF8String, (unsigned long)max,
+                        draws.size());
+                // Layered targets are never drawn in tiles, so each draw is there once.
+                if (max == 1) {
+                    assert(draws.size() <= 6 && draws.size() >= 5);
+                    continue;
+                }
+                assert(draws.size() == 5 * max + 1);
+                for (size_t d = 0; d < draws.size(); ++d) {
+                    const bool last = d == 5 * max;
+                    const uint32_t view = last ? 0 : (uint32_t)(d % max);
+                    const uint32_t want[4] = {view, last ? 1u : (uint32_t)max,
+                                              last ? 0u : map[view].viewportArrayIndexOffset,
+                                              last ? 0u : map[view].renderTargetArrayIndexOffset};
+                    // VPC_VS_SIV_CNTL has a place for the layer and the viewport, GRAS_SU_VS_SIV_CNTL takes both.
+                    assert((draws[d][0x930a] & 0xff) != 0xff && (draws[d][0x930a] >> 8 & 0xff) != 0xff &&
+                           (draws[d][0x820e] & 3) == 3);
+                    for (uint32_t stage = 0; stage < 2; ++stage) {  // SP_GFX_BINDLESS_BASE, slot 31: the address table
+                        const uint64_t set =
+                            (draws[d][0xab0a + stage * 2] | (uint64_t)draws[d][0xab0b + stage * 2] << 32) & ~63ull;
+                        const auto *desc =
+                            (const uint32_t *)nm_v2_host_test_transient_ptr(dev, set + 31 * 64, nullptr, nullptr);
+                        assert(desc && (desc[1] >> 17) == 25u);  // 400 bytes
+                        uint64_t left = 0;
+                        const auto *table = nm_v2_host_test_transient_ptr(
+                            dev, desc[0] | (uint64_t)(desc[1] & 0x1ffff) << 32, nullptr, &left);
+                        assert(table && left >= 400);
+                        if (memcmp(table + 384, want, 16)) {
+                            const auto *g = (const uint32_t *)(table + 384);
+                            fprintf(stderr, "draw %zu stage %u: %u %u %u %u\n", d, stage, g[0], g[1], g[2], g[3]);
+                            assert(false);
+                        }
+                    }
+                }
+            }
+    pd.maxVertexAmplificationCount = 5;
+    assert(![dev newRenderPipelineStateWithDescriptor:pd error:&err] && err);
+    nm_v2_host_test_inline_pso_state = NO;
+    nm_v2_host_test_set_chip_id(dev, prev);
+    puts("PASS: vertex amplification draws each view with its own id and offsets");
 }
 #endif
 
@@ -10180,10 +10411,25 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
 #if !defined(NM_V2_NO_AIR_COMPILER)
 #include "nmv2_compare_test.inc"
 #endif
+#include "nmv2_bfloat_test.inc"
 #include "nmv2_r41_cache_test.inc"
 
 #include "nmv2_binary_archive_tests.inc"
 
+#include "nmv2_readback_wait_test.inc"
+#include "nmv2_app_report_test.inc"
+// UniXNU/NativeMetal#158, DinnerABC, BSD-2-Clause-Patent
+extern "C" BOOL nm_v2_host_test_sampler_bias(id<MTLDevice>);
+static void test_sampler_descriptor_bias(id<MTLDevice> dev) {
+    if (@available(macOS 26.0, iOS 26.0, *)) {
+        assert(nm_v2_host_test_sampler_bias(dev));
+        printf("PASS: sampler descriptor LOD bias and clamp clones\n");
+    } else {
+        printf("SKIP: sampler descriptor LOD bias needs macOS 26 or iOS 26\n");
+    }
+}
+
+#include "nmv2_tile_test.inc"
 int main() {
     // Enable opt-in volatile backing purge for host purgeable-state tests unless caller overrides.
     setenv("NATIVE_METAL_ENABLE_VOLATILE_PURGE", "1", 0);
@@ -10193,7 +10439,10 @@ int main() {
         id<MTLDevice> dev = nm_v2_create_host_test_device();
         assert(dev != nil);
         NMV2_RUN_TEST(test_device_buffer_and_empty_command_buffer, dev);
+        NMV2_RUN_TEST(test_sampler_descriptor_bias, dev);
         NMV2_RUN_TEST(test_base_limits_table, dev);
+        NMV2_RUN_TEST(test_baldur_app_report, dev);
+        NMV2_RUN_TEST(test_baldur_readback_wait, dev);
         NMV2_RUN_TEST(test_framebuffer_read_capability_reported, dev);
         NMV2_RUN_TEST(test_dynamic_attribute_stride_advertised, dev);
         NMV2_RUN_TEST(test_bytes_no_copy_unaligned_and_odd_length, dev);
@@ -10221,6 +10470,7 @@ int main() {
         NMV2_RUN_TEST(test_stitched_long_function_name_and_coreimage_hdr_dag, dev);
         NMV2_RUN_TEST(test_airr_stitchable_reflection_and_portrait_cikernels, dev);
         NMV2_RUN_TEST(test_camera_imageblock_alignment_and_float_atomic_pipelines, dev);
+        NMV2_RUN_TEST(test_baldur_tile_dispatch, dev);
 #endif
         NMV2_RUN_TEST(test_direct_lease_scan_with_unrelated_host_imports, dev);
         NMV2_RUN_TEST(test_submit_and_pipeline_cache_not_blocked_by_shader_compile, dev);
@@ -10271,8 +10521,12 @@ int main() {
         NMV2_RUN_TEST(test_baldur_r41_cache_burst, dev);
         NMV2_RUN_TEST(test_baldur_r24_ycbcr, dev);
         NMV2_RUN_TEST(test_baldur_r30_vertex_attributes, dev);
+        NMV2_RUN_TEST(test_baldur_packed_vertex, dev);
         NMV2_RUN_TEST(test_baldur_r32_draw_constants, dev);
+        NMV2_RUN_TEST(test_baldur_barycentric, dev);
+        NMV2_RUN_TEST(test_baldur_vertex_amplification, dev);
         NMV2_RUN_TEST(test_baldur_r40m_stdlib_values, dev);
+        NMV2_RUN_TEST(test_baldur_bfloat_vectors, dev);
         NMV2_RUN_TEST(test_baldur_r40m_depth_resolve, dev);
         NMV2_RUN_TEST(test_baldur_r40m_indirect_commands, dev);
         NMV2_RUN_TEST(test_baldur_r40m_counters, dev);
