@@ -10792,6 +10792,31 @@ pub extern "C" fn nm_v2_batch_commit_draw_bundle(
             };
         }
 
+        // A single graphics UBO validates its pass and slot before mutation.
+        // Under the same lock draw_primitives cannot then see a closed pass.
+        // Compute bindings don't have this property: keep the transaction.
+        if f == NM_V2_DRAW_BUNDLE_DRAW_DIRECT && bnd.extra_ubo_count == 1
+            && !bnd.extra_ubos.is_null()
+        {
+            let u = unsafe { &*bnd.extra_ubos };
+            if matches!(u.stage, 0 | 4) && u.buf_id != 0 {
+                let Some(pt) = map_prim_type(bnd.draw_prim_type) else {
+                    return NM_V2_ERR_INVALID_ARG;
+                };
+                let Ok(mut p) = (unsafe { &*batch }).plan.lock() else {
+                    return NM_V2_ERR_FAULT;
+                };
+                let tok = token_from_raw(u.buf_id, u.buf_gen, u.buf_kind, u.buf_flags);
+                return match p.set_shader_ubo_maybe_patch(u.stage, u.ubo_idx, tok,
+                    u.offset, u.size_bytes, u.patch_id).and_then(|_| p.draw_primitives(
+                        pt, bnd.draw_vertex_start, bnd.draw_count,
+                        bnd.draw_instance_count, bnd.draw_base_instance))
+                {
+                    Ok(()) => NM_V2_OK,
+                    Err(_) => NM_V2_ERR_PLAN,
+                };
+            }
+        }
         commit_draw_bundle_slow(batch, bnd)
     })
 }
@@ -20784,6 +20809,90 @@ mod tests {
             );
         }
         nm_v2_device_destroy(dev);
+    }
+
+    #[test]
+    fn r41_single_ubo_matches_transaction() {
+        let record = |reference: bool| {
+            let mock = backend_xnu_adreno::transport::MockXnuTransport::default();
+            let backend = XnuAdrenoBackend::new(mock, 1).expect("connect mock backend");
+            let dev = device_create_with_backend(backend);
+            assert!(!dev.is_null());
+
+            let mut rt = NmV2ResourceInfo::default();
+            assert_eq!(
+                nm_v2_resource_alloc_with_layout(
+                    dev,
+                    ResourceKind::Texture2D as u16,
+                    256 * 256 * 4,
+                    4096,
+                    PixelFormat::Bgra8Unorm as u16,
+                    ImageLayout::Linear as u16,
+                    256,
+                    256,
+                    256 * 4,
+                    0,
+                    &mut rt,
+                ),
+                NM_V2_OK
+            );
+
+            let mut bo = NmV2ResourceInfo::default();
+            assert_eq!(nm_v2_resource_alloc(dev, ResourceKind::Buffer as u16, 4096,
+                4096, 0, 4096, 1, 4096, 0, &mut bo), NM_V2_OK);
+            let mut batch: *mut NmV2CommandBatch = core::ptr::null_mut();
+            assert_eq!(nm_v2_batch_create(dev, &mut batch), NM_V2_OK);
+
+            let mut rp = NmV2RenderPassDesc::default();
+            rp.color_count = 1;
+            rp.render_width = 256;
+            rp.render_height = 256;
+            rp.sample_count = 1;
+            rp.colors[0].token_id = rt.token_id;
+            rp.colors[0].token_generation = rt.token_generation;
+            rp.colors[0].token_kind = rt.token_kind;
+            rp.colors[0].token_flags = rt.token_flags;
+            rp.colors[0].load_action = 2; // CLEAR
+            rp.colors[0].store_action = 1; // STORE
+            rp.has_depth_stencil = 0;
+            assert_eq!(nm_v2_batch_begin_render_pass_mrt_ex(batch, &rp, core::ptr::null(), 0, 0), NM_V2_OK);
+
+
+            for (stage, slot, prim, size, expected) in [
+                (0, 16, 3, 64, NM_V2_ERR_PLAN), (4, 1, 99, 64, NM_V2_ERR_INVALID_ARG),
+                (0, 0, 3, 64, NM_V2_OK), (4, 15, 3, 256, NM_V2_OK), (0, 2, 3, 0, NM_V2_OK),
+            ] {
+                let u = NmV2ShaderUboBinding {
+                    stage, ubo_idx: slot, buf_id: bo.token_id, buf_gen: bo.token_generation,
+                    buf_kind: bo.token_kind, buf_flags: bo.token_flags, offset: 256,
+                    size_bytes: size, patch_id: slot, _pad: 0,
+                };
+                let mut draw: NmV2DrawBundle = unsafe { core::mem::zeroed() };
+                draw.flags = NM_V2_DRAW_BUNDLE_DRAW_DIRECT;
+                draw.draw_prim_type = prim;
+                draw.draw_count = 3;
+                draw.draw_instance_count = 1;
+                draw.extra_ubos = &u;
+                draw.extra_ubo_count = 1;
+                let rc = if reference { commit_draw_bundle_slow(batch, &draw) }
+                    else { nm_v2_batch_commit_draw_bundle(batch, &draw) };
+                assert_eq!(rc, expected);
+            }
+            assert_eq!(nm_v2_batch_end_render_pass(batch), NM_V2_OK);
+            let bytes = {
+                let g = unsafe { &*dev }.inner.lock().unwrap();
+                let mut p = unsafe { &*batch }.plan.lock().unwrap();
+                let plan = core::mem::replace(&mut *p, CommandPlan::new(0, BackendKind::XnuAdreno, 0, 0));
+                plan.freeze_to_batch(&g.registry, &mut CacheOwnershipTracker::default(),
+                    g.backend.address_space_generation()).unwrap().batch_bytes
+            };
+            nm_v2_batch_destroy(batch);
+            nm_v2_device_destroy(dev);
+            bytes
+        };
+        let fast = record(false);
+        let slow = record(true);
+        assert_eq!(fast, slow);
     }
 
     #[test]
