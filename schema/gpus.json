@@ -1,0 +1,56 @@
+{
+ "about": "All GPUs of this project, the only place for their values. Run tools/gpus.py after a change. ccu, slices, tile and registers come from Mesa's src/freedreno/common/freedreno_devices.py at the commit in manifests/mesa_pin.json. A GPU gets a 'driver' part when the driver accepts it.",
+ "gpus": [
+  {
+   "name": "840", "state": "works", "chip": "0x44050a00", "mask": "0xffffff00", "generation": 8,
+   "ccu": 6, "slices": 3, "tile": [96, 32], "registers": 128,
+   "driver": {"tile_memory": "0xfcc000", "tile_max": [4032, 4032]},
+   "devices": [{"en": "Lenovo Legion Y700 Gen5, iPadOS 27.0.1", "zh": "联想拯救者 Y700 五代，iPadOS 27.0.1", "driver": "R41.3"}],
+   "projects": ["GuangYiDing/NativeMetal", "K1ym/NativeMetal-wuji", "mzakamin-hub/iceland-gpu-userland"]
+  },
+  {
+   "name": "750", "state": "untested", "chip": "0x43051401", "mask": "0xffffffff", "generation": 7,
+   "ccu": 6, "tile": [96, 32], "registers": 96,
+   "driver": {"tile_memory": "0x2ac000", "tile_max": [2016, 2032]},
+   "devices": [],
+   "projects": ["UniXNU/NativeMetal"]
+  },
+  {
+   "name": "740", "state": "untested", "chip": "0x43050a01", "mask": "0xffffffff", "generation": 7,
+   "ccu": 6, "tile": [96, 32], "registers": 96,
+   "driver": {"tile_memory": "0x2f4000", "tile_max": [2016, 2032]},
+   "devices": [],
+   "projects": ["UniXNU/NativeMetal"]
+  },
+  {
+   "name": "830", "state": "elsewhere", "chip": "0x44050001", "mask": "0xffffffff", "generation": 8,
+   "ccu": 6, "slices": 3, "tile": [96, 32], "registers": 96,
+   "devices": [],
+   "projects": ["snwct/NativeMetal_SM8750", "deanu/NativeMetal-A830"]
+  },
+  {
+   "name": "829", "state": "elsewhere", "chip": "0x44030a20", "mask": "0xffffffff", "generation": 8,
+   "ccu": 4, "slices": 2, "tile": [64, 32], "registers": 128,
+   "devices": [],
+   "projects": ["Weverses/NativeMetal-A829", "GuangYiDing/NativeMetal"]
+  },
+  {
+   "name": "810", "state": "elsewhere", "chip": "0x44010000", "mask": "0xffffffff", "generation": 8,
+   "ccu": 1, "slices": 1, "tile": [32, 16], "registers": 96,
+   "devices": [],
+   "projects": ["IOS4Amethyst/NativeMetal"]
+  },
+  {
+   "name": "680", "state": "distant", "generation": 6,
+   "ccu": 4, "tile": [64, 32], "registers": 96,
+   "devices": [],
+   "projects": ["lhf1a/NativeMetal-A680"]
+  },
+  {
+   "name": "650", "state": "distant", "generation": 6,
+   "ccu": 3, "tile": [96, 16], "registers": 64,
+   "devices": [],
+   "projects": ["ye3912/NativeMetal-a650-ios16"]
+  }
+ ]
+}

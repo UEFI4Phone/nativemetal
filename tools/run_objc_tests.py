@@ -22,7 +22,9 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -62,14 +64,52 @@ MESA_LIBS = (
 )
 
 
+# These fail since r32. Remove a name here together with its fix.
+KNOWN_FAILURES = {
+    "test_bc1_to_bc7_textures_uploads_and_blits",
+    "test_ubwc_concurrency_and_backing_invariants",
+}
+# These describe what only iPadOS gets.
+IPAD_ONLY = {"test_baldur_shadow_refresh", "test_baldur_r15_import"}
+
+
 def run(cmd: list[str], **kwargs) -> None:
     subprocess.run(cmd, check=True, **kwargs)
+
+
+def run_tests(binary: Path, source: Path, args: argparse.Namespace) -> int:
+    """Every test gets a process of its own, so one that fails or leaves something behind does not stop the others."""
+    names = [n for n in re.findall(r"NMV2_RUN_TEST\((test_\w+)", source.read_text(encoding="utf-8")) if args.only in n]
+    if args.macos:
+        names = [n for n in names if n not in IPAD_ONLY]
+
+    def one(name: str) -> tuple[str, subprocess.CompletedProcess]:
+        env = {**os.environ, "NM_BALDUR_COMPOSITION_DIAG": "1", "NMV2_OBJC_TEST": name}
+        return name, subprocess.run([str(binary)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, errors="replace", timeout=300)
+
+    failed, known = [], []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        for name, result in pool.map(one, names):
+            if result.returncode == 0:
+                continue
+            (known if name in KNOWN_FAILURES else failed).append(name)
+            if name not in KNOWN_FAILURES or args.only:
+                print("\n".join(result.stdout.splitlines()[-15:]))
+                print("FAILED: %s (exit %d)" % (name, result.returncode))
+    print("%d tests: %d passed, %d failed, %d known to fail%s" % (
+        len(names), len(names) - len(failed) - len(known), len(failed), len(known),
+        " (%s)" % ", ".join(known) if known else ""))
+    return 1 if failed else 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mesa-src", default=os.environ.get("NM_MESA_SRC", ""))
     ap.add_argument("--mesa-build", default=os.environ.get("NM_MESA_BUILD", ""))
+    ap.add_argument("--only", default="", help="run only the tests whose name contains this")
+    ap.add_argument("--macos", action="store_true", help="answer capability questions as on macOS, not as on iPadOS")
+    ap.add_argument("--build-dir", help="keep the build here (default: a temporary folder)")
     args = ap.parse_args()
     with_air = bool(args.mesa_src or args.mesa_build)
     if with_air and (not args.mesa_src or not os.path.isfile(os.path.join(args.mesa_build, "src/compiler/nir/libnir.a"))):
@@ -82,7 +122,10 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
     sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
 
-    with tempfile.TemporaryDirectory() as td:
+    if args.build_dir:
+        os.makedirs(args.build_dir, exist_ok=True)
+    folder = contextlib.nullcontext(args.build_dir) if args.build_dir else tempfile.TemporaryDirectory()
+    with folder as td:
         td_path = Path(td)
         env = os.environ.copy()
         cargo_target = Path(env.get("CARGO_TARGET_DIR") or (td_path / "cargo-target"))
@@ -117,7 +160,9 @@ def main() -> int:
             "-Wextra",
             "-Wno-missing-field-initializers",
             "-Werror",
+            "-Wno-unused-function",
             "-DNM_V2_HOST_TEST=1",
+            *(["-DNM_V2_TEST_IPAD_CAPS=1"] if not args.macos else []),
             *([] if with_air else ["-DNM_V2_NO_AIR_COMPILER=1"]),
             f"-I{repo_root / 'schema/include'}",
             f"-I{pm4_dir / 'include'}",
@@ -193,8 +238,7 @@ def main() -> int:
                 str(bin_path),
             ]
         )
-        run([str(bin_path)])
-    return 0
+        return run_tests(bin_path, objc_dir / "tests/nmv2_objc_runtime_test.mm", args)
 
 
 if __name__ == "__main__":

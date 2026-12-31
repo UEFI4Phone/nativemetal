@@ -9,11 +9,13 @@
 
 pub mod command_batch;
 pub mod fence;
+pub mod gpus;
 pub mod resource;
 pub mod rpc;
 
 pub use command_batch::*;
 pub use fence::*;
+pub use gpus::*;
 pub use resource::*;
 pub use rpc::*;
 

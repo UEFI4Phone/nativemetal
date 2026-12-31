@@ -88,6 +88,22 @@ def run_compiler_shim_tests(repo_root: Path) -> None:
         subprocess.run([str(Path(td) / "c11_cabi_check")], check=True)
 
 
+def compare_gpu_streams(new: Path, kept: Path) -> None:
+    """Fails when the commands for a GPU differ from the ones of `main`, and names the GPUs."""
+    if "--update-streams" in sys.argv:
+        shutil.copyfile(new, kept)
+        print("written:", kept)
+        return
+    before, after = (set(p.read_text(encoding="utf-8").splitlines()) for p in (kept, new))
+    changed = sorted({" ".join(line.split()[:2]) for line in before ^ after})
+    if changed:
+        raise SystemExit(
+            "The commands changed for these GPUs and tests:\n  " + "\n  ".join(changed) +
+            "\nIf that is what you want, run: python3 tools/run_cpp_tests.py --update-streams"
+        )
+    print("PASS: the commands for every GPU are the same as before")
+
+
 def run_pm4_a740_tests(repo_root: Path) -> None:
     pm4_dir = repo_root / "cpp/pm4-a740"
     with tempfile.TemporaryDirectory() as td:
@@ -127,10 +143,13 @@ def run_pm4_a740_tests(repo_root: Path) -> None:
             str(bin_path),
         ]
         subprocess.run(cmd, check=True)
+        streams = td_path / "gpu-streams.txt"
         subprocess.run(
             [str(bin_path), str(full_rd), str(split_rd), str(rd_3d), str(rd_gmem), str(rd_ubwc), str(rd_msaa_vp16), str(rd_layer67), str(rd_layer8a), str(rd_fusion), str(rd_p01)],
             check=True,
+            env={**os.environ, "GPU_STREAMS_OUT": str(streams)},
         )
+        compare_gpu_streams(streams, pm4_dir / "tests/gpu-streams.txt")
 
         if GOLDEN_CFFDUMP is None or not GOLDEN_CFFDUMP.is_file():
             if os.environ.get("NM_REQUIRE_CFFDUMP") == "1":

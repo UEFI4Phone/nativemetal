@@ -203,7 +203,10 @@ extern "C" BOOL nm_v2_host_test_texture_gpu_rot_stats(id<MTLTexture> tex,
 extern "C" uint32_t nm_v2_host_test_iosurface_idle_ubwc_count(id<MTLDevice> device, uint32_t anchorSurfId);
 extern "C" NmV2Device *nm_v2_host_test_raw_device(id<MTLDevice> device);
 
+// NMV2_OBJC_TEST: run only the test with exactly this name. NMV2_OBJC_TEST_FILTER: those whose name contains this.
 static bool nmv2_test_selected(const char *name) {
+    const char *only = getenv("NMV2_OBJC_TEST");
+    if (only != nullptr && only[0] != '\0') return strcmp(name, only) == 0;
     const char *filter = getenv("NMV2_OBJC_TEST_FILTER");
     return filter == nullptr || filter[0] == '\0' || strstr(name, filter) != nullptr;
 }
@@ -3464,9 +3467,9 @@ static void test_r5_unload_shader_caches_and_iosurface_lru(id<MTLDevice> dev) {
     printf("PASS: test_r5_unload_shader_caches_and_iosurface_lru\n");
 }
 
-#if defined(NM_V2_TEST_IPAD_CAPS)
 #include "../NMFRDiag.h"
 NMFRDiagState nm_r19_host_snapshot();
+#if defined(NM_V2_TEST_IPAD_CAPS)
 static void test_baldur_ipad_caps(id<MTLDevice> dev) {
     for (uint32_t chip : {0x44050a01u,0x44050a31u,0x43051401u}) {
         (void)nm_v2_host_test_set_chip_id(dev, chip);
