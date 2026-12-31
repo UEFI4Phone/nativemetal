@@ -40,9 +40,9 @@ def build():
             name = "images/%%s-%s-%s.svg" % (language, theme)
             files[name % "gpus"] = drawings.gpus_picture(gpus, pages.SHORT[language], language, theme)
             files[name % "design"] = drawings.design_picture(language, theme)
-            works = next(gpu["name"] for gpu in gpus if gpu["state"] == "works")
+            main_gpu = next(gpu["name"] for gpu in gpus if gpu["state"] == "porting")
             files[name % "progress"] = drawings.progress_picture(
-                "Adreno " + works, data["gpus"][works], count.FEATURE_STATES, language, theme)
+                "Adreno " + main_gpu, data["gpus"][main_gpu], count.FEATURE_STATES, language, theme)
     return files, data
 
 

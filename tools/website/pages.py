@@ -10,15 +10,15 @@ import markdown
 
 REPOSITORY = "https://github.com/UEFI4Phone/nativemetal"
 MESSAGES = {
-    "works": ("Works", "能用"),
+    "porting": ("Port in progress", "正在移植"),
     "untested": ("Not tested on a device yet. Reports are welcome.", "暂时未实际测试，欢迎反馈。"),
     "elsewhere": ("We have seen that other projects ported it. Pull requests are welcome here.",
                   "我们已经观察到其他项目已经移植，欢迎在这里提交 PR。"),
     "distant": ("Very different hardware. Pull requests are welcome.", "差距较大，欢迎 PR。"),
 }
 SHORT = {
-    "en": {"works": "Works", "untested": "Not tested yet", "elsewhere": "Ported elsewhere", "distant": "Very different"},
-    "zh": {"works": "能用", "untested": "暂时未实际测试", "elsewhere": "其他项目已移植", "distant": "差距较大"},
+    "en": {"porting": "Port in progress", "untested": "Not tested yet", "elsewhere": "Ported elsewhere", "distant": "Very different"},
+    "zh": {"porting": "正在移植", "untested": "暂时未实际测试", "elsewhere": "其他项目已移植", "distant": "差距较大"},
 }
 
 
@@ -44,14 +44,11 @@ def layout(title, body, here=""):
 
 
 def home(gpus, data):
-    works = next(gpu for gpu in gpus if gpu["state"] == "works")
-    features = data["gpus"][works["name"]]
+    main_gpu = next(gpu for gpu in gpus if gpu["state"] == "porting")
+    features = data["gpus"][main_gpu["name"]]
     cards = []
     for gpu in gpus:
         en, zh = MESSAGES[gpu["state"]]
-        if gpu["state"] == "works":
-            en, zh = (words + end for words, end in zip((en, zh), (" on the " + gpu["devices"][0]["en"],
-                                                                   "：" + gpu["devices"][0]["zh"])))
         cards.append('<li><a href="%s">%s<strong>Adreno %s</strong></a><p>%s</p></li>' % (
             file_of(gpu), drawings.emblem(gpu), gpu["name"], both(html.escape(en), html.escape(zh))))
     steps = "".join("<li><strong>%s</strong><p>%s</p>%s</li>" % (
@@ -67,7 +64,6 @@ def home(gpus, data):
   <figure>%s<figcaption>%s</figcaption></figure>
 </div>
 <h2 id="gpus">%s</h2>
-%s
 <ul class="gpus">%s</ul>
 <h2 id="progress">%s <span>%d / %d</span></h2>
 %s
@@ -78,22 +74,17 @@ def home(gpus, data):
 <ol class="steps">%s</ol>
 """ % (
         both("A Metal driver for Adreno GPUs", "Adreno\u00a0GPU\u00a0的 Metal\u00a0驱动"),
-        both("NativeMetal brings Metal to devices with a Qualcomm Adreno GPU. It compiles shaders straight to Adreno code "
-             "and builds the GPU's commands itself, without Vulkan in between.",
-             "NativeMetal 让带高通 Adreno GPU 的设备用上 Metal。它把着色器直接编译成 Adreno 指令，自己生成 GPU 命令，"
-             "中间不经过 Vulkan。", "p"),
+        both("NativeMetal brings native Metal to devices with a Qualcomm Adreno GPU. It compiles shaders straight to the "
+             "GPU's own instructions, with fewer layers in between.",
+             "NativeMetal 让高通 Adreno GPU 的设备用上原生 Metal。它把着色器直接编译成 Adreno 的 GPU 指令，减少中间层。", "p"),
         link("contribute.html", "Contribute", "参与开发"), link(REPOSITORY, "Source code", "查看源码"),
-        drawings.hero(works),
+        drawings.hero(main_gpu),
         both("Adreno draws a picture in tiles. This triangle is cut the way the %s cuts it: every step is %d × %d pixels."
-             % (works["name"], *works["tile"]),
-             "Adreno 把画面切成小块来画。这个三角形是按 %s 的方式切的，每格 %d × %d 像素。" % (works["name"], *works["tile"])),
+             % (main_gpu["name"], *main_gpu["tile"]),
+             "Adreno 把画面切成小块来画。这个三角形是按 %s 的方式切的，每格 %d × %d 像素。" % (main_gpu["name"], *main_gpu["tile"])),
         both("Supported GPUs", "支持的 GPU"),
-        both("The same triangle for every GPU, cut into its own tiles. In colour: it works. In grey: the code is there, but "
-             "not tested on a device yet. As lines: not in this repository yet.",
-             "每个 GPU 都画同一个三角形，按它自己的图块大小切开。彩色是能用，灰色是有代码但暂时未实际测试，线条是还没有放进本仓库。",
-             "p"),
         "".join(cards),
-        both("Metal features on the " + works["name"], works["name"] + " 上的 Metal 功能"),
+        both("Metal on the " + main_gpu["name"], main_gpu["name"] + " 上的 Metal"),
         features["implemented"], features["total"], FEATURES_TEXT, feature_grid(features),
         link("progress.html", "Other GPUs and all Metal methods", "其他 GPU 和全部 Metal 方法"),
         both("How it works", "它是怎么工作的"),
@@ -109,10 +100,10 @@ def switcher(gpus, here):
 
 
 FEATURES_TEXT = both(
-    "Every square is one feature of Apple's table, from Apple2 to Apple7. Point at it to see its name. A script checks each "
-    "state against the source. \"Tested\" means tested on a computer, not on the GPU.",
-    "一个方块是苹果功能表里的一个功能，从 Apple2 到 Apple7，指上去能看到名字。每一项的状态都由脚本从源码核对。"
-    "“已经测试”指在电脑上测试过，不是在 GPU 上。", "p")
+    "Apple2 to Apple7 are Apple's names for the versions of its graphics processors. For details, please see %s." % link(
+        "https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf", "Apple's Metal feature tables"),
+    "Apple2 到 Apple7 是苹果对不同版本图形处理器的划分，详情请参考%s。" % link(
+        "https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf", "Metal 功能表"), "p")
 
 ROWS = (
     ("generation", "Command format", "命令格式", lambda g: both("generation %d" % g["generation"], "第 %d 代" % g["generation"])),
@@ -124,7 +115,7 @@ ROWS = (
 
 
 def values_table(gpu, reference):
-    """The values of a GPU, next to those of the one that works."""
+    """The values of a GPU, next to those of the one that runs on a device."""
     compare = gpu is not reference
     head = "<th></th><th scope=\"col\">Adreno %s</th>" % gpu["name"]
     if compare:
@@ -191,7 +182,7 @@ def feature_lists(features):
 
 
 def gpu_page(gpu, gpus, data):
-    reference = next(g for g in gpus if g["state"] == "works")
+    reference = next(g for g in gpus if g["state"] == "porting")
     en, zh = MESSAGES[gpu["state"]]
     body = [switcher(gpus, gpu), '<div class="gpu %s">%s<div><h1>Adreno %s</h1>%s' % (
         gpu["state"], drawings.emblem(gpu), gpu["name"], both(en, zh, "p"))]
@@ -221,7 +212,7 @@ def gpu_page(gpu, gpus, data):
     else:
         features = data["gpus"][gpu["name"]]
         body.append("<h2>%s <span>%d / %d</span></h2>" % (
-            both("Metal features", "Metal 功能"), features["implemented"], features["total"]))
+            "Metal", features["implemented"], features["total"]))
         body.append(FEATURES_TEXT)
         body.append(feature_grid(features))
         body.append(feature_lists(features))

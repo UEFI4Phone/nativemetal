@@ -17,7 +17,7 @@
 1. 在 `schema/gpus.json` 里填写这个 GPU 的参数，然后运行 `python3 tools/gpus.py`。参数可以在 Mesa 的 `freedreno_devices.py` 里找到。
 2. 让驱动接受这个 GPU。需要改两个地方：`schema/rust/src/resource.rs` 里的 `is_supported_adreno_chip`，和 `cpp/air-to-nir/src/air_to_nir_cabi.cpp` 里的 `nm_air_compiler_create`。
 3. 运行 `python3 tools/run_cpp_tests.py --update-streams`。请确认 `gpu-streams.txt` 里只增加了新 GPU 的内容，其他 GPU 的内容没有变化。
-4. 在真机上测试桌面和一个使用 Metal 的应用。如果测试通过，请把 `state` 写成 `works`，并在 `devices` 里写上设备和系统版本；如果暂时未实际测试，请写 `untested`。
+4. 在真机上测试桌面和一个使用 Metal 的应用。如果测试通过，请把 `state` 写成 `porting`，并在 `devices` 里写上设备和系统版本；如果暂时未实际测试，请写 `untested`。
 
 同时，内核驱动也需要支持这个 GPU。内核驱动在 UniXNU 里，不在本仓库。
 

@@ -2,7 +2,7 @@
 
 [中文](README.zh.md)
 
-A Metal driver for Adreno GPUs. It brings Metal to devices with a Qualcomm Adreno GPU: it compiles shaders straight to Adreno code and builds the GPU's commands itself, without Vulkan in between.
+A Metal driver for Adreno GPUs. NativeMetal brings native Metal to devices with a Qualcomm Adreno GPU. It compiles shaders straight to the GPU's own instructions, with fewer layers in between.
 
 This is a shared project. The aim is one code base for many Adreno GPUs, and everyone who joins has a different device to try it on.
 
@@ -10,12 +10,12 @@ This is a shared project. The aim is one code base for many Adreno GPUs, and eve
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpus-en-dark.svg">
-  <img src="docs/images/gpus-en-light.svg" alt="Adreno 840 works; 750 and 740 are not tested yet; 830, 829 and 810 are ported by other projects; 680 and 650 are very different">
+  <img src="docs/images/gpus-en-light.svg" alt="Adreno 840 is being ported; 750 and 740 are not tested yet; 830, 829 and 810 are ported by other projects; 680 and 650 are very different">
 </picture>
 
 | GPU | State |
 |---|---|
-| Adreno 840 | Works on the Lenovo Legion Y700 Gen5 with iPadOS 27.0.1 |
+| Adreno 840 | Port in progress |
 | Adreno 750, 740 | Not tested on a device yet. Reports are welcome |
 | Adreno 830, 829, 810 | We have seen that other projects ported them. Pull requests are welcome here |
 | Adreno 680, 650 | Very different hardware. Pull requests are welcome |
@@ -24,7 +24,7 @@ The website is in [docs](docs). It has a page for each GPU: which Metal features
 
 ## Progress
 
-Metal features on the Adreno 840. Every square is one entry of Apple's feature table:
+Metal on the Adreno 840. Apple2 to Apple7 are Apple's names for the versions of its graphics processors. For details, please see [Apple's Metal feature tables](https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-en-dark.svg">
@@ -62,3 +62,5 @@ You need a recent Rust; we use 1.98. The complete driver also needs the version 
 This repository started from [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal), which is made for the Adreno 740 and 750. The first code for generation 8 came from [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland). Commits that take work from another project say so in a `Ported-from` line.
 
 BSD-2-Clause-Patent, see [LICENSE](LICENSE). A few files are MIT and say so. [cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) lists where the generation 8 code comes from; it was written for a sister project, so some of its paths are not in this repository.
+
+Apple and Metal are trademarks of Apple Inc. Adreno is a trademark of Qualcomm Incorporated. All rights belong to their respective owners.

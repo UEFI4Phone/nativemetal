@@ -17,7 +17,7 @@ If your GPU is not supported yet, you can add it like this:
 1. Fill in its values in `schema/gpus.json`, taken from Mesa's `freedreno_devices.py`, and run `python3 tools/gpus.py`.
 2. Let the driver accept it: `is_supported_adreno_chip` in `schema/rust/src/resource.rs` and `nm_air_compiler_create` in `cpp/air-to-nir/src/air_to_nir_cabi.cpp`.
 3. Run `python3 tools/run_cpp_tests.py --update-streams`. `gpu-streams.txt` should gain the lines of the new GPU, and no line of another GPU should change.
-4. Run the desktop and an app that uses Metal on a real device. If that worked, set `state` to `works` and add the device and system version to `devices`. If you could not try it, use `untested`.
+4. Run the desktop and an app that uses Metal on a real device. If that worked, set `state` to `porting` and add the device and system version to `devices`. If you could not try it, use `untested`.
 
 The kernel driver has to support the GPU as well. It is part of UniXNU, not of this repository.
 

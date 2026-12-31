@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Adreno GPU 的 Metal 驱动。它让带高通 Adreno GPU 的设备用上 Metal：把着色器直接编译成 Adreno 指令，自己生成 GPU 命令，中间不经过 Vulkan。
+Adreno GPU 的 Metal 驱动。NativeMetal 让高通 Adreno GPU 的设备用上原生 Metal。它把着色器直接编译成 Adreno 的 GPU 指令，减少中间层。
 
 这是一个大家一起做的项目。目标是用一份代码支持多种 Adreno；每个人手里的设备不同，正好互相补上。
 
@@ -10,12 +10,12 @@ Adreno GPU 的 Metal 驱动。它让带高通 Adreno GPU 的设备用上 Metal�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpus-zh-dark.svg">
-  <img src="docs/images/gpus-zh-light.svg" alt="Adreno 840 能用；750 和 740 暂时未实际测试；830、829、810 其他项目已移植；680 和 650 差距较大">
+  <img src="docs/images/gpus-zh-light.svg" alt="Adreno 840 正在移植；750 和 740 暂时未实际测试；830、829、810 其他项目已移植；680 和 650 差距较大">
 </picture>
 
 | GPU | 现在的情况 |
 |---|---|
-| Adreno 840 | 能用。真机：联想拯救者 Y700 五代，iPadOS 27.0.1 |
+| Adreno 840 | 正在移植 |
 | Adreno 750、740 | 暂时未实际测试，欢迎反馈 |
 | Adreno 830、829、810 | 我们已经观察到其他项目已经移植，欢迎在这里提交 PR |
 | Adreno 680、650 | 差距较大，欢迎 PR |
@@ -24,7 +24,7 @@ Adreno GPU 的 Metal 驱动。它让带高通 Adreno GPU 的设备用上 Metal�
 
 ## 进度
 
-Adreno 840 上的 Metal 功能，一个方块是苹果功能表里的一项：
+Adreno 840 上的 Metal。Apple2 到 Apple7 是苹果对不同版本图形处理器的划分，详情请参考[Metal 功能表](https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-zh-dark.svg">
@@ -62,3 +62,5 @@ python3 tools/run_objc_tests.py   # 只能在 macOS 上跑
 本仓库从 [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) 分出来，上游面向 Adreno 740 和 750。第 8 代的代码最初来自 [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)。取自其他项目的改动，提交说明里都有 `Ported-from`。
 
 BSD-2-Clause-Patent，见 [LICENSE](LICENSE)。少数文件是 MIT，文件里有注明。[cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) 列出了第 8 代代码的来源；它原本是给另一个同类项目写的，所以里面有些路径不在本仓库。
+
+本项目中提到的 Apple、Metal 是 Apple Inc. 的商标，Adreno 是 Qualcomm Incorporated（高通）的商标，最终权利归相关公司所有。

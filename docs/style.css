@@ -31,7 +31,8 @@ body > header nav a:is(:hover, [aria-current]) { text-decoration: underline; }
 button { font: inherit; font-size: 15px; color: inherit; background: none; border: 1px solid var(--line); border-radius: 4px; padding: 3px 12px; cursor: pointer; }
 button:hover { border-color: var(--edge); }
 footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 28px; padding-bottom: 48px; font-size: 15px; }
-footer a { color: var(--soft); }
+footer a, footer p { color: var(--soft); }
+footer p { flex-basis: 100%; max-width: none; margin: 4px 0 0; font-size: 14px; }
 
 main { padding-top: 24px; padding-bottom: 72px; }
 h1 [lang="zh"] { word-break: keep-all; }

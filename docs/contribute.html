@@ -28,7 +28,7 @@
 <p>You are also welcome to tell us how other GPUs do. It helps us keep the list of supported GPUs up to date.</p>
 <h2 id="adding-a-gpu">Adding a GPU</h2>
 <p>If your GPU is not supported yet, you can add it like this:</p>
-<ol><li>Fill in its values in <code>schema/gpus.json</code>, taken from Mesa's <code>freedreno_devices.py</code>, and run <code>python3 tools/gpus.py</code>.</li><li>Let the driver accept it: <code>is_supported_adreno_chip</code> in <code>schema/rust/src/resource.rs</code> and <code>nm_air_compiler_create</code> in <code>cpp/air-to-nir/src/air_to_nir_cabi.cpp</code>.</li><li>Run <code>python3 tools/run_cpp_tests.py --update-streams</code>. <code>gpu-streams.txt</code> should gain the lines of the new GPU, and no line of another GPU should change.</li><li>Run the desktop and an app that uses Metal on a real device. If that worked, set <code>state</code> to <code>works</code> and add the device and system version to <code>devices</code>. If you could not try it, use <code>untested</code>.</li></ol>
+<ol><li>Fill in its values in <code>schema/gpus.json</code>, taken from Mesa's <code>freedreno_devices.py</code>, and run <code>python3 tools/gpus.py</code>.</li><li>Let the driver accept it: <code>is_supported_adreno_chip</code> in <code>schema/rust/src/resource.rs</code> and <code>nm_air_compiler_create</code> in <code>cpp/air-to-nir/src/air_to_nir_cabi.cpp</code>.</li><li>Run <code>python3 tools/run_cpp_tests.py --update-streams</code>. <code>gpu-streams.txt</code> should gain the lines of the new GPU, and no line of another GPU should change.</li><li>Run the desktop and an app that uses Metal on a real device. If that worked, set <code>state</code> to <code>porting</code> and add the device and system version to <code>devices</code>. If you could not try it, use <code>untested</code>.</li></ol>
 <p>The kernel driver has to support the GPU as well. It is part of UniXNU, not of this repository.</p>
 <p>If the code comes from a project that already has the port, keep its authors' commits or name the source in yours (see "Pull requests").</p>
 <h2 id="one-code-base-many-gpus">One code base, many GPUs</h2>
@@ -86,7 +86,7 @@ python3 tools/run_objc_tests.py   # macOS only</code></pre></article><article cl
 <p>同时，欢迎告诉我们其他 GPU 的支持情况，这有助于我们更新支持进度。</p>
 <h2 id="移植新的-gpu">移植新的 GPU</h2>
 <p>如果你的 GPU 还没有支持，可以按照下面的步骤移植：</p>
-<ol><li>在 <code>schema/gpus.json</code> 里填写这个 GPU 的参数，然后运行 <code>python3 tools/gpus.py</code>。参数可以在 Mesa 的 <code>freedreno_devices.py</code> 里找到。</li><li>让驱动接受这个 GPU。需要改两个地方：<code>schema/rust/src/resource.rs</code> 里的 <code>is_supported_adreno_chip</code>，和 <code>cpp/air-to-nir/src/air_to_nir_cabi.cpp</code> 里的 <code>nm_air_compiler_create</code>。</li><li>运行 <code>python3 tools/run_cpp_tests.py --update-streams</code>。请确认 <code>gpu-streams.txt</code> 里只增加了新 GPU 的内容，其他 GPU 的内容没有变化。</li><li>在真机上测试桌面和一个使用 Metal 的应用。如果测试通过，请把 <code>state</code> 写成 <code>works</code>，并在 <code>devices</code> 里写上设备和系统版本；如果暂时未实际测试，请写 <code>untested</code>。</li></ol>
+<ol><li>在 <code>schema/gpus.json</code> 里填写这个 GPU 的参数，然后运行 <code>python3 tools/gpus.py</code>。参数可以在 Mesa 的 <code>freedreno_devices.py</code> 里找到。</li><li>让驱动接受这个 GPU。需要改两个地方：<code>schema/rust/src/resource.rs</code> 里的 <code>is_supported_adreno_chip</code>，和 <code>cpp/air-to-nir/src/air_to_nir_cabi.cpp</code> 里的 <code>nm_air_compiler_create</code>。</li><li>运行 <code>python3 tools/run_cpp_tests.py --update-streams</code>。请确认 <code>gpu-streams.txt</code> 里只增加了新 GPU 的内容，其他 GPU 的内容没有变化。</li><li>在真机上测试桌面和一个使用 Metal 的应用。如果测试通过，请把 <code>state</code> 写成 <code>porting</code>，并在 <code>devices</code> 里写上设备和系统版本；如果暂时未实际测试，请写 <code>untested</code>。</li></ol>
 <p>同时，内核驱动也需要支持这个 GPU。内核驱动在 UniXNU 里，不在本仓库。</p>
 <p>如果代码来自其他已经移植的项目，请保留原作者的提交记录，或者在提交说明里写清楚来源，具体见“提交 PR”。</p>
 <h2 id="兼容不同的-gpu">兼容不同的 GPU</h2>
@@ -142,6 +142,8 @@ python3 tools/run_objc_tests.py   # 只能在 macOS 上运行</code></pre></arti
 <footer>
   <a href="progress.json"><span lang="en">All numbers as JSON</span><span lang="zh">全部数据（JSON）</span></a>
   <a href="https://github.com/UEFI4Phone/nativemetal/blob/main/LICENSE">BSD-2-Clause-Patent</a>
+  <p lang="en">Apple and Metal are trademarks of Apple Inc. Adreno is a trademark of Qualcomm Incorporated. All rights belong to their respective owners.</p>
+  <p lang="zh">本项目中提到的 Apple、Metal 是 Apple Inc. 的商标，Adreno 是 Qualcomm Incorporated（高通）的商标，最终权利归相关公司所有。</p>
 </footer>
 <div id="tip" role="status" hidden></div>
 </body>

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 SCHEMA = Path(__file__).resolve().parent.parent / "schema"
-STATES = ("works", "untested", "elsewhere", "distant")
+STATES = ("porting", "untested", "elsewhere", "distant")
 
 C_FILE = """\
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
@@ -81,10 +81,10 @@ def load():
     for gpu in gpus:
         if gpu["state"] not in STATES:
             raise SystemExit("Adreno %s: unknown state %s" % (gpu["name"], gpu["state"]))
-        if ("driver" in gpu) != (gpu["state"] in ("works", "untested")):
+        if ("driver" in gpu) != (gpu["state"] in ("porting", "untested")):
             raise SystemExit("Adreno %s: a GPU has a 'driver' part when the driver accepts it" % gpu["name"])
-        if (gpu["state"] == "works") != bool(gpu["devices"]):
-            raise SystemExit("Adreno %s: 'works' needs a device on which it was run" % gpu["name"])
+        if (gpu["state"] == "porting") != bool(gpu["devices"]):
+            raise SystemExit("Adreno %s: 'porting' needs a device on which it was run" % gpu["name"])
     return gpus
 
 

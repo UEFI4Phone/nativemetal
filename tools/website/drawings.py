@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 """The pictures of the website and the README, as SVG.
 
-Every GPU gets the same triangle, cut into tiles of that GPU's own size (schema/gpus.json). In colour: it works. In
-grey: the code is there, not tested on a device. As lines: other projects have the port. As dashes: very different hardware.
+Every GPU gets the same triangle, cut into tiles of that GPU's own size (schema/gpus.json). In colour: runs on
+a device. In grey: the code is there, not tested on a device. As lines: other projects have the port. As dashes: very different hardware.
 """
 import html
 
@@ -71,7 +71,7 @@ def draw_tiles(size, tile, state, empty=False):
                 out.append(box + 'fill="none" stroke="currentColor" stroke-opacity=".12"/>')
             continue
         shape = '<path d="M%sZ" ' % "L".join("%.1f %.1f" % p for p in part)
-        if state == "works":
+        if state == "porting":
             fill = "#%02x%02x%02x" % colour
             out.append(box + 'fill="%s" fill-opacity=".2"/>%sfill="%s"/>' % (fill, shape, fill))
         elif state == "untested":
@@ -93,7 +93,7 @@ def emblem(gpu):
 
 
 def hero(gpu):
-    return '<svg viewBox="0 0 1152 768" aria-hidden="true">%s</svg>' % draw_tiles((1152, 768), gpu["tile"], "works", True)
+    return '<svg viewBox="0 0 1152 768" aria-hidden="true">%s</svg>' % draw_tiles((1152, 768), gpu["tile"], "porting", True)
 
 
 def picture(width, height, theme, title, body):
