@@ -57,10 +57,19 @@ python3 tools/run_objc_tests.py   # macOS only
 
 You need a recent Rust; we use 1.98. The complete driver also needs the version of Mesa in `manifests/mesa_pin.json` and the UniXNU kernel driver, which are not in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) explains how to build it.
 
-## Origin and licence
+## Origins and licence
 
-This repository started from [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal), which is made for the Adreno 740 and 750. The first code for generation 8 came from [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland). Commits that take work from another project say so in a `Ported-from` line.
+This project uses code from other projects. Thanks to their authors:
 
-BSD-2-Clause-Patent, see [LICENSE](LICENSE). A few files are MIT and say so. [cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) lists where the generation 8 code comes from; it was written for a sister project, so some of its paths are not in this repository.
+| Code | From |
+|---|---|
+| Most of the driver | [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) (`19d7e705`); its authors are on its [contributors page](https://github.com/UniXNU/NativeMetal/graphs/contributors) |
+| The generation 8 (Adreno 840) code | [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland), through [pull request 141](https://github.com/UniXNU/NativeMetal/pull/141) by zhangxucheng018 |
+| The counting rules in `BaldurPassShadow` | the `opd2515` branch of [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal); its own list of origins is [NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) |
+| Other changes added later | see `Ported-from` in the commit messages |
+
+The upstream history was not kept when this repository was published, so it does not show who first wrote a line. Please look it up upstream.
+
+The licence is BSD-2-Clause-Patent, see [LICENSE](LICENSE). A few files are MIT and say so.
 
 Apple and Metal are trademarks of Apple Inc. Adreno is a trademark of Qualcomm Incorporated. All rights belong to their respective owners.

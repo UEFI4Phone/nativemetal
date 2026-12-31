@@ -59,8 +59,17 @@ python3 tools/run_objc_tests.py   # 只能在 macOS 上跑
 
 ## 来源和许可证
 
-本仓库从 [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) 分出来，上游面向 Adreno 740 和 750。第 8 代的代码最初来自 [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)。取自其他项目的改动，提交说明里都有 `Ported-from`。
+本项目使用了其他项目的代码，感谢这些作者：
 
-BSD-2-Clause-Patent，见 [LICENSE](LICENSE)。少数文件是 MIT，文件里有注明。[cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) 列出了第 8 代代码的来源；它原本是给另一个同类项目写的，所以里面有些路径不在本仓库。
+| 代码 | 来自 |
+|---|---|
+| 大部分驱动代码 | [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal)（`19d7e705`），作者请看它的[贡献者页面](https://github.com/UniXNU/NativeMetal/graphs/contributors) |
+| 第 8 代（Adreno 840）的代码 | [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)，通过 zhangxucheng018 提交的 [PR 141](https://github.com/UniXNU/NativeMetal/pull/141) |
+| `BaldurPassShadow` 里的统计规则 | [GuangYiDing/NativeMetal](https://github.com/GuangYiDing/NativeMetal) 的 `opd2515` 分支，它自己的来源说明在 [NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) |
+| 后来加入的其他改动 | 请看提交说明里的 `Ported-from` |
+
+我们发布的时候没有带上上游的提交记录，所以在这里看不到每一行代码原来的作者，请到上游查看。
+
+本项目使用 BSD-2-Clause-Patent 许可证，请看 [LICENSE](LICENSE)。少数文件使用 MIT 许可证，文件里有注明。
 
 本项目中提到的 Apple、Metal 是 Apple Inc. 的商标，Adreno 是 Qualcomm Incorporated（高通）的商标，最终权利归相关公司所有。
