@@ -1,0 +1,98 @@
+--- a/scripts/baldur_touch_zone.h
++++ b/scripts/baldur_touch_zone.h
+@@ -8,12 +8,12 @@
+  if(x<0||x>65536||y<0||y>65536)return Interior;
+  const bool landscape=ori==1||ori==3;
+  const int32_t u=landscape?y:x;
+- const int32_t v=ori==1?x:ori==3?65536-x:ori==2?65536-y:y;
++ const int32_t v=ori==1?65536-x:ori==3?x:ori==2?65536-y:y;
+  const int32_t width=landscape?1216:760, height=landscape?760:1216;
+  const int32_t span=landscape?1904:3040;
+- if(v*height<=5*65536)return Top;
++ if(v*height<=12*65536)return Top;
+  if(dockPx>0 && dockPx<=100 && (65536-v)*span<=dockPx*65536)return Dock;
+- return (u<32768?u:65536-u)*width<=8*65536?Side:Interior;
++ return (u<32768?u:65536-u)*width<=12*65536?Side:Interior;
+ }
+ 
+ // One count per contact start, never per HID report. Bucket 4 is for
+--- a/scripts/wuji_hid_input.cpp
++++ b/scripts/wuji_hid_input.cpp
+@@ -62,7 +62,7 @@
+ 	kMaskTouch   = 0x00000002U,
+ 	kFromEdgeTip = 0x00000800U
+ };
+-static volatile int32_t gEdgeYBottomPx=13;
++static volatile int32_t gEdgeYBottomPx=38;
+ static baldur_touch::Starts starts={};
+ static bool contactActive[kContacts]={};
+ static bool gFromEdge[kContacts];
+--- a/tests/test_baldur_touch_zone.cpp
++++ b/tests/test_baldur_touch_zone.cpp
+@@ -4,21 +4,25 @@
+ using namespace baldur_touch;
+ int main(){
+  for(int i=0;i<4;i++){
+-  auto check=[i](int u,int v,int dock=13){
+-    int x=i==1?v:i==3?65536-v:u;
++  auto check=[i](int u,int v,int dock=38){
++    int x=i==1?65536-v:i==3?v:u;
+     int y=i==1||i==3?u:i==2?65536-v:v;
+     return zone(x,y,i,dock);
+   };
+   const int h=i%2?760:1216,w=i%2?1216:760;
+-  const int dock=13*65536/(i%2?1904:3040);
+-  assert(check(32768,5*65536/h)==Top);
+-  assert(check(32768,5*65536/h+1)==Interior);
+-  assert(check(8*65536/w,32768)==Side);
+-  assert(check(65536-8*65536/w,32768)==Side);
+-  assert(check(8*65536/w+1,32768)==Interior);
++  const int dock=38*65536/(i%2?1904:3040);
++  assert(check(32768,12*65536/h)==Top);
++  assert(check(32768,12*65536/h+1)==Interior);
++  assert(check(12*65536/w,32768)==Side);
++  assert(check(65536-12*65536/w,32768)==Side);
++  assert(check(12*65536/w+1,32768)==Interior);
+   assert(check(32768,65536-dock)==Dock);
+   assert(check(32768,65536-dock-1)==Interior);
+   assert(check(32768,65536,0)==Interior);
++  const int old=13*65536/(i%2?1904:3040);
++  assert(check(32768,65536-old,13)==Dock);
++  assert(check(32768,65536-old-1,13)==Interior);
++  assert(check(32768,65536-old-1)==Dock);
+   assert(check(32768,65536)==Dock);
+   for(int n=0;n<=65536;++n){
+    assert(check(n,0)==Top);
+@@ -30,9 +34,9 @@
+  Starts starts={};
+  // Physical top, dock, side in portrait, left, inverted, right.
+  const int points[4][6]={{32768,0,32768,65536,0,32768},
+-                         {0,32768,65536,32768,32768,0},
++                         {65536,32768,0,32768,32768,0},
+                          {32768,65536,32768,0,65536,32768},
+-                         {65536,32768,0,32768,32768,65536}};
++                         {0,32768,65536,32768,32768,65536}};
+  for(int i=0;i<4;++i){
+   const int *p=points[i];
+   assert(starts.add(p[0],p[1],i,13)==Top);
+--- /dev/null
++++ b/tests/test_baldur_panel.c
+@@ -0,0 +1,18 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#include <assert.h>
++#include <stdio.h>
++#include "wuji_goodix_proto.h"
++int main(void) {
++    const unsigned dims[][2]={{16000,25600},{19040,30400}};
++    for (unsigned i=0;i<2;++i) {
++        uint16_t x,y;
++        const unsigned w=dims[i][0], h=dims[i][1];
++        for (unsigned n=0;n<=2;++n) {
++            wuji_touch_map_coords(n*w/2,n*h/2,w,h,false,false,false,&x,&y);
++            assert(x==952*n && y==1520*n);
++            wuji_touch_map_coords(n*w/2,n*h/2,w,h,false,true,true,&x,&y);
++            assert(x==952*(2-n) && y==1520*(2-n));
++        }
++    }
++    puts("PASS TB323FU coordinates at endpoints and centre with normal/inverted axes");
++}
