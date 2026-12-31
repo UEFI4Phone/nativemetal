@@ -45,7 +45,7 @@ struct DrawArgs { uint indexCount, instanceCount, indexStart; int baseVertex; ui
 constant uint kBlock = 64;
 
 constant uint ONE = 0x10000, HALF = 0x8000;
-static uint fxp(float f) { return uint(f * 65536.0f + 0.5f); }
+static uint fxp(float f) { return uint(rint(f * 65536.0f)); }
 static uint fxpCeil(uint x) { return (x + 0xffff) & 0x7fff0000; }
 static uint dropTopBit(uint x) { return x ? x & ~(1u << (31 - clz(x))) : 0; }
 
