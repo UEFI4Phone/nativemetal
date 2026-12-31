@@ -517,6 +517,7 @@ static inline uint64_t nm_v2_fence_wait_timeout_ns(void) {
 #if __has_include("../../cpp/air-to-nir/include/air_to_nir/air_cache_cabi.h")
 #define NM_V2_HAS_AIR_CACHE 1
 #include "../../cpp/air-to-nir/include/air_to_nir/air_cache_cabi.h"
+#include "NMAirMemoryCache.hpp"
 #else
 #define NM_V2_HAS_AIR_CACHE 0
 #endif
@@ -5886,6 +5887,9 @@ static inline BOOL nm_v2_iosurface_idle_root_expired(NMV2IoSurfaceRoot *r, uint6
                 if (strongSelf) {
                     const uint64_t nowNs = nm_v2_uptime_ns();
                     (void)[strongSelf _purgeVolatileResourcesForce:YES atNs:nowNs];
+#if NM_V2_HAS_AIR_CACHE
+                    nm::air_lru::cache().clear();
+#endif
                     [strongSelf _purgeIdleIoSurfaceRootsForFault:NO bumpEpoch:NO preserveLivePublishers:YES];
                     [strongSelf _purgeTransientBoPool];
                     [strongSelf _purgeSmallBufferSlabsForFault:NO];
@@ -23787,17 +23791,24 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
         bool haveKey = false;
         bool cacheHit = false;
         const uint32_t cacheChipId = st->_devInfo.chip_id ? st->_devInfo.chip_id : NM_AIR_CHIP_ADRENO_740;
-        if (!captureDebug && (cacheDir || sysCacheDir || seedPack || seedDir)) {
+        const bool useRam = !captureDebug && nm::air_lru::enabled();
+        if (!captureDebug && (useRam || cacheDir || sysCacheDir || seedPack || seedDir)) {
             if (nm_air_cache_compute_key(cacheChipId, &req, &cacheKey) == NM_AIR_OK) {
                 haveKey = true;
             }
         }
-        if (haveKey && cacheDir) {
+        const bool ramHit = haveKey && useRam && nm::air_lru::cache().lookup(cacheKey, &compiled);
+        if (ramHit) {
+            ast = NM_AIR_OK;
+            cacheHit = true;
+        }
+        if (!cacheHit && haveKey && cacheDir) {
             if (nm_air_cache_load_ex(cacheDir, cacheChipId, &cacheKey,
                                      cacheMetalNaming ? 1 : 0, &compiled) == NM_AIR_CACHE_HIT) {
                 ast = NM_AIR_OK;
                 cacheHit = true;
                 sAirCacheWritableHits.fetch_add(1u, std::memory_order_relaxed);
+                nm::air_lru::stats.disk.fetch_add(1u, std::memory_order_relaxed);
             }
         }
         if (!cacheHit && haveKey && seedPack) {
@@ -23806,6 +23817,7 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                 ast = NM_AIR_OK;
                 cacheHit = true;
                 sAirCachePackHits.fetch_add(1u, std::memory_order_relaxed);
+                nm::air_lru::stats.seed.fetch_add(1u, std::memory_order_relaxed);
             }
         }
         if (!cacheHit && haveKey && sysCacheDir && (!cacheDir || strcmp(sysCacheDir, cacheDir) != 0)) {
@@ -23813,6 +23825,7 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                 ast = NM_AIR_OK;
                 cacheHit = true;
                 sAirCacheSysHits.fetch_add(1u, std::memory_order_relaxed);
+                nm::air_lru::stats.seed.fetch_add(1u, std::memory_order_relaxed);
             }
         }
         if (!cacheHit && haveKey && seedDir && (!cacheDir || strcmp(seedDir, cacheDir) != 0)) {
@@ -23820,6 +23833,7 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                 ast = NM_AIR_OK;
                 cacheHit = true;
                 sAirCacheSeedHits.fetch_add(1u, std::memory_order_relaxed);
+                nm::air_lru::stats.seed.fetch_add(1u, std::memory_order_relaxed);
                 static const bool sLogSeed = []() {
                     const char *e = getenv("NATIVE_METAL_LOG_SEED_CACHE");
                     return e && e[0] != '\0' && e[0] != '0';
@@ -23832,6 +23846,9 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                     }
                 }
             }
+        }
+        if (cacheHit && !ramHit && useRam) {
+            nm::air_lru::cache().store(cacheKey, nm::air_lru::clone(compiled));
         }
         if (!cacheHit) {
             sAirCacheColdMisses.fetch_add(1u, std::memory_order_relaxed);
@@ -23878,6 +23895,7 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                 }
 
                 if (isWaiter && inFlight) {
+                    nm::air_lru::stats.coalesced.fetch_add(1u, std::memory_order_relaxed);
                     std::unique_lock<std::mutex> wlk(inFlight->mu);
                     inFlight->cv.wait(wlk, [&]() { return inFlight->done; });
                     ast = inFlight->status;
@@ -23887,17 +23905,29 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
                         compiled.error_detail_utf8 = strdup(inFlight->result.error_detail_utf8);
                     }
                 } else {
-                    std::shared_ptr<NmAirCompiler> comp = [st _acquireAirCompiler];
-                    if (comp) {
-                        ast = nm_air_compile(comp.get(), &req, &compiled);
-                        [st _releaseAirCompiler:std::move(comp)];
+                    // Another leader can publish and leave the flight table during our
+                    // disk probe. Recheck after registering; publish to late waiters too.
+                    const bool lateHit = haveKey && useRam &&
+                        nm::air_lru::cache().lookup(cacheKey, &compiled);
+                    if (lateHit) {
+                        ast = NM_AIR_OK;
                     } else {
-                        ast = NM_AIR_ERR_BACKEND_UNAVAILABLE;
-                    }
-                    if (ast == NM_AIR_OK && haveKey && cacheDir) {
-                        // Persist cold-compiled shaders into writable cacheDir using the exact
-                        // layout probed by nm_v2_pick_writable_cache_dir() (never touch read-only seedDir).
-                        (void)nm_air_cache_store_ex(cacheDir, &cacheKey, cacheMetalNaming ? 1 : 0, &compiled);
+                        std::shared_ptr<NmAirCompiler> comp = [st _acquireAirCompiler];
+                        if (comp) {
+                            const uint64_t started = nm_v2_uptime_ns();
+                            ast = nm_air_compile(comp.get(), &req, &compiled);
+                            nm::air_lru::stats.elapsedNs.fetch_add(nm_v2_uptime_ns() - started, std::memory_order_relaxed);
+                            nm::air_lru::stats.calls.fetch_add(1u, std::memory_order_relaxed);
+                            if (ast != NM_AIR_OK) nm::air_lru::stats.errors.fetch_add(1u, std::memory_order_relaxed);
+                            [st _releaseAirCompiler:std::move(comp)];
+                        } else {
+                            ast = NM_AIR_ERR_BACKEND_UNAVAILABLE;
+                        }
+                        if (ast == NM_AIR_OK && haveKey) {
+                            if (useRam) nm::air_lru::cache().store(cacheKey, nm::air_lru::clone(compiled));
+                            if (cacheDir)
+                                (void)nm_air_cache_store_ex(cacheDir, &cacheKey, cacheMetalNaming ? 1 : 0, &compiled);
+                        }
                     }
                     if (inFlight) {
                         bool hasWaiters = false;
@@ -46178,6 +46208,9 @@ static inline Class nm_v2_device_superclass(void) {
 - (BOOL)supportsForceSeamsOnCubemaps { return NO; }
 - (BOOL)supportsUnalignedVertexFetch { return YES; }
 - (void)unloadShaderCaches {
+#if NM_V2_HAS_AIR_CACHE
+    nm::air_lru::cache().clear();
+#endif
     NMV2DeviceState *st = nm_v2_state(self);
     if (!st) return;
     __attribute__((objc_precise_lifetime)) NSMutableDictionary<NSString *, id> *dropPipelines = nil;
@@ -46304,6 +46337,18 @@ static inline Class nm_v2_device_superclass(void) {
     NmV2TelemetrySnapshot snap{};
     if (nm_v2_device_get_telemetry(st->_dev, &snap) != NM_V2_OK) return @{};
     return @{
+#if NM_V2_HAS_AIR_CACHE
+        @"air_ram_hits": @(nm::air_lru::stats.ram.load(std::memory_order_relaxed)),
+        @"air_disk_hits": @(nm::air_lru::stats.disk.load(std::memory_order_relaxed)),
+        @"air_seed_hits": @(nm::air_lru::stats.seed.load(std::memory_order_relaxed)),
+        @"air_coalesced": @(nm::air_lru::stats.coalesced.load(std::memory_order_relaxed)),
+        @"air_compile_calls": @(nm::air_lru::stats.calls.load(std::memory_order_relaxed)),
+        @"air_compile_ns": @(nm::air_lru::stats.elapsedNs.load(std::memory_order_relaxed)),
+        @"air_compile_errors": @(nm::air_lru::stats.errors.load(std::memory_order_relaxed)),
+        @"air_lru_evictions": @(nm::air_lru::stats.evicted.load(std::memory_order_relaxed)),
+        @"air_lru_bytes": @(nm::air_lru::cache().charged()),
+        @"air_lru_entries": @(nm::air_lru::cache().size()),
+#endif
         @"gmem_pass_count": @(snap.gmem_pass_count),
         @"sysmem_pass_count": @(snap.sysmem_pass_count),
         @"ubwc_alloc_count": @(snap.ubwc_alloc_count),

@@ -10137,6 +10137,7 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
 #include "../NMCounterResolveMetallib.h"
 #include "../NMDepthResolveMetallib.h"
 #include "nmv2_r40m_features_test.inc"
+#include "nmv2_r41_cache_test.inc"
 
 int main() {
     // Enable opt-in volatile backing purge for host purgeable-state tests unless caller overrides.
@@ -10216,6 +10217,7 @@ int main() {
 #endif
         NMV2_RUN_TEST(test_baldur_icon_gate, dev);
 #if !defined(NM_V2_NO_AIR_COMPILER)
+        NMV2_RUN_TEST(test_baldur_r41_air_lru, dev);
         NMV2_RUN_TEST(test_baldur_r24_ycbcr, dev);
         NMV2_RUN_TEST(test_baldur_r30_vertex_attributes, dev);
         NMV2_RUN_TEST(test_baldur_r32_draw_constants, dev);
