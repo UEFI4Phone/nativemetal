@@ -1405,6 +1405,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         BOOL quad, patchIndexed, controlPointIndexed, wide;
         NSUInteger n, instances, start, base, controlPoints, step, stride, mode, maxFactor, factorOffset, indexOffset, divisor;
         float scale;
+        bool ccw = false, checkOrientation = false;
     };
     const auto pipeline = [&](int s, const Draw &d, BOOL icb) -> id<MTLRenderPipelineState> {
         MTLRenderPipelineDescriptor *p = [MTLRenderPipelineDescriptor new];
@@ -1415,6 +1416,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         p.tessellationPartitionMode = (MTLTessellationPartitionMode)d.mode;
         p.tessellationFactorStepFunction = (MTLTessellationFactorStepFunction)d.step;
         p.tessellationFactorScaleEnabled = d.scale != 1.0f;
+        p.tessellationOutputWindingOrder = d.ccw ? MTLWindingCounterClockwise : MTLWindingClockwise;
         p.tessellationControlPointIndexType = !d.controlPointIndexed ? MTLTessellationControlPointIndexTypeNone
                                               : d.wide ? MTLTessellationControlPointIndexTypeUInt32 : MTLTessellationControlPointIndexTypeUInt16;
         p.supportIndirectCommandBuffers = icb;
@@ -1551,6 +1553,31 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
             vs.sysvals["load_vertex_id"] = {};
             vs.text = r40m_nir(sim.cc, bytes, draws[i].quad ? "vq" : "vt", nm_v2_host_test_fetch_constants(ours[i]));
             index = sim.draw(list[i], vs);
+            if (draws[i].checkOrientation) {
+                // Comparing unordered points misses reversal, as does comparing two
+                // implementations compiled from the very same MSL. Inspect signed
+                // area in the actual emitted vertex stream with v increasing up.
+                assert(sim.params[i][9] == unsigned(draws[i].ccw));
+                assert(index.size() % 3 == 0);
+                const uint64_t base = sim.bound(list[i], 0xab0a, 30) + 16;
+                auto uv = [&](uint32_t k) {
+                    std::array<float, 2> point{};
+                    const auto m = sim.at(base + uint64_t(k) * 16);
+                    memcpy(point.data(), m.p, sizeof(point));
+                    return point;
+                };
+                size_t nonzero = 0;
+                for (size_t j = 0; j < index.size(); j += 3) {
+                    const auto a = uv(index[j]), b = uv(index[j+1]), c = uv(index[j+2]);
+                    const double area = (double(b[0])-a[0])*(double(c[1])-a[1])
+                                      - (double(b[1])-a[1])*(double(c[0])-a[0]);
+                    assert(std::isfinite(area));
+                    if (area == 0) continue; // Degenerate padding has no orientation.
+                    ++nonzero;
+                    assert((area > 0) == draws[i].ccw);
+                }
+                assert(nonzero);
+            }
         }
         if (!mac) return;
         // The same triangles as the Mac's build of the kernels makes of these parameters, whose triangles are Apple's.
@@ -1626,6 +1653,14 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         Draw d = random();
         d.n = 9, d.instances = 2, d.maxFactor = 64, d.step = 0;
         run({d}, i % 2, 18 * 15 * 16);
+    }
+    for (unsigned k = 0; k < 16; ++k) {
+        Draw x{};
+        x.quad = k & 1u; x.ccw = (k & 2u) != 0; x.mode = k / 4;
+        x.checkOrientation = true;
+        x.controlPoints = x.quad ? 4 : 3;
+        x.n = 8; x.instances = x.divisor = 1; x.step = 1; x.maxFactor = 8; x.scale = 1;
+        run({x}, Direct, 0);
     }
     fprintf(stderr, "R40M tessellation: %d cases, %zu points, %zu triangles, %d wrong\n", cases, points, triangles, bad);
     assert(!bad);
