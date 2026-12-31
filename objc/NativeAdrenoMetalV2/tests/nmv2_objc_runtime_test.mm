@@ -403,8 +403,9 @@ static void test_device_capability_answers(id<MTLDevice> dev) {
 
     NMV2_CAP_CHECK([dev queryTimestampFrequency] == 1000000000ULL);
     NMV2_CAP_CHECK(getBool("supportsArgumentBuffers"));
-    NMV2_CAP_CHECK(getBool("areBarycentricCoordsSupported"));
-    NMV2_CAP_CHECK(getBool("supportsShaderBarycentricCoordinates"));
+    // [[barycentric_coord]] does not compile, so neither may say YES.
+    NMV2_CAP_CHECK(!getBool("areBarycentricCoordsSupported"));
+    NMV2_CAP_CHECK(!getBool("supportsShaderBarycentricCoordinates"));
     NMV2_CAP_CHECK([dev maxArgumentBufferSamplerCount] == 2048);
     NMV2_CAP_CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(dev, sel_registerName("iosurfaceReadOnlyTextureAlignmentBytes")) == 16);
     NMV2_CAP_CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(dev, sel_registerName("iosurfaceTextureAlignmentBytes")) == 16);
@@ -10133,6 +10134,10 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
     }
 }
 
+#include "../NMCounterResolveMetallib.h"
+#include "../NMDepthResolveMetallib.h"
+#include "nmv2_r40m_features_test.inc"
+
 int main() {
     // Enable opt-in volatile backing purge for host purgeable-state tests unless caller overrides.
     setenv("NATIVE_METAL_ENABLE_VOLATILE_PURGE", "1", 0);
@@ -10214,6 +10219,12 @@ int main() {
         NMV2_RUN_TEST(test_baldur_r24_ycbcr, dev);
         NMV2_RUN_TEST(test_baldur_r30_vertex_attributes, dev);
         NMV2_RUN_TEST(test_baldur_r32_draw_constants, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_stdlib_values, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_depth_resolve, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_indirect_commands, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_counters, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_compute_stage_in, dev);
+        NMV2_RUN_TEST(test_baldur_r40m_tessellation, dev);
 #endif
         NMV2_RUN_TEST(test_baldur_r32_ubwc_choice, dev);
         NMV2_RUN_TEST(test_baldur_r24_route, dev);

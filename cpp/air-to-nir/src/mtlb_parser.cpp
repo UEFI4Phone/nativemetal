@@ -383,6 +383,8 @@ bool parse_mtlb(const uint8_t *data, size_t size, bool verify_sha256,
                 if (tlen != 8) { err = "invalid MDSZ tag length"; return false; }
                 entry.mod_size = le64(val);
                 entry.has_mdsz = true;
+            } else if (tag == tag4('T', 'E', 'S', 'S')) {
+                if (tlen == 1) fn.patch = val[0];
             } else if (tag == tag4('V', 'E', 'R', 'S')) {
                 if (tlen == 8) {
                     fn.air_major = le16(val + 0);

@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -241,6 +242,12 @@ enum class AirArgKind : uint8_t {
     ArgumentBuffer,
     VisibleFunctionTable,
     Imageblock,
+    GridOrigin,
+    StageInSize,
+    StageFetch,          // stage_in read by the shader itself, air_stage_fetch.inc
+    PatchControlPoints,
+    PatchPosition,
+    PatchId,
 };
 
 enum class AirInterpMode : uint8_t {
@@ -297,6 +304,7 @@ struct AirArgMeta {
     uint32_t struct_type_info_md_id = 0;
     uint32_t array_type_info_md_id = 0;
     std::vector<AirArgBufField> argbuf_fields;
+    std::shared_ptr<std::vector<AirArgMeta>> control_points; // fields of a patch_control_point<T>
 };
 
 enum class AirOutputKind : uint8_t {

@@ -236,7 +236,7 @@ AirArgMeta parse_arg_node(const AirModule &mod, const AirMetadata &node) {
             arg.kind = AirArgKind::ThreadPosInThreadgroup;
         } else if (key == "air.threadgroup_position_in_grid") {
             arg.kind = AirArgKind::ThreadgroupPosInGrid;
-        } else if (key == "air.threads_per_threadgroup") {
+        } else if (key == "air.threads_per_threadgroup" || key == "air.dispatch_threads_per_threadgroup") {
             arg.kind = AirArgKind::ThreadsPerThreadgroup;
         } else if (key == "air.threadgroups_per_grid") {
             arg.kind = AirArgKind::ThreadgroupsPerGrid;
@@ -248,7 +248,7 @@ AirArgMeta parse_arg_node(const AirModule &mod, const AirMetadata &node) {
             arg.kind = AirArgKind::SimdgroupIndexInThreadgroup;
         } else if (key == "air.threads_per_simdgroup") {
             arg.kind = AirArgKind::ThreadsPerSimdgroup;
-        } else if (key == "air.simdgroups_per_threadgroup") {
+        } else if (key == "air.simdgroups_per_threadgroup" || key == "air.dispatch_simdgroups_per_threadgroup") {
             arg.kind = AirArgKind::SimdgroupsPerThreadgroup;
         } else if (key == "air.thread_index_in_quadgroup") {
             arg.kind = AirArgKind::ThreadIndexInQuadgroup;
@@ -256,10 +256,31 @@ AirArgMeta parse_arg_node(const AirModule &mod, const AirMetadata &node) {
             arg.kind = AirArgKind::QuadgroupIndexInThreadgroup;
         } else if (key == "air.threads_per_quadgroup") {
             arg.kind = AirArgKind::ThreadsPerQuadgroup;
-        } else if (key == "air.quadgroups_per_threadgroup") {
+        } else if (key == "air.quadgroups_per_threadgroup" || key == "air.dispatch_quadgroups_per_threadgroup") {
             arg.kind = AirArgKind::QuadgroupsPerThreadgroup;
         } else if (key == "air.threads_per_grid") {
             arg.kind = AirArgKind::GridSize;
+        } else if (key == "air.stage_in_grid_size") {
+            arg.kind = AirArgKind::StageInSize;
+        } else if (key == "air.stage_in_grid_origin") {
+            arg.kind = AirArgKind::GridOrigin;
+        } else if (key == "air.stage_in" || key == "air.patch_input") {
+            arg.kind = AirArgKind::StageFetch;
+        } else if (key == "air.patch_control_point_input") {
+            // The function that reads a control point, then a node for each attribute.
+            arg.kind = AirArgKind::PatchControlPoints;
+            arg.control_points = std::make_shared<std::vector<AirArgMeta>>();
+            for (; i < node.operands.size(); ++i) {
+                const AirMetadata *sub = get_md(mod, node.operands[i]);
+                std::string first;
+                if (!sub || sub->kind != MdKind::Node || sub->operands.empty()) continue;
+                if (md_is_string(mod, sub->operands[0], first) && first == "air.patch_control_point_function") continue;
+                arg.control_points->push_back(parse_arg_node(mod, *sub));
+            }
+        } else if (key == "air.position_in_patch") {
+            arg.kind = AirArgKind::PatchPosition;
+        } else if (key == "air.patch_id") {
+            arg.kind = AirArgKind::PatchId;
         } else if (key == "air.render_target_array_index") {
             arg.kind = AirArgKind::LayerId;
         } else if (key == "air.viewport_array_index") {
