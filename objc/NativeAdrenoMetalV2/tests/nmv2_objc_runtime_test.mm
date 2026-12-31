@@ -5994,7 +5994,17 @@ static void test_iosurface_active_ro_then_rw_shadow_fallback(id<MTLDevice> dev) 
                                                                                             height:yh
                                                                                          mipmapped:NO];
             yDesc.usage = MTLTextureUsageShaderRead;
+#if !defined(NM_V2_NO_AIR_COMPILER)
+            // This build contains the R24 CSC kernel. Demand a converted
+            // texture, not merely a non-nil handle to the raw luma plane.
+            id<MTLTexture> rgb = [dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0];
+            int origin = 0;
+            BOOL converted = NO;
+            assert(rgb && nm_v2_host_test_ycbcr_info(rgb, &origin, &converted));
+            assert(origin == 1 && converted);
+#else
             assert([dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0] == nil);
+#endif
             yDesc.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
             assert([dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0] == nil);
             yDesc.usage = MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite;
