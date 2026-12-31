@@ -1,0 +1,89 @@
+NOTICE: origins and licences of the Adreno 8xx code
+
+NativeMetal is licensed under BSD-2-Clause-Patent (LICENSE). The files below contain code or follow methods of
+other projects. Files marked "SPDX-License-Identifier: BSD-2-Clause-Patent AND MIT" contain code that was
+published under MIT; its notice, at the end of this file, has to stay with them.
+
+1. mzakamin-hub/iceland-gpu-userland (https://github.com/mzakamin-hub/iceland-gpu-userland), the Adreno 840 port
+   of NativeMetal: a series of patches on NativeMetal e6fc480. The command emitter and the descriptors of the
+   Adreno 8xx (cpp/pm4-a8xx, cpp/pm4-a830), large parts of the changes in cpp/air-to-nir, rust/ and
+   objc/NativeAdrenoMetalV2, the scenes of tools/nm-gpubench and tools/nm-ml-sweep began there. That project
+   places what it took and wrote before NativeMetal 63cde7a (11 Dec 2026) under MIT and the later parts under
+   BSD-2-Clause-Patent.
+   Copyright (c) mzakamin-hub and the contributors of that project.
+   Copyright (c) UniXNU/NativeMetal contributors (huanmeng, breezecz, Jelly10086 and others).
+
+2. UniXNU-Elden (https://github.com/Thxsry/unixnu-elden): Adreno 830 descriptors, chip facts, and the Mesa patches
+   patches/0003 and 0004. MIT.
+   Copyright (c) NativeAdreno contributors.
+
+3. Mesa (https://gitlab.freedesktop.org/mesa/mesa), commit 1b7dfc3d56f45fedf0c2c76cf12c6804b3c45e49. MIT.
+   - cpp/pm4-a740/third_party/mesa-registers-a8xx: the register database and the headers generated from it,
+     unchanged (manifests/mesa_pin_a8xx.json).
+   - cpp/pm4-a740/third_party/tessellator: the reference tessellator of Direct3D 11,
+     Copyright (c) Microsoft Corporation, MIT, with the changes named in the first lines.
+   - patches/0006, 0007 and 0008: Mesa merge requests 47224, 47276 and 47185.
+   - Turnip and freedreno are the reference for register values, layouts and the order of cache events; where
+     code follows them, a comment names the file.
+   Copyright (c) the Mesa contributors.
+
+4. yzddmr6/onepluspad-2pro-macos (https://github.com/yzddmr6/onepluspad-2pro-macos): patches/0011 to 0016, under
+   their author's name (MIT, as Mesa), and methods of the front end (shader cache of sandboxed programs, marks on the
+   compositor's submissions, presents of failed command buffers, YCbCr formats, looked-up surfaces); BSD-2-Clause-Patent
+   or MIT, as the file says.
+   patches/0009 is written from two sources: snwct, UniXNU/NativeMetal pull request 102, and darbean,
+   onepluspad-2pro-macos e83fd191b5 (MIT).
+
+5. Pull requests and branches of UniXNU/NativeMetal and its forks, named in comments where they are used: 64, 69, 71,
+   73, 74, 75, 81, 83, 89, 92, 95 and 118; 34db8dfff8 (kaedehoshimi); Allenwdk/NativeMetal 7f6c569 (allenwdk);
+   zus12873/NativeMetal ddfac71 (huanmeng). MIT before 63cde7a, BSD-2-Clause-Patent since.
+   Copyright (c) 2026, UniXNU contributors.
+
+6. AdrenoMetal (rponeawa and the AdrenoMetal contributors): methods for the scheduling of the submitting threads, for
+   presents and for refused render encoders. MIT; no text of it is copied.
+
+7. lenzhang/UniXNU-xiaomipad8pro (https://github.com/lenzhang/UniXNU-xiaomipad8pro), by Leo Zhang: two methods, of
+   tooling/metal/turnip-a830/mesa/0007 (a draw that reads its own attachments waits for the writes before it) and of
+   tooling/metal/turnip-a830/frontend/0002 (barriers inside a render pass). Both patches state MIT; the repository as a
+   whole is GPL-2.0-or-later, and no text of it is copied.
+
+8. Weverses/NativeMetal-A829 (https://github.com/Weverses/NativeMetal-A829), BSD-2-Clause-Patent: the idea of an RGB
+   picture for YCbCr surfaces, and other methods named in the commits that use them.
+   tools/build-bundle takes from its tools/build-bundle-a829, tools/a830-build-config and tools/a830-pac (MIT) the list of
+   Mesa's libraries, the renamed imports of the Rust archive and the checks of the finished library. They are derived from
+   tools/native-bundle/build-native-bundle.sh of deanu/onepluspad-2pro-macos
+   (https://github.com/deanu/onepluspad-2pro-macos), commit 9d203a7, MIT.
+
+9. FlintyLemming/snapdragon-hackintosh-x1 (https://github.com/FlintyLemming/snapdragon-hackintosh-x1), commit 888547a:
+   depth-stencil textures with levels (adapted code), and half-float windows for wide-colour programs (method). MIT.
+   Copyright (c) 2026 sqlsec and the Snapdragon Hackintosh contributors.
+
+10. Methods only, no text copied: breezeczz/UniXNU-caihong (BSD-2-Clause-Patent), the embedded shader cache;
+    mccding/Snapdragon8Elite-Hackintosh (MIT), use counts of surfaces that a command buffer reads;
+    mateusseiboth/darwin-lisa (MIT), a scene of tools/nm-gpubench.
+
+11. Not in this repository: tools/build-bundle downloads and runs tools/rust-pac-rewrite.py of UniXNU/UniXNU
+    (BSD-2-Clause-Patent), and builds with Bison (GPL-3.0-or-later, with the exception for the parsers that it makes),
+    Meson and Ninja (Apache-2.0), Python, Mako, MarkupSafe, PyYAML, packaging and Rust, each under its own licence.
+
+--------------------------------------------------------------------------------------------------------------------
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

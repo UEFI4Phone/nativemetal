@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "pm4_a740/baldur_ui.hpp"
+#include "pm4_a740/BaldurPassShadow.h"
 #include "pm4_a740/descriptors_a740.h"
 #include "pm4_a740/fail_site.hpp"
 #include "pm4_a740/ib_writer.hpp"
@@ -1192,6 +1193,8 @@ uint32_t pixel_format_bpp(uint16_t fmt) {
         default:                       return 0u;
     }
 }
+
+#include "BaldurPassShadow.inc"
 
 enum a6xx_sp_a2d_output_ifmt_type map_a2d_output_ifmt_type(uint16_t fmt) {
     switch (fmt) {
@@ -2418,6 +2421,11 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
     uint32_t frComputeSignature=0;
     uint32_t active_sysmem_resolve_mask = 0u;
     FrPass *frSys = nullptr;
+    auto *observer = writer.is_a840() && pass_shadow::enabled() ? &pass_shadow::current : nullptr;
+    if (observer) observer->begin();
+    NmShadowPass sys_advice{};
+    uint32_t sys_ts_begin = UINT32_MAX, sys_ts_end = UINT32_MAX;
+    bool sys_observed = false;
     NmRenderPassAttachmentDesc active_sysmem_src[8]{};
     NmRenderPassAttachmentDesc active_sysmem_dst[8]{};
     uint32_t active_sysmem_w = 0u;
@@ -2506,6 +2514,8 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
     struct PassFacts {
         uint32_t end, first_work, last_work, draws, fb_mask, fb_barriers;
         uint64_t sys_words;
+        uint64_t triangles;
+        bool indexed;
         uint32_t tile_reset_mask;
         uint32_t sc_ux0, sc_uy0, sc_ux1, sc_uy1;
         uint64_t first_fs_va, first_fb_fs_va;
@@ -2706,6 +2716,10 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 case NM_CMD_DRAW_INDEXED_PRIMITIVES:
                     if (!fused) f.sys_words += 46u;
                 draw_common:
+                    if (observer) {
+                        f.indexed |= op == NM_CMD_DRAW_INDEXED_PRIMITIVES || op == NM_CMD_DRAW_INDEXED_PRIMITIVES_INDIRECT;
+                        pass_shadow::add(f.triangles, pass_shadow::direct_triangles(c));
+                    }
                     seen_first_draw = true;
                     f.empty_pass_has_other_cmd = true;
                     if (pipe_fb && !f.fb_barriers) f.fb_before_barrier = true;
@@ -2781,6 +2795,9 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
     const uint32_t a840_test = writer.is_a840() ? g_a840_test.load(std::memory_order_relaxed)
                                                 : uint32_t(NM_A840_TEST_PLAIN);
     t_a840_route = g_a840_route.load(std::memory_order_relaxed);
+    const bool fixed_client = observer && a840_route_fixed();
+    const uint32_t observed_route = observer ? nm_a840_route() : 0u;
+    const bool vsc_buffer = limits.vsc_bo_va && limits.vsc_bo_bytes >= vsc_min_bo_bytes;
     if (writer.is_a840() && limits.lrz_tracker && !nm_lrz_allowed(true)) {
         // Depth written now does not reach the LRZ buffers, so none of them may be used after LRZ comes back.
         for (auto &slot : limits.lrz_tracker->slots) slot.valid = 0u;
@@ -8029,8 +8046,8 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                             (void)gmem_hoisted_signal_fence;
                             st = writer.end_pass(pass_id);
                             if (st != NM_EMIT_OK) return st;
+                            uint32_t prof_gmem_end = UINT32_MAX;
                             if (prof_is_armed() && prof_gmem_start != UINT32_MAX && t_prof.entries.size() < 512u) {
-                                uint32_t prof_gmem_end = UINT32_MAX;
                                 st = emit_prof_ts(writer, prof_gmem_end);
                                 frmeta::Trace::close(frGmem,prof_gmem_end);
                                 if (st != NM_EMIT_OK) return st;
@@ -8051,6 +8068,16 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                                 t_prof.cur_barriers = 0u;
                                 t_prof.entries.push_back(pe);
                             }
+                            if (observer) {
+                                auto row = pass_shadow::describe(
+                                    rp, sep_stencil_ptr, merged, raster_order_feedback,
+                                    rp.sample_count <= 1u && exact_store(), pass_has_uav_writes || oq_vis_va, fixed_client,
+                                    observed_route, vsc_buffer, true, uint32_t(fused_spans.size()),
+                                    plan.total_tiles, gmem_active_tiles);
+                                if (run_hw_vsc) row.flags |= NM_SH_VSC;
+                                if (gmem_lrz_was_active) row.flags |= NM_SH_LRZ;
+                                observer->append(row, prof_gmem_start, prof_gmem_end);
+                            }
                             batch_gmem_emitted += 1ULL;
                             if (rp.sample_count > 1u) {
                                 batch_msaa_gmem_emitted += 1ULL;
@@ -8065,6 +8092,15 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                         rp.render_mode = NM_RENDER_MODE_SYSMEM;
                     }
 
+                    // Snapshot the actions before the MSAA pre-pass rewrites CLEAR to LOAD.
+                    if (observer) {
+                        sys_advice = pass_shadow::describe(
+                            rp, sep_stencil_ptr, facts, raster_order_feedback,
+                            rp.sample_count <= 1u && exact_store(), pass_has_uav_writes || oq_vis_va, fixed_client,
+                            observed_route, vsc_buffer, false, 1u, 0u, 0u);
+                        sys_observed = true;
+                        sys_ts_end = UINT32_MAX;
+                    }
                     // Entering SYSMEM render pass: ensure CCU is restored to SYSMEM mode first!
                     st = ensure_sysmem_ccu_mode();
                     if (st != NM_EMIT_OK) return st;
@@ -8315,6 +8351,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                         cur_pass_state.oq_scratch_va = limits.oq_scratch_va;
                         cur_pass_state.oq_slots = &cur_pass_oq.slots;
                     }
+                    if (observer) sys_ts_begin = prof_sys_start;
                     batch_sysmem_emitted += 1ULL;
                     // Adreno 750/A7XX Sysmem Hardware LRZ (intra-pass CLEAR + cross-pass LOAD persistence
                     // across Depth Pre-Pass -> G-Buffer Pass, with instant A/B kill-switches).
@@ -8602,8 +8639,14 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                                       pe.width, pe.height, pe.mrt, 0u, sys_words, cur_pass_state.dstat);
                     st = emit_prof_ts(writer, pe.ts_end_slot);
                     frmeta::Trace::close(frSys,pe.ts_end_slot);
+                    if (observer) sys_ts_end = pe.ts_end_slot;
                     if (st != NM_EMIT_OK) return st;
                     t_prof.open_sysmem_idx = -1;
+                }
+                if (observer && sys_observed) {
+                    if (cur_pass_state.lrz.active) sys_advice.flags |= NM_SH_LRZ;
+                    observer->append(sys_advice, sys_ts_begin, sys_ts_end);
+                    sys_observed = false;
                 }
                 if (__builtin_expect(g_fb_adapt_active_any.load(std::memory_order_relaxed) != 0u, 0) &&
                     t_fb_adapt.open_probe_idx >= 0 &&
@@ -11746,6 +11789,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 direct_ring->out_direct_used = 0u;
             }
         }
+        if (observer) pass_shadow::process.publish(*observer);
         if (batch_gmem_emitted > 0ULL) {
             g_pm4_gmem_emitted.fetch_add(batch_gmem_emitted, std::memory_order_relaxed);
         }
@@ -12635,7 +12679,16 @@ int nm_pm4_a740_take_last_failure(char *site_out, size_t site_cap, uint32_t *cmd
     return 1;
 }
 
+int nm_pm4_a840_shadow_snapshot(NmShadowStats *stats, NmShadowPass *rows, uint32_t capacity) {
+    return nm::pm4::pass_shadow::process.snapshot(stats, rows, capacity);
+}
+
+void nm_pm4_a840_shadow_completed(const uint64_t *ticks, uint32_t slots) {
+    nm::pm4::pass_shadow::process.complete(nm::pm4::pass_shadow::current, ticks, slots);
+}
+
 void nm_pm4_a740_profile_arm(uint64_t ts_bo_va, uint32_t max_slots) {
+    nm::pm4::pass_shadow::current.pending = false;
     const bool want_ctrs = (max_slots & 0x80000000u) != 0u;
     max_slots &= 0x7FFFFFFFu;
     const bool now_armed = (ts_bo_va != 0ULL && max_slots >= 4u);
