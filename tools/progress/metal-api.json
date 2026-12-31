@@ -1,0 +1,1409 @@
+{
+"sdk": "iPhoneOS 27.3",
+"protocols": {
+"MTLCommandEncoder": [
+"endEncoding",
+"barrierAfterQueueStages:beforeStages:",
+"insertDebugSignpost:",
+"pushDebugGroup:",
+"popDebugGroup",
+"device",
+"label",
+"setLabel:"
+],
+"MTLAllocation": [
+"allocatedSize"
+],
+"MTLResource": [
+"setPurgeableState:",
+"makeAliasable",
+"isAliasable",
+"setOwnerWithIdentity:",
+"label",
+"setLabel:",
+"device",
+"cpuCacheMode",
+"storageMode",
+"hazardTrackingMode",
+"resourceOptions",
+"heap",
+"heapOffset",
+"allocatedSize"
+],
+"MTLTensorAuxiliaryPlane": [
+"dataType",
+"blockFactors",
+"buffer",
+"bufferOffset",
+"planeType"
+],
+"MTLTensor": [
+"replaceSliceOrigin:sliceDimensions:withBytes:strides:",
+"getBytes:strides:fromSliceOrigin:sliceDimensions:",
+"getBytes:strides:fromSliceOrigin:sliceDimensions:plane:",
+"replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:",
+"gpuResourceID",
+"buffer",
+"bufferOffset",
+"strides",
+"dimensions",
+"dataType",
+"usage",
+"auxiliaryPlanes"
+],
+"MTLBuffer": [
+"contents",
+"didModifyRange:",
+"newTextureWithDescriptor:offset:bytesPerRow:",
+"newTensorWithDescriptor:offset:error:",
+"addDebugMarker:range:",
+"removeAllDebugMarkers",
+"length",
+"gpuAddress",
+"sparseBufferTier"
+],
+"MTLTexture": [
+"getBytes:bytesPerRow:bytesPerImage:fromRegion:mipmapLevel:slice:",
+"replaceRegion:mipmapLevel:slice:withBytes:bytesPerRow:bytesPerImage:",
+"getBytes:bytesPerRow:fromRegion:mipmapLevel:",
+"replaceRegion:mipmapLevel:withBytes:bytesPerRow:",
+"newTextureViewWithPixelFormat:",
+"newTextureViewWithPixelFormat:textureType:levels:slices:",
+"newSharedTextureHandle",
+"newTextureViewWithDescriptor:",
+"newTextureViewWithPixelFormat:textureType:levels:slices:swizzle:",
+"rootResource",
+"parentTexture",
+"parentRelativeLevel",
+"parentRelativeSlice",
+"buffer",
+"bufferOffset",
+"bufferBytesPerRow",
+"iosurface",
+"iosurfacePlane",
+"textureType",
+"pixelFormat",
+"width",
+"height",
+"depth",
+"mipmapLevelCount",
+"sampleCount",
+"arrayLength",
+"usage",
+"isShareable",
+"isFramebufferOnly",
+"firstMipmapInTail",
+"tailSizeInBytes",
+"isSparse",
+"allowGPUOptimizedContents",
+"compressionType",
+"gpuResourceID",
+"swizzle",
+"sparseTextureTier",
+"minLOD"
+],
+"MTLBinding": [
+"name",
+"type",
+"access",
+"index",
+"isUsed",
+"isArgument"
+],
+"MTLBufferBinding": [
+"bufferAlignment",
+"bufferDataSize",
+"bufferDataType",
+"bufferStructType",
+"bufferPointerType"
+],
+"MTLThreadgroupBinding": [
+"threadgroupMemoryAlignment",
+"threadgroupMemoryDataSize"
+],
+"MTLTextureBinding": [
+"textureType",
+"textureDataType",
+"isDepthTexture",
+"arrayLength"
+],
+"MTLObjectPayloadBinding": [
+"objectPayloadAlignment",
+"objectPayloadDataSize"
+],
+"MTLTensorBinding": [
+"tensorDataType",
+"indexType",
+"dimensions",
+"auxiliaryPlanes"
+],
+"MTLFunction": [
+"newArgumentEncoderWithBufferIndex:",
+"newArgumentEncoderWithBufferIndex:reflection:",
+"label",
+"setLabel:",
+"device",
+"functionType",
+"patchType",
+"patchControlPointCount",
+"vertexAttributes",
+"stageInputAttributes",
+"name",
+"functionConstantsDictionary",
+"options"
+],
+"MTLLibrary": [
+"newFunctionWithName:",
+"newFunctionWithName:constantValues:error:",
+"newFunctionWithName:constantValues:completionHandler:",
+"reflectionForFunctionWithName:",
+"newFunctionWithDescriptor:completionHandler:",
+"newFunctionWithDescriptor:error:",
+"newIntersectionFunctionWithDescriptor:completionHandler:",
+"newIntersectionFunctionWithDescriptor:error:",
+"label",
+"setLabel:",
+"device",
+"functionNames",
+"type",
+"installName"
+],
+"MTLCounter": [
+"name"
+],
+"MTLCounterSet": [
+"name",
+"counters"
+],
+"MTLCounterSampleBuffer": [
+"resolveCounterRange:",
+"device",
+"label",
+"sampleCount"
+],
+"MTL4CompilerTask": [
+"waitUntilCompleted",
+"compiler",
+"status"
+],
+"MTL4Compiler": [
+"newLibraryWithDescriptor:error:",
+"newDynamicLibrary:error:",
+"newDynamicLibraryWithURL:error:",
+"newComputePipelineStateWithDescriptor:compilerTaskOptions:error:",
+"newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
+"newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:",
+"newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
+"newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:",
+"newBinaryFunctionWithDescriptor:compilerTaskOptions:error:",
+"newLibraryWithDescriptor:completionHandler:",
+"newDynamicLibrary:completionHandler:",
+"newDynamicLibraryWithURL:completionHandler:",
+"newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
+"newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
+"newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
+"newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
+"newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:",
+"newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:",
+"newMachineLearningPipelineStateWithDescriptor:error:",
+"newMachineLearningPipelineStateWithDescriptor:completionHandler:",
+"device",
+"label",
+"pipelineDataSetSerializer"
+],
+"MTL4CounterHeap": [
+"resolveCounterRange:",
+"invalidateCounterRange:",
+"label",
+"setLabel:",
+"count",
+"type"
+],
+"MTLDevice": [
+"newLogStateWithDescriptor:error:",
+"newCommandQueue",
+"newCommandQueueWithMaxCommandBufferCount:",
+"newCommandQueueWithDescriptor:",
+"heapTextureSizeAndAlignWithDescriptor:",
+"heapBufferSizeAndAlignWithLength:options:",
+"newHeapWithDescriptor:",
+"newBufferWithLength:options:",
+"newBufferWithBytes:length:options:",
+"newBufferWithBytesNoCopy:length:options:deallocator:",
+"newDepthStencilStateWithDescriptor:",
+"newTextureWithDescriptor:",
+"newTextureWithDescriptor:iosurface:plane:",
+"newSharedTextureWithDescriptor:",
+"newSharedTextureWithHandle:",
+"newSamplerStateWithDescriptor:",
+"newDefaultLibrary",
+"newDefaultLibraryWithBundle:error:",
+"newLibraryWithFile:error:",
+"newLibraryWithURL:error:",
+"newLibraryWithData:error:",
+"newLibraryWithSource:options:error:",
+"newLibraryWithSource:options:completionHandler:",
+"newLibraryWithStitchedDescriptor:error:",
+"newLibraryWithStitchedDescriptor:completionHandler:",
+"newRenderPipelineStateWithDescriptor:error:",
+"newRenderPipelineStateWithDescriptor:options:reflection:error:",
+"newRenderPipelineStateWithDescriptor:completionHandler:",
+"newRenderPipelineStateWithDescriptor:options:completionHandler:",
+"newComputePipelineStateWithFunction:error:",
+"newComputePipelineStateWithFunction:options:reflection:error:",
+"newComputePipelineStateWithFunction:completionHandler:",
+"newComputePipelineStateWithFunction:options:completionHandler:",
+"newComputePipelineStateWithDescriptor:options:reflection:error:",
+"newComputePipelineStateWithDescriptor:options:completionHandler:",
+"newFence",
+"supportsFeatureSet:",
+"supportsFamily:",
+"supportsTextureSampleCount:",
+"minimumLinearTextureAlignmentForPixelFormat:",
+"minimumTextureBufferAlignmentForPixelFormat:",
+"newRenderPipelineStateWithTileDescriptor:options:reflection:error:",
+"newRenderPipelineStateWithTileDescriptor:options:completionHandler:",
+"newRenderPipelineStateWithMeshDescriptor:options:reflection:error:",
+"newRenderPipelineStateWithMeshDescriptor:options:completionHandler:",
+"getDefaultSamplePositions:count:",
+"newArgumentEncoderWithArguments:",
+"supportsRasterizationRateMapWithLayerCount:",
+"newRasterizationRateMapWithDescriptor:",
+"newIndirectCommandBufferWithDescriptor:maxCommandCount:options:",
+"newEvent",
+"newSharedEvent",
+"newSharedEventWithHandle:",
+"newIOHandleWithURL:error:",
+"newIOCommandQueueWithDescriptor:error:",
+"newIOHandleWithURL:compressionMethod:error:",
+"newIOFileHandleWithURL:error:",
+"newIOFileHandleWithURL:compressionMethod:error:",
+"sparseTileSizeWithTextureType:pixelFormat:sampleCount:",
+"convertSparsePixelRegions:toTileRegions:withTileSize:alignmentMode:numRegions:",
+"convertSparseTileRegions:toPixelRegions:withTileSize:numRegions:",
+"sparseTileSizeInBytesForSparsePageSize:",
+"sparseTileSizeWithTextureType:pixelFormat:sampleCount:sparsePageSize:",
+"newCounterSampleBufferWithDescriptor:error:",
+"sampleTimestamps:gpuTimestamp:",
+"newArgumentEncoderWithBufferBinding:",
+"supportsCounterSampling:",
+"supportsVertexAmplificationCount:",
+"newDynamicLibrary:error:",
+"newDynamicLibraryWithURL:error:",
+"newBinaryArchiveWithDescriptor:error:",
+"accelerationStructureSizesWithDescriptor:",
+"newAccelerationStructureWithSize:",
+"newAccelerationStructureWithDescriptor:",
+"heapAccelerationStructureSizeAndAlignWithSize:",
+"heapAccelerationStructureSizeAndAlignWithDescriptor:",
+"newResidencySetWithDescriptor:error:",
+"tensorSizeAndAlignWithDescriptor:",
+"newTensorWithDescriptor:error:",
+"newTensorWithDescriptor:attachments:error:",
+"functionHandleWithFunction:",
+"newCommandAllocator",
+"newCommandAllocatorWithDescriptor:error:",
+"newMTL4CommandQueue",
+"newMTL4CommandQueueWithDescriptor:error:",
+"newCommandBuffer",
+"newArgumentTableWithDescriptor:error:",
+"newTextureViewPoolWithDescriptor:error:",
+"newCompilerWithDescriptor:error:",
+"newArchiveWithURL:error:",
+"newPipelineDataSetSerializerWithDescriptor:",
+"newBufferWithLength:options:placementSparsePageSize:",
+"newCounterHeapWithDescriptor:error:",
+"sizeOfCounterHeapEntry:",
+"queryTimestampFrequency",
+"functionHandleWithBinaryFunction:",
+"name",
+"registryID",
+"architecture",
+"maxThreadsPerThreadgroup",
+"isLowPower",
+"isHeadless",
+"isRemovable",
+"hasUnifiedMemory",
+"recommendedMaxWorkingSetSize",
+"isDepth24Stencil8PixelFormatSupported",
+"readWriteTextureSupport",
+"argumentBuffersSupport",
+"areRasterOrderGroupsSupported",
+"supports32BitFloatFiltering",
+"supports32BitMSAA",
+"supportsQueryTextureLOD",
+"supportsBCTextureCompression",
+"supportsPullModelInterpolation",
+"areBarycentricCoordsSupported",
+"supportsShaderBarycentricCoordinates",
+"currentAllocatedSize",
+"maxThreadgroupMemoryLength",
+"maxArgumentBufferSamplerCount",
+"areProgrammableSamplePositionsSupported",
+"sparseTileSizeInBytes",
+"maxBufferLength",
+"counterSets",
+"supportsDynamicLibraries",
+"supportsRenderDynamicLibraries",
+"supportsPlacementSparse",
+"supportsRaytracing",
+"supportsFunctionPointers",
+"supportsFunctionPointersFromRender",
+"supportsRaytracingFromRender",
+"supportsPrimitiveMotionBlur",
+"maximumConcurrentCompilationTaskCount"
+],
+"MTLFence": [
+"device",
+"label",
+"setLabel:"
+],
+"MTLResourceStateCommandEncoder": [
+"updateTextureMappings:mode:regions:mipLevels:slices:numRegions:",
+"updateTextureMapping:mode:region:mipLevel:slice:",
+"updateTextureMapping:mode:indirectBuffer:indirectBufferOffset:",
+"updateFence:",
+"waitForFence:",
+"moveTextureMappingsFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:"
+],
+"MTLBlitCommandEncoder": [
+"synchronizeResource:",
+"synchronizeTexture:slice:level:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+"copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+"copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
+"generateMipmapsForTexture:",
+"fillBuffer:range:value:",
+"copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
+"copyFromTexture:toTexture:",
+"copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
+"updateFence:",
+"waitForFence:",
+"getTextureAccessCounters:region:mipLevel:slice:resetCounters:countersBuffer:countersBufferOffset:",
+"resetTextureAccessCounters:region:mipLevel:slice:",
+"optimizeContentsForGPUAccess:",
+"optimizeContentsForGPUAccess:slice:level:",
+"optimizeContentsForCPUAccess:",
+"optimizeContentsForCPUAccess:slice:level:",
+"resetCommandsInBuffer:withRange:",
+"copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:",
+"optimizeIndirectCommandBuffer:withRange:",
+"sampleCountersInBuffer:atSampleIndex:withBarrier:",
+"resolveCounters:inRange:destinationBuffer:destinationOffset:",
+"copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
+"copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:"
+],
+"MTLCommandBufferEncoderInfo": [
+"label",
+"debugSignposts",
+"errorState"
+],
+"MTLCommandBuffer": [
+"enqueue",
+"commit",
+"addScheduledHandler:",
+"presentDrawable:",
+"presentDrawable:atTime:",
+"presentDrawable:afterMinimumDuration:",
+"waitUntilScheduled",
+"addCompletedHandler:",
+"waitUntilCompleted",
+"blitCommandEncoder",
+"renderCommandEncoderWithDescriptor:",
+"computeCommandEncoderWithDescriptor:",
+"blitCommandEncoderWithDescriptor:",
+"computeCommandEncoder",
+"computeCommandEncoderWithDispatchType:",
+"encodeWaitForEvent:value:",
+"encodeSignalEvent:value:",
+"parallelRenderCommandEncoderWithDescriptor:",
+"resourceStateCommandEncoder",
+"resourceStateCommandEncoderWithDescriptor:",
+"accelerationStructureCommandEncoder",
+"accelerationStructureCommandEncoderWithDescriptor:",
+"pushDebugGroup:",
+"popDebugGroup",
+"useResidencySet:",
+"useResidencySets:count:",
+"device",
+"commandQueue",
+"retainedReferences",
+"errorOptions",
+"label",
+"setLabel:",
+"kernelStartTime",
+"kernelEndTime",
+"logs",
+"GPUStartTime",
+"GPUEndTime",
+"status",
+"error"
+],
+"MTLComputeCommandEncoder": [
+"setComputePipelineState:",
+"setBytes:length:atIndex:",
+"setBuffer:offset:atIndex:",
+"setBufferOffset:atIndex:",
+"setBuffers:offsets:withRange:",
+"setBuffer:offset:attributeStride:atIndex:",
+"setBuffers:offsets:attributeStrides:withRange:",
+"setBufferOffset:attributeStride:atIndex:",
+"setBytes:length:attributeStride:atIndex:",
+"setVisibleFunctionTable:atBufferIndex:",
+"setVisibleFunctionTables:withBufferRange:",
+"setIntersectionFunctionTable:atBufferIndex:",
+"setIntersectionFunctionTables:withBufferRange:",
+"setAccelerationStructure:atBufferIndex:",
+"setTexture:atIndex:",
+"setTextures:withRange:",
+"setSamplerState:atIndex:",
+"setSamplerStates:withRange:",
+"setSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"setThreadgroupMemoryLength:atIndex:",
+"setImageblockWidth:height:",
+"setStageInRegion:",
+"setStageInRegionWithIndirectBuffer:indirectBufferOffset:",
+"dispatchThreadgroups:threadsPerThreadgroup:",
+"dispatchThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerThreadgroup:",
+"dispatchThreads:threadsPerThreadgroup:",
+"updateFence:",
+"waitForFence:",
+"useResource:usage:",
+"useResources:count:usage:",
+"useHeap:",
+"useHeaps:count:",
+"executeCommandsInBuffer:withRange:",
+"executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:",
+"memoryBarrierWithScope:",
+"memoryBarrierWithResources:count:",
+"sampleCountersInBuffer:atSampleIndex:withBarrier:",
+"dispatchType"
+],
+"MTLCommandQueue": [
+"commandBuffer",
+"commandBufferWithDescriptor:",
+"commandBufferWithUnretainedReferences",
+"insertDebugCaptureBoundary",
+"addResidencySet:",
+"addResidencySets:count:",
+"removeResidencySet:",
+"removeResidencySets:count:",
+"label",
+"setLabel:",
+"device"
+],
+"MTLDepthStencilState": [
+"label",
+"device",
+"gpuResourceID"
+],
+"MTLDrawable": [
+"present",
+"presentAtTime:",
+"presentAfterMinimumDuration:",
+"addPresentedHandler:",
+"presentedTime",
+"drawableID"
+],
+"MTLComputePipelineState": [
+"functionHandleWithName:",
+"functionHandleWithBinaryFunction:",
+"newComputePipelineStateWithBinaryFunctions:error:",
+"imageblockMemoryLengthForDimensions:",
+"functionHandleWithFunction:",
+"newComputePipelineStateWithAdditionalBinaryFunctions:error:",
+"newVisibleFunctionTableWithDescriptor:",
+"newIntersectionFunctionTableWithDescriptor:",
+"recommendedPersistentThreadgroupsPerGridForThreadsPerThreadgroup:",
+"label",
+"reflection",
+"device",
+"maxTotalThreadsPerThreadgroup",
+"threadExecutionWidth",
+"staticThreadgroupMemoryLength",
+"supportIndirectCommandBuffers",
+"gpuResourceID",
+"shaderValidation",
+"requiredThreadsPerThreadgroup",
+"forwardProgressUsage"
+],
+"MTLRenderCommandEncoder": [
+"setRenderPipelineState:",
+"setVertexBytes:length:atIndex:",
+"setVertexBuffer:offset:atIndex:",
+"setVertexBufferOffset:atIndex:",
+"setVertexBuffers:offsets:withRange:",
+"setVertexBuffer:offset:attributeStride:atIndex:",
+"setVertexBuffers:offsets:attributeStrides:withRange:",
+"setVertexBufferOffset:attributeStride:atIndex:",
+"setVertexBytes:length:attributeStride:atIndex:",
+"setVertexTexture:atIndex:",
+"setVertexTextures:withRange:",
+"setVertexSamplerState:atIndex:",
+"setVertexSamplerStates:withRange:",
+"setVertexSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setVertexSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"setVertexVisibleFunctionTable:atBufferIndex:",
+"setVertexVisibleFunctionTables:withBufferRange:",
+"setVertexIntersectionFunctionTable:atBufferIndex:",
+"setVertexIntersectionFunctionTables:withBufferRange:",
+"setVertexAccelerationStructure:atBufferIndex:",
+"setViewport:",
+"setViewports:count:",
+"setFrontFacingWinding:",
+"setVertexAmplificationCount:viewMappings:",
+"setCullMode:",
+"setDepthClipMode:",
+"setDepthBias:slopeScale:clamp:",
+"setDepthTestMinBound:maxBound:",
+"setScissorRect:",
+"setScissorRects:count:",
+"setTriangleFillMode:",
+"setFragmentBytes:length:atIndex:",
+"setFragmentBuffer:offset:atIndex:",
+"setFragmentBufferOffset:atIndex:",
+"setFragmentBuffers:offsets:withRange:",
+"setFragmentTexture:atIndex:",
+"setFragmentTextures:withRange:",
+"setFragmentSamplerState:atIndex:",
+"setFragmentSamplerStates:withRange:",
+"setFragmentSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setFragmentSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"setFragmentVisibleFunctionTable:atBufferIndex:",
+"setFragmentVisibleFunctionTables:withBufferRange:",
+"setFragmentIntersectionFunctionTable:atBufferIndex:",
+"setFragmentIntersectionFunctionTables:withBufferRange:",
+"setFragmentAccelerationStructure:atBufferIndex:",
+"setBlendColorRed:green:blue:alpha:",
+"setDepthStencilState:",
+"setStencilReferenceValue:",
+"setStencilFrontReferenceValue:backReferenceValue:",
+"setVisibilityResultMode:offset:",
+"setColorStoreAction:atIndex:",
+"setDepthStoreAction:",
+"setStencilStoreAction:",
+"setColorStoreActionOptions:atIndex:",
+"setDepthStoreActionOptions:",
+"setStencilStoreActionOptions:",
+"setObjectBytes:length:atIndex:",
+"setObjectBuffer:offset:atIndex:",
+"setObjectBufferOffset:atIndex:",
+"setObjectBuffers:offsets:withRange:",
+"setObjectTexture:atIndex:",
+"setObjectTextures:withRange:",
+"setObjectSamplerState:atIndex:",
+"setObjectSamplerStates:withRange:",
+"setObjectSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setObjectSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"setObjectThreadgroupMemoryLength:atIndex:",
+"setMeshBytes:length:atIndex:",
+"setMeshBuffer:offset:atIndex:",
+"setMeshBufferOffset:atIndex:",
+"setMeshBuffers:offsets:withRange:",
+"setMeshTexture:atIndex:",
+"setMeshTextures:withRange:",
+"setMeshSamplerState:atIndex:",
+"setMeshSamplerStates:withRange:",
+"setMeshSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setMeshSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawMeshThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawPrimitives:vertexStart:vertexCount:instanceCount:",
+"drawPrimitives:vertexStart:vertexCount:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:",
+"drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:",
+"drawPrimitives:indirectBuffer:indirectBufferOffset:",
+"drawIndexedPrimitives:indexType:indexBuffer:indexBufferOffset:indirectBuffer:indirectBufferOffset:",
+"textureBarrier",
+"updateFence:afterStages:",
+"waitForFence:beforeStages:",
+"setTessellationFactorBuffer:offset:instanceStride:",
+"setTessellationFactorScale:",
+"drawPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:",
+"drawPatches:patchIndexBuffer:patchIndexBufferOffset:indirectBuffer:indirectBufferOffset:",
+"drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:",
+"drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:",
+"setTileBytes:length:atIndex:",
+"setTileBuffer:offset:atIndex:",
+"setTileBufferOffset:atIndex:",
+"setTileBuffers:offsets:withRange:",
+"setTileTexture:atIndex:",
+"setTileTextures:withRange:",
+"setTileSamplerState:atIndex:",
+"setTileSamplerStates:withRange:",
+"setTileSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+"setTileSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+"setTileVisibleFunctionTable:atBufferIndex:",
+"setTileVisibleFunctionTables:withBufferRange:",
+"setTileIntersectionFunctionTable:atBufferIndex:",
+"setTileIntersectionFunctionTables:withBufferRange:",
+"setTileAccelerationStructure:atBufferIndex:",
+"dispatchThreadsPerTile:",
+"setThreadgroupMemoryLength:offset:atIndex:",
+"useResource:usage:",
+"useResources:count:usage:",
+"useResource:usage:stages:",
+"useResources:count:usage:stages:",
+"useHeap:",
+"useHeaps:count:",
+"useHeap:stages:",
+"useHeaps:count:stages:",
+"executeCommandsInBuffer:withRange:",
+"executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:",
+"memoryBarrierWithScope:afterStages:beforeStages:",
+"memoryBarrierWithResources:count:afterStages:beforeStages:",
+"sampleCountersInBuffer:atSampleIndex:withBarrier:",
+"setColorAttachmentMap:",
+"tileWidth",
+"tileHeight"
+],
+"MTLFunctionHandle": [
+"functionType",
+"name",
+"device",
+"gpuResourceID"
+],
+"MTLVisibleFunctionTable": [
+"setFunction:atIndex:",
+"setFunctions:withRange:",
+"gpuResourceID"
+],
+"MTLRenderPipelineState": [
+"functionHandleWithName:stage:",
+"functionHandleWithBinaryFunction:stage:",
+"newRenderPipelineStateWithBinaryFunctions:error:",
+"newRenderPipelineDescriptorForSpecialization",
+"imageblockMemoryLengthForDimensions:",
+"functionHandleWithFunction:stage:",
+"newVisibleFunctionTableWithDescriptor:stage:",
+"newIntersectionFunctionTableWithDescriptor:stage:",
+"newRenderPipelineStateWithAdditionalBinaryFunctions:error:",
+"label",
+"device",
+"reflection",
+"maxTotalThreadsPerThreadgroup",
+"threadgroupSizeMatchesTileSize",
+"imageblockSampleLength",
+"supportIndirectCommandBuffers",
+"maxTotalThreadsPerObjectThreadgroup",
+"maxTotalThreadsPerMeshThreadgroup",
+"objectThreadExecutionWidth",
+"meshThreadExecutionWidth",
+"maxTotalThreadgroupsPerMeshGrid",
+"gpuResourceID",
+"shaderValidation",
+"requiredThreadsPerTileThreadgroup",
+"requiredThreadsPerObjectThreadgroup",
+"requiredThreadsPerMeshThreadgroup"
+],
+"MTLParallelRenderCommandEncoder": [
+"renderCommandEncoder",
+"setColorStoreAction:atIndex:",
+"setDepthStoreAction:",
+"setStencilStoreAction:",
+"setColorStoreActionOptions:atIndex:",
+"setDepthStoreActionOptions:",
+"setStencilStoreActionOptions:"
+],
+"MTLSamplerState": [
+"label",
+"device",
+"gpuResourceID"
+],
+"MTLAccelerationStructure": [
+"size",
+"gpuResourceID"
+],
+"MTLHeap": [
+"maxAvailableSizeWithAlignment:",
+"newBufferWithLength:options:",
+"newTextureWithDescriptor:",
+"setPurgeableState:",
+"newBufferWithLength:options:offset:",
+"newTextureWithDescriptor:offset:",
+"newAccelerationStructureWithSize:",
+"newAccelerationStructureWithDescriptor:",
+"newAccelerationStructureWithSize:offset:",
+"newAccelerationStructureWithDescriptor:offset:",
+"label",
+"setLabel:",
+"device",
+"storageMode",
+"cpuCacheMode",
+"hazardTrackingMode",
+"resourceOptions",
+"size",
+"usedSize",
+"currentAllocatedSize",
+"type"
+],
+"MTLArgumentEncoder": [
+"setArgumentBuffer:offset:",
+"setArgumentBuffer:startOffset:arrayElement:",
+"setBuffer:offset:atIndex:",
+"setBuffers:offsets:withRange:",
+"setTexture:atIndex:",
+"setTextures:withRange:",
+"setSamplerState:atIndex:",
+"setSamplerStates:withRange:",
+"constantDataAtIndex:",
+"setRenderPipelineState:atIndex:",
+"setRenderPipelineStates:withRange:",
+"setComputePipelineState:atIndex:",
+"setComputePipelineStates:withRange:",
+"setIndirectCommandBuffer:atIndex:",
+"setIndirectCommandBuffers:withRange:",
+"setAccelerationStructure:atIndex:",
+"newArgumentEncoderForBufferAtIndex:",
+"setVisibleFunctionTable:atIndex:",
+"setVisibleFunctionTables:withRange:",
+"setIntersectionFunctionTable:atIndex:",
+"setIntersectionFunctionTables:withRange:",
+"setDepthStencilState:atIndex:",
+"setDepthStencilStates:withRange:",
+"device",
+"label",
+"setLabel:",
+"encodedLength",
+"alignment"
+],
+"MTL4CommandEncoder": [
+"barrierAfterQueueStages:beforeStages:visibilityOptions:",
+"barrierAfterStages:beforeQueueStages:visibilityOptions:",
+"barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
+"updateFence:afterEncoderStages:",
+"waitForFence:beforeEncoderStages:",
+"insertDebugSignpost:",
+"pushDebugGroup:",
+"popDebugGroup",
+"endEncoding",
+"label",
+"setLabel:",
+"commandBuffer"
+],
+"MTL4RenderCommandEncoder": [
+"setColorAttachmentMap:",
+"setRenderPipelineState:",
+"setViewport:",
+"setViewports:count:",
+"setVertexAmplificationCount:viewMappings:",
+"setCullMode:",
+"setDepthClipMode:",
+"setDepthBias:slopeScale:clamp:",
+"setDepthTestMinBound:maxBound:",
+"setScissorRect:",
+"setScissorRects:count:",
+"setTriangleFillMode:",
+"setBlendColorRed:green:blue:alpha:",
+"setDepthStencilState:",
+"setStencilReferenceValue:",
+"setStencilFrontReferenceValue:backReferenceValue:",
+"setVisibilityResultMode:offset:",
+"setColorStoreAction:atIndex:",
+"setDepthStoreAction:",
+"setStencilStoreAction:",
+"drawPrimitives:vertexStart:vertexCount:",
+"drawPrimitives:vertexStart:vertexCount:instanceCount:",
+"drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:",
+"drawPrimitives:indirectBuffer:",
+"drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:",
+"executeCommandsInBuffer:withRange:",
+"executeCommandsInBuffer:indirectBuffer:",
+"setObjectThreadgroupMemoryLength:atIndex:",
+"drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawMeshThreadgroupsWithIndirectBuffer:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"dispatchThreadsPerTile:",
+"setThreadgroupMemoryLength:offset:atIndex:",
+"setArgumentTable:atStages:",
+"setFrontFacingWinding:",
+"writeTimestampWithGranularity:afterStage:intoHeap:atIndex:",
+"tileWidth",
+"tileHeight"
+],
+"MTL4CommandBuffer": [
+"beginCommandBufferWithAllocator:",
+"beginCommandBufferWithAllocator:options:",
+"endCommandBuffer",
+"renderCommandEncoderWithDescriptor:",
+"renderCommandEncoderWithDescriptor:options:",
+"computeCommandEncoder",
+"machineLearningCommandEncoder",
+"useResidencySet:",
+"useResidencySets:count:",
+"pushDebugGroup:",
+"popDebugGroup",
+"writeTimestampIntoHeap:atIndex:",
+"resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:",
+"device",
+"label",
+"setLabel:"
+],
+"MTLEvent": [
+"device",
+"label",
+"setLabel:"
+],
+"MTLSharedEvent": [
+"notifyListener:atValue:block:",
+"newSharedEventHandle",
+"waitUntilSignaledValue:timeoutMS:",
+"signaledValue",
+"setSignaledValue:"
+],
+"MTL4CommitFeedback": [
+"error",
+"GPUStartTime",
+"GPUEndTime"
+],
+"MTL4CommandQueue": [
+"commit:count:",
+"commit:count:options:",
+"signalEvent:value:",
+"waitForEvent:value:",
+"signalDrawable:",
+"waitForDrawable:",
+"addResidencySet:",
+"addResidencySets:count:",
+"removeResidencySet:",
+"removeResidencySets:count:",
+"updateTextureMappings:heap:operations:count:",
+"copyTextureMappingsFromTexture:toTexture:operations:count:",
+"updateBufferMappings:heap:operations:count:",
+"copyBufferMappingsFromBuffer:toBuffer:operations:count:",
+"device",
+"label"
+],
+"MTLCaptureScope": [
+"beginScope",
+"endScope",
+"label",
+"setLabel:",
+"device",
+"commandQueue",
+"mtl4CommandQueue"
+],
+"MTLIndirectRenderCommand": [
+"setRenderPipelineState:",
+"setVertexBuffer:offset:atIndex:",
+"setFragmentBuffer:offset:atIndex:",
+"setVertexBuffer:offset:attributeStride:atIndex:",
+"drawPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:tessellationFactorBuffer:tessellationFactorBufferOffset:tessellationFactorBufferInstanceStride:",
+"drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:tessellationFactorBuffer:tessellationFactorBufferOffset:tessellationFactorBufferInstanceStride:",
+"drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+"drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:",
+"setObjectThreadgroupMemoryLength:atIndex:",
+"setObjectBuffer:offset:atIndex:",
+"setMeshBuffer:offset:atIndex:",
+"drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+"setBarrier",
+"clearBarrier",
+"setDepthStencilState:",
+"setDepthBias:slopeScale:clamp:",
+"setDepthClipMode:",
+"setCullMode:",
+"setFrontFacingWinding:",
+"setTriangleFillMode:",
+"reset"
+],
+"MTLIndirectComputeCommand": [
+"setComputePipelineState:",
+"setKernelBuffer:offset:atIndex:",
+"setKernelBuffer:offset:attributeStride:atIndex:",
+"concurrentDispatchThreadgroups:threadsPerThreadgroup:",
+"concurrentDispatchThreads:threadsPerThreadgroup:",
+"setBarrier",
+"clearBarrier",
+"setImageblockWidth:height:",
+"reset",
+"setThreadgroupMemoryLength:atIndex:",
+"setStageInRegion:"
+],
+"MTLIndirectCommandBuffer": [
+"resetWithRange:",
+"indirectRenderCommandAtIndex:",
+"indirectComputeCommandAtIndex:",
+"size",
+"gpuResourceID"
+],
+"MTLLogContainer": [],
+"MTLFunctionLogDebugLocation": [
+"functionName",
+"URL",
+"line",
+"column"
+],
+"MTLFunctionLog": [
+"type",
+"encoderLabel",
+"function",
+"debugLocation"
+],
+"MTLAccelerationStructureCommandEncoder": [
+"buildAccelerationStructure:descriptor:scratchBuffer:scratchBufferOffset:",
+"refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:",
+"refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:options:",
+"copyAccelerationStructure:toAccelerationStructure:",
+"writeCompactedAccelerationStructureSize:toBuffer:offset:",
+"writeCompactedAccelerationStructureSize:toBuffer:offset:sizeDataType:",
+"copyAndCompactAccelerationStructure:toAccelerationStructure:",
+"updateFence:",
+"waitForFence:",
+"useResource:usage:",
+"useResources:count:usage:",
+"useHeap:",
+"useHeaps:count:",
+"sampleCountersInBuffer:atSampleIndex:withBarrier:"
+],
+"MTLRasterizationRateMap": [
+"copyParameterDataToBuffer:offset:",
+"physicalSizeForLayer:",
+"mapScreenToPhysicalCoordinates:forLayer:",
+"mapPhysicalToScreenCoordinates:forLayer:",
+"device",
+"label",
+"screenSize",
+"physicalGranularity",
+"layerCount",
+"parameterBufferSizeAndAlign"
+],
+"MTLDynamicLibrary": [
+"serializeToURL:error:",
+"label",
+"setLabel:",
+"device",
+"installName"
+],
+"MTLLogState": [
+"addLogHandler:"
+],
+"MTLBinaryArchive": [
+"addComputePipelineFunctionsWithDescriptor:error:",
+"addRenderPipelineFunctionsWithDescriptor:error:",
+"addTileRenderPipelineFunctionsWithDescriptor:error:",
+"addMeshRenderPipelineFunctionsWithDescriptor:error:",
+"addLibraryWithDescriptor:error:",
+"serializeToURL:error:",
+"addFunctionWithDescriptor:library:error:",
+"label",
+"setLabel:",
+"device"
+],
+"MTLIntersectionFunctionTable": [
+"setBuffer:offset:atIndex:",
+"setBuffers:offsets:withRange:",
+"setFunction:atIndex:",
+"setFunctions:withRange:",
+"setOpaqueTriangleIntersectionFunctionWithSignature:atIndex:",
+"setOpaqueTriangleIntersectionFunctionWithSignature:withRange:",
+"setOpaqueCurveIntersectionFunctionWithSignature:atIndex:",
+"setOpaqueCurveIntersectionFunctionWithSignature:withRange:",
+"setVisibleFunctionTable:atBufferIndex:",
+"setVisibleFunctionTables:withBufferRange:",
+"gpuResourceID"
+],
+"MTLFunctionStitchingAttribute": [],
+"MTLFunctionStitchingNode": [],
+"MTLIOCommandQueue": [
+"enqueueBarrier",
+"commandBuffer",
+"commandBufferWithUnretainedReferences",
+"label",
+"setLabel:"
+],
+"MTLIOScratchBuffer": [
+"buffer"
+],
+"MTLIOScratchBufferAllocator": [
+"newScratchBufferWithMinimumSize:"
+],
+"MTLIOFileHandle": [
+"label",
+"setLabel:"
+],
+"MTLIOCommandBuffer": [
+"addCompletedHandler:",
+"loadBytes:size:sourceHandle:sourceHandleOffset:",
+"loadBuffer:offset:size:sourceHandle:sourceHandleOffset:",
+"loadTexture:slice:level:size:sourceBytesPerRow:sourceBytesPerImage:destinationOrigin:sourceHandle:sourceHandleOffset:",
+"copyStatusToBuffer:offset:",
+"commit",
+"waitUntilCompleted",
+"tryCancel",
+"addBarrier",
+"pushDebugGroup:",
+"popDebugGroup",
+"enqueue",
+"waitForEvent:value:",
+"signalEvent:value:",
+"label",
+"setLabel:",
+"status",
+"error"
+],
+"MTLResidencySet": [
+"requestResidency",
+"endResidency",
+"addAllocation:",
+"addAllocations:count:",
+"removeAllocation:",
+"removeAllocations:count:",
+"removeAllAllocations",
+"containsAllocation:",
+"commit",
+"device",
+"label",
+"allocatedSize",
+"allAllocations",
+"allocationCount"
+],
+"MTLResourceViewPool": [
+"copyResourceViewsFromPool:sourceRange:destinationIndex:",
+"baseResourceID",
+"resourceViewCount",
+"device",
+"label"
+],
+"MTLTextureViewPool": [
+"setTextureView:atIndex:",
+"setTextureView:descriptor:atIndex:",
+"setTextureViewFromBuffer:descriptor:offset:bytesPerRow:atIndex:"
+],
+"MTL4ArgumentTable": [
+"setAddress:atIndex:",
+"setAddress:attributeStride:atIndex:",
+"setResource:atBufferIndex:",
+"setTexture:atIndex:",
+"setSamplerState:atIndex:",
+"device",
+"label"
+],
+"MTL4BinaryFunction": [
+"name",
+"functionType"
+],
+"MTL4CommandAllocator": [
+"allocatedSize",
+"reset",
+"device",
+"label"
+],
+"MTL4ComputeCommandEncoder": [
+"stages",
+"setComputePipelineState:",
+"setThreadgroupMemoryLength:atIndex:",
+"setImageblockWidth:height:",
+"dispatchThreads:threadsPerThreadgroup:",
+"dispatchThreadgroups:threadsPerThreadgroup:",
+"dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:",
+"dispatchThreadsWithIndirectBuffer:",
+"executeCommandsInBuffer:withRange:",
+"executeCommandsInBuffer:indirectBuffer:",
+"copyFromTexture:toTexture:",
+"copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
+"copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
+"copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
+"copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+"copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
+"copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
+"copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
+"generateMipmapsForTexture:",
+"fillBuffer:range:value:",
+"optimizeContentsForGPUAccess:",
+"optimizeContentsForGPUAccess:slice:level:",
+"optimizeContentsForCPUAccess:",
+"optimizeContentsForCPUAccess:slice:level:",
+"resetCommandsInBuffer:withRange:",
+"copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:",
+"optimizeIndirectCommandBuffer:withRange:",
+"setArgumentTable:",
+"buildAccelerationStructure:descriptor:scratchBuffer:",
+"refitAccelerationStructure:descriptor:destination:scratchBuffer:",
+"refitAccelerationStructure:descriptor:destination:scratchBuffer:options:",
+"copyAccelerationStructure:toAccelerationStructure:",
+"writeCompactedAccelerationStructureSize:toBuffer:",
+"copyAndCompactAccelerationStructure:toAccelerationStructure:",
+"writeTimestampWithGranularity:intoHeap:atIndex:"
+],
+"MTL4MachineLearningCommandEncoder": [
+"setPipelineState:",
+"setArgumentTable:",
+"dispatchNetworkWithIntermediatesHeap:"
+],
+"MTL4MachineLearningPipelineState": [
+"label",
+"device",
+"reflection",
+"intermediatesHeapSize"
+],
+"MTL4PipelineDataSetSerializer": [
+"serializeAsArchiveAndFlushToURL:error:",
+"serializeAsPipelinesScriptWithError:"
+],
+"MTL4Archive": [
+"newComputePipelineStateWithDescriptor:error:",
+"newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
+"newRenderPipelineStateWithDescriptor:error:",
+"newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
+"newBinaryFunctionWithDescriptor:error:",
+"label",
+"setLabel:"
+]
+},
+"inherits": {
+"MTLCommandEncoder": [
+"NSObject"
+],
+"MTLAllocation": [
+"NSObject"
+],
+"MTLResource": [
+"MTLAllocation"
+],
+"MTLTensorAuxiliaryPlane": [
+"NSObject"
+],
+"MTLTensor": [
+"MTLResource"
+],
+"MTLBuffer": [
+"MTLResource"
+],
+"MTLTexture": [
+"MTLResource"
+],
+"MTLBinding": [
+"NSObject"
+],
+"MTLBufferBinding": [
+"MTLBinding"
+],
+"MTLThreadgroupBinding": [
+"MTLBinding"
+],
+"MTLTextureBinding": [
+"MTLBinding"
+],
+"MTLObjectPayloadBinding": [
+"MTLBinding"
+],
+"MTLTensorBinding": [
+"MTLBinding"
+],
+"MTLFunction": [
+"NSObject"
+],
+"MTLLibrary": [
+"NSObject"
+],
+"MTLCounter": [
+"NSObject"
+],
+"MTLCounterSet": [
+"NSObject"
+],
+"MTLCounterSampleBuffer": [
+"NSObject"
+],
+"MTL4CompilerTask": [
+"NSObject"
+],
+"MTL4Compiler": [
+"NSObject"
+],
+"MTL4CounterHeap": [
+"NSObject"
+],
+"MTLDevice": [
+"NSObject"
+],
+"MTLFence": [
+"NSObject"
+],
+"MTLResourceStateCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLBlitCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLCommandBufferEncoderInfo": [
+"NSObject"
+],
+"MTLCommandBuffer": [
+"NSObject"
+],
+"MTLComputeCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLCommandQueue": [
+"NSObject"
+],
+"MTLDepthStencilState": [
+"NSObject"
+],
+"MTLDrawable": [
+"NSObject"
+],
+"MTLComputePipelineState": [
+"MTLAllocation",
+"NSObject"
+],
+"MTLRenderCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLFunctionHandle": [
+"NSObject"
+],
+"MTLVisibleFunctionTable": [
+"MTLResource"
+],
+"MTLRenderPipelineState": [
+"MTLAllocation",
+"NSObject"
+],
+"MTLParallelRenderCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLSamplerState": [
+"NSObject"
+],
+"MTLAccelerationStructure": [
+"MTLResource"
+],
+"MTLHeap": [
+"MTLAllocation"
+],
+"MTLArgumentEncoder": [
+"NSObject"
+],
+"MTL4CommandEncoder": [
+"NSObject"
+],
+"MTL4RenderCommandEncoder": [
+"MTL4CommandEncoder"
+],
+"MTL4CommandBuffer": [
+"NSObject"
+],
+"MTLEvent": [
+"NSObject"
+],
+"MTLSharedEvent": [
+"MTLEvent"
+],
+"MTL4CommitFeedback": [
+"NSObject"
+],
+"MTL4CommandQueue": [
+"NSObject"
+],
+"MTLCaptureScope": [
+"NSObject"
+],
+"MTLIndirectRenderCommand": [
+"NSObject"
+],
+"MTLIndirectComputeCommand": [
+"NSObject"
+],
+"MTLIndirectCommandBuffer": [
+"MTLResource"
+],
+"MTLLogContainer": [
+"NSObject",
+"NSFastEnumeration"
+],
+"MTLFunctionLogDebugLocation": [
+"NSObject"
+],
+"MTLFunctionLog": [
+"NSObject"
+],
+"MTLAccelerationStructureCommandEncoder": [
+"MTLCommandEncoder"
+],
+"MTLRasterizationRateMap": [
+"NSObject"
+],
+"MTLDynamicLibrary": [
+"NSObject"
+],
+"MTLLogState": [
+"NSObject"
+],
+"MTLBinaryArchive": [
+"NSObject"
+],
+"MTLIntersectionFunctionTable": [
+"MTLResource"
+],
+"MTLFunctionStitchingAttribute": [
+"NSObject"
+],
+"MTLFunctionStitchingNode": [
+"NSObject",
+"NSCopying"
+],
+"MTLIOCommandQueue": [
+"NSObject"
+],
+"MTLIOScratchBuffer": [
+"NSObject"
+],
+"MTLIOScratchBufferAllocator": [
+"NSObject"
+],
+"MTLIOFileHandle": [
+"NSObject"
+],
+"MTLIOCommandBuffer": [
+"NSObject"
+],
+"MTLResidencySet": [
+"NSObject"
+],
+"MTLResourceViewPool": [
+"NSObject"
+],
+"MTLTextureViewPool": [
+"MTLResourceViewPool"
+],
+"MTL4ArgumentTable": [
+"NSObject"
+],
+"MTL4BinaryFunction": [
+"NSObject"
+],
+"MTL4CommandAllocator": [
+"NSObject"
+],
+"MTL4ComputeCommandEncoder": [
+"MTL4CommandEncoder"
+],
+"MTL4MachineLearningCommandEncoder": [
+"MTL4CommandEncoder"
+],
+"MTL4MachineLearningPipelineState": [
+"MTLAllocation",
+"NSObject"
+],
+"MTL4PipelineDataSetSerializer": [
+"NSObject"
+],
+"MTL4Archive": [
+"NSObject"
+]
+}
+}

@@ -1,0 +1,6012 @@
+{
+ "driver": "R41.3",
+ "date": "2026-12-31",
+ "next": "R42",
+ "features": {
+  "implemented": 66,
+  "total": 118,
+  "count": {
+   "tested": 17,
+   "code": 49,
+   "partial": 13,
+   "missing": 29,
+   "unknown": 10
+  },
+  "groups": [
+   {
+    "name": "Apple2",
+    "items": [
+     {
+      "name": "MetalKit",
+      "zh": "MetalKit",
+      "state": "unknown",
+      "note_zh": "系统框架，没单独查",
+      "note": "Apple framework, not checked on its own"
+     },
+     {
+      "name": "Metal Performance Shaders",
+      "zh": "Metal Performance Shaders",
+      "state": "unknown",
+      "note_zh": "系统框架，没单独查",
+      "note": "Apple framework, not checked on its own"
+     },
+     {
+      "name": "Programmable blending",
+      "zh": "可编程混合",
+      "state": "code"
+     },
+     {
+      "name": "Separate depth and stencil attachments",
+      "zh": "独立的深度和模板附件",
+      "state": "code"
+     },
+     {
+      "name": "PVRTC pixel formats",
+      "zh": "PVRTC 格式",
+      "state": "code",
+      "note_zh": "CPU 解码，硬件不支持",
+      "note": "Decoded on the CPU, the GPU has no PVRTC"
+     },
+     {
+      "name": "EAC/ETC pixel formats",
+      "zh": "EAC/ETC 格式",
+      "state": "code"
+     },
+     {
+      "name": "ASTC pixel formats",
+      "zh": "ASTC 格式",
+      "state": "code"
+     },
+     {
+      "name": "Wide color pixel format",
+      "zh": "广色域格式",
+      "state": "code"
+     },
+     {
+      "name": "Depth-16 pixel format",
+      "zh": "16 位深度格式",
+      "state": "tested"
+     },
+     {
+      "name": "Linear textures",
+      "zh": "线性纹理",
+      "state": "tested"
+     },
+     {
+      "name": "Stencil texture views",
+      "zh": "模板纹理视图",
+      "state": "code"
+     },
+     {
+      "name": "Sampler maximum anisotropy",
+      "zh": "各向异性采样",
+      "state": "code"
+     },
+     {
+      "name": "Sampler LOD clamp",
+      "zh": "采样 LOD 范围",
+      "state": "code"
+     },
+     {
+      "name": "16-bit unsigned integer coordinates",
+      "zh": "16 位整数坐标",
+      "state": "code"
+     },
+     {
+      "name": "Memoryless render targets",
+      "zh": "不占内存的渲染目标",
+      "state": "partial",
+      "note_zh": "能创建，但仍占用内存；对外答不支持",
+      "note": "Can be created but still uses memory; reported as unsupported"
+     },
+     {
+      "name": "Dual-source blending",
+      "zh": "双源混合",
+      "state": "code"
+     },
+     {
+      "name": "MSAA blits",
+      "zh": "多重采样拷贝",
+      "state": "code"
+     },
+     {
+      "name": "Programmable sample positions",
+      "zh": "可编程采样位置",
+      "state": "missing"
+     },
+     {
+      "name": "Deferred store action",
+      "zh": "延后决定存储方式",
+      "state": "code"
+     },
+     {
+      "name": "Resource heaps",
+      "zh": "资源堆",
+      "state": "code"
+     },
+     {
+      "name": "Function specialization",
+      "zh": "函数特化",
+      "state": "tested"
+     },
+     {
+      "name": "Extract, insert, and reverse bits",
+      "zh": "位提取、插入和反转",
+      "state": "code"
+     },
+     {
+      "name": "SIMD barrier",
+      "zh": "SIMD 屏障",
+      "state": "code"
+     },
+     {
+      "name": "Argument buffers tier 1",
+      "zh": "参数缓冲 1 级",
+      "state": "tested"
+     },
+     {
+      "name": "Uniform type",
+      "zh": "uniform 类型",
+      "state": "unknown"
+     },
+     {
+      "name": "Texture swizzle",
+      "zh": "纹理通道重排",
+      "state": "code"
+     },
+     {
+      "name": "Placement heap",
+      "zh": "指定位置的资源堆",
+      "state": "code"
+     },
+     {
+      "name": "Fast resource loading",
+      "zh": "快速资源加载",
+      "state": "unknown",
+      "note_zh": "驱动里没有专门代码，可能由系统框架处理",
+      "note": "No code in the driver; the system framework may handle it"
+     },
+     {
+      "name": "Depth sample compare bias and gradient",
+      "zh": "深度比较采样的偏移和梯度",
+      "state": "code"
+     },
+     {
+      "name": "Nonprivate depth stencil textures",
+      "zh": "CPU 可见的深度模板纹理",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "tested": 4,
+     "code": 20,
+     "partial": 1,
+     "missing": 1,
+     "unknown": 4
+    },
+    "total": 30,
+    "implemented": 24
+   },
+   {
+    "name": "Apple3",
+    "items": [
+     {
+      "name": "Compressed volume texture formats",
+      "zh": "压缩的 3D 纹理",
+      "state": "partial",
+      "note_zh": "BC 有，ASTC 没单独查",
+      "note": "BC works, ASTC not checked"
+     },
+     {
+      "name": "Extended range pixel formats",
+      "zh": "扩展范围格式",
+      "state": "code"
+     },
+     {
+      "name": "MSAA depth resolve",
+      "zh": "多重采样深度合并",
+      "state": "tested"
+     },
+     {
+      "name": "Array of textures (read)",
+      "zh": "纹理数组读取",
+      "state": "code"
+     },
+     {
+      "name": "Array of samplers",
+      "zh": "采样器数组",
+      "state": "code"
+     },
+     {
+      "name": "MTLSamplerState support for comparison functions",
+      "zh": "采样器比较函数",
+      "state": "code"
+     },
+     {
+      "name": "Counting occlusion query",
+      "zh": "遮挡计数查询",
+      "state": "tested"
+     },
+     {
+      "name": "Base vertex/instance drawing",
+      "zh": "起始顶点和实例",
+      "state": "tested"
+     },
+     {
+      "name": "Combined MSAA store and resolve action",
+      "zh": "多重采样存储并合并",
+      "state": "code"
+     },
+     {
+      "name": "Memory barriers",
+      "zh": "内存屏障",
+      "state": "tested"
+     },
+     {
+      "name": "Indirect command buffer support for memory barriers (compute)",
+      "zh": "间接命令里的屏障（计算）",
+      "state": "partial",
+      "note_zh": "只有 CPU 编码的间接命令",
+      "note": "Only for commands encoded by the CPU"
+     },
+     {
+      "name": "Tessellation",
+      "zh": "曲面细分",
+      "state": "tested",
+      "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
+      "note": "Built from compute shaders; point sets match an Apple GPU"
+     },
+     {
+      "name": "Read/write buffers in functions",
+      "zh": "着色器读写缓冲",
+      "state": "code"
+     },
+     {
+      "name": "Indirect draw and dispatch arguments",
+      "zh": "间接绘制和派发",
+      "state": "code"
+     },
+     {
+      "name": "Indirect command buffers (rendering)",
+      "zh": "间接命令缓冲（渲染）",
+      "state": "partial",
+      "note_zh": "CPU 编码能用，着色器里编码不行",
+      "note": "Encoding on the CPU works, encoding in a shader does not"
+     },
+     {
+      "name": "Indirect command buffers (compute)",
+      "zh": "间接命令缓冲（计算）",
+      "state": "partial",
+      "note_zh": "CPU 编码能用，着色器里编码不行",
+      "note": "Encoding on the CPU works, encoding in a shader does not"
+     },
+     {
+      "name": "64-bit integer math",
+      "zh": "64 位整数运算",
+      "state": "code"
+     },
+     {
+      "name": "MetalFX spatial upscaling",
+      "zh": "MetalFX 空间放大",
+      "state": "unknown",
+      "note_zh": "系统框架，没单独查",
+      "note": "Apple framework, not checked on its own"
+     },
+     {
+      "name": "Binary archives",
+      "zh": "二进制归档",
+      "state": "tested"
+     }
+    ],
+    "count": {
+     "tested": 6,
+     "code": 8,
+     "partial": 4,
+     "missing": 0,
+     "unknown": 1
+    },
+    "total": 19,
+    "implemented": 14
+   },
+   {
+    "name": "Apple4",
+    "items": [
+     {
+      "name": "Cube map texture arrays",
+      "zh": "立方体贴图数组",
+      "state": "code"
+     },
+     {
+      "name": "Read/write textures in functions",
+      "zh": "可读写纹理",
+      "state": "code"
+     },
+     {
+      "name": "Imageblocks",
+      "zh": "Imageblock",
+      "state": "partial",
+      "note_zh": "只有计算着色器里的显式单采样",
+      "note": "Compute only: explicit layout, one sample"
+     },
+     {
+      "name": "Tile shaders",
+      "zh": "Tile 着色器",
+      "state": "missing"
+     },
+     {
+      "name": "Imageblock sample coverage control",
+      "zh": "Imageblock 覆盖控制",
+      "state": "missing"
+     },
+     {
+      "name": "Post-depth coverage",
+      "zh": "深度测试后的覆盖",
+      "state": "missing",
+      "note_zh": "着色器能编译，但标记不起作用",
+      "note": "The shader compiles, the attribute has no effect"
+     },
+     {
+      "name": "Quad-scoped permute operations",
+      "zh": "四像素组置换",
+      "state": "code"
+     },
+     {
+      "name": "Raster order groups",
+      "zh": "光栅顺序组",
+      "state": "missing",
+      "note_zh": "着色器能编译，但不保证顺序",
+      "note": "The shader compiles, the order is not guaranteed"
+     },
+     {
+      "name": "Nonuniform threadgroup size",
+      "zh": "不等分线程组",
+      "state": "tested"
+     },
+     {
+      "name": "Read/write cube map textures in functions",
+      "zh": "可读写立方体贴图",
+      "state": "code"
+     },
+     {
+      "name": "Dynamic stride for attribute buffers",
+      "zh": "顶点缓冲动态步长",
+      "state": "tested"
+     },
+     {
+      "name": "Relaxed math",
+      "zh": "宽松数学",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "tested": 2,
+     "code": 5,
+     "partial": 1,
+     "missing": 4,
+     "unknown": 0
+    },
+    "total": 12,
+    "implemented": 7
+   },
+   {
+    "name": "Apple5",
+    "items": [
+     {
+      "name": "Layered rendering",
+      "zh": "分层渲染",
+      "state": "partial",
+      "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
+      "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+     },
+     {
+      "name": "Indirect tessellation arguments",
+      "zh": "间接曲面细分",
+      "state": "tested"
+     },
+     {
+      "name": "Tessellation in indirect command buffers",
+      "zh": "间接命令里的曲面细分",
+      "state": "missing"
+     },
+     {
+      "name": "Multiple viewports",
+      "zh": "多视口",
+      "state": "code"
+     },
+     {
+      "name": "Stencil feedback",
+      "zh": "着色器写模板值",
+      "state": "code"
+     },
+     {
+      "name": "Stencil resolve",
+      "zh": "多重采样模板合并",
+      "state": "tested",
+      "note_zh": "分层目标除外",
+      "note": "Except layered targets"
+     },
+     {
+      "name": "Nonsquare tile dispatch",
+      "zh": "非正方形 tile 派发",
+      "state": "missing"
+     },
+     {
+      "name": "MetalFX frame interpolation",
+      "zh": "MetalFX 插帧",
+      "state": "unknown",
+      "note_zh": "系统框架，没单独查",
+      "note": "Apple framework, not checked on its own"
+     },
+     {
+      "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
+      "zh": "顶点格式 RGB9E5、RG11B10",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "tested": 2,
+     "code": 2,
+     "partial": 1,
+     "missing": 3,
+     "unknown": 1
+    },
+    "total": 9,
+    "implemented": 4
+   },
+   {
+    "name": "Apple6",
+    "items": [
+     {
+      "name": "Array of textures (write)",
+      "zh": "纹理数组写入",
+      "state": "code"
+     },
+     {
+      "name": "Argument buffers tier 2",
+      "zh": "参数缓冲 2 级",
+      "state": "tested"
+     },
+     {
+      "name": "Quad-scoped ballot operation",
+      "zh": "四像素组投票",
+      "state": "code"
+     },
+     {
+      "name": "SIMD-scoped permute operations",
+      "zh": "SIMD 置换",
+      "state": "code"
+     },
+     {
+      "name": "Sparse textures",
+      "zh": "稀疏纹理",
+      "state": "missing",
+      "note_zh": "要改内核",
+      "note": "Needs kernel work"
+     },
+     {
+      "name": "Variable rasterization rate",
+      "zh": "可变光栅化率",
+      "state": "missing"
+     },
+     {
+      "name": "Vertex amplification",
+      "zh": "顶点放大",
+      "state": "missing",
+      "note_zh": "已合入开发中的 R42",
+      "note": "Merged into R42, in development"
+     },
+     {
+      "name": "Render dynamic libraries",
+      "zh": "动态库（渲染）",
+      "state": "partial",
+      "note_zh": "创建管线时链接，对外答不支持",
+      "note": "Linked when the pipeline is made; reported as unsupported"
+     },
+     {
+      "name": "Compute dynamic libraries",
+      "zh": "动态库（计算）",
+      "state": "partial",
+      "note_zh": "创建管线时链接，对外答不支持",
+      "note": "Linked when the pipeline is made; reported as unsupported"
+     },
+     {
+      "name": "Ray tracing in compute pipelines",
+      "zh": "光线追踪（计算）",
+      "state": "missing"
+     },
+     {
+      "name": "Ray tracing in render pipelines",
+      "zh": "光线追踪（渲染）",
+      "state": "missing"
+     },
+     {
+      "name": "Texture atomics",
+      "zh": "纹理原子操作",
+      "state": "code"
+     },
+     {
+      "name": "Function pointers in compute pipelines",
+      "zh": "函数指针（计算）",
+      "state": "partial",
+      "note_zh": "有代码，对外答不支持",
+      "note": "Code exists; reported as unsupported"
+     },
+     {
+      "name": "Function pointers in render pipelines",
+      "zh": "函数指针（渲染）",
+      "state": "partial",
+      "note_zh": "有代码，对外答不支持",
+      "note": "Code exists; reported as unsupported"
+     },
+     {
+      "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
+      "zh": "bfloat",
+      "state": "partial",
+      "note_zh": "单个数值能用，向量转换编译失败",
+      "note": "Scalars work, vector conversions do not compile"
+     },
+     {
+      "name": "Global built-ins and bindings",
+      "zh": "全局内建变量和绑定",
+      "state": "unknown",
+      "note_zh": "编译器能读一部分，没测过",
+      "note": "The compiler reads some of it, not tested"
+     },
+     {
+      "name": "Memory coherence for textures and buffers in shaders",
+      "zh": "一致性内存",
+      "state": "code"
+     },
+     {
+      "name": "Per-pipeline shader validation",
+      "zh": "逐管线着色器验证",
+      "state": "unknown"
+     },
+     {
+      "name": "Shader logging",
+      "zh": "着色器日志",
+      "state": "missing"
+     },
+     {
+      "name": "Residency sets",
+      "zh": "驻留集",
+      "state": "tested"
+     }
+    ],
+    "count": {
+     "tested": 2,
+     "code": 5,
+     "partial": 5,
+     "missing": 6,
+     "unknown": 2
+    },
+    "total": 20,
+    "implemented": 7
+   },
+   {
+    "name": "Apple7",
+    "items": [
+     {
+      "name": "Border color",
+      "zh": "采样边框颜色",
+      "state": "code"
+     },
+     {
+      "name": "Layered rendering to multisample textures",
+      "zh": "分层多重采样渲染",
+      "state": "missing"
+     },
+     {
+      "name": "Quad-scoped reduction operations",
+      "zh": "四像素组归约",
+      "state": "code"
+     },
+     {
+      "name": "SIMD-scoped reduction operations",
+      "zh": "SIMD 归约",
+      "state": "code"
+     },
+     {
+      "name": "SIMD-scoped matrix multiply operations",
+      "zh": "SIMD 矩阵乘",
+      "state": "partial",
+      "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
+      "note": "x*y and accumulating from zero are refused; being changed in R42"
+     },
+     {
+      "name": "Primitive ID",
+      "zh": "图元编号",
+      "state": "code"
+     },
+     {
+      "name": "Barycentric coordinates",
+      "zh": "重心坐标",
+      "state": "missing",
+      "note_zh": "已合入开发中的 R42",
+      "note": "Merged into R42, in development"
+     },
+     {
+      "name": "Mesh shading",
+      "zh": "网格着色器",
+      "state": "missing"
+     },
+     {
+      "name": "MetalFX temporal upscaling",
+      "zh": "MetalFX 时间放大",
+      "state": "unknown",
+      "note_zh": "系统框架，没单独查",
+      "note": "Apple framework, not checked on its own"
+     },
+     {
+      "name": "Floating-point atomics",
+      "zh": "浮点原子操作",
+      "state": "tested",
+      "note_zh": "用循环实现，较慢",
+      "note": "Built from a loop, slower"
+     },
+     {
+      "name": "Fragment visibility count accumulation",
+      "zh": "可见像素数累加",
+      "state": "code"
+     },
+     {
+      "name": "Argument tables",
+      "zh": "参数表",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Command allocators",
+      "zh": "命令分配器",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Decoupled command queues and command buffers",
+      "zh": "命令队列与命令缓冲分离",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Texture view pools",
+      "zh": "纹理视图池",
+      "state": "missing"
+     },
+     {
+      "name": "Command barriers",
+      "zh": "命令屏障",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Dedicated compilation contexts",
+      "zh": "独立编译环境",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Pipeline dataset serialization",
+      "zh": "管线数据导出",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Flexible render pipeline state",
+      "zh": "灵活渲染管线",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Color attachment mapping",
+      "zh": "颜色附件映射",
+      "state": "missing"
+     },
+     {
+      "name": "Machine learning encoding",
+      "zh": "机器学习编码",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Tensors",
+      "zh": "张量",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Performance counter heaps",
+      "zh": "性能计数器堆",
+      "state": "missing",
+      "note_zh": "Metal 4",
+      "note": "Metal 4"
+     },
+     {
+      "name": "Acquire and release memory ordering atomics",
+      "zh": "acquire/release 原子操作",
+      "state": "unknown",
+      "note_zh": "测试着色器没编译成",
+      "note": "The test shader could not be built"
+     },
+     {
+      "name": "2 x 1 and 1 x 2 block texture reads",
+      "zh": "2×1 和 1×2 块读取",
+      "state": "code"
+     },
+     {
+      "name": "Clamp to edge behavior for texture reads",
+      "zh": "读取时夹到边缘",
+      "state": "code"
+     },
+     {
+      "name": "Integer coordinate offsets for texture reads and atomics",
+      "zh": "读取时的整数偏移",
+      "state": "code"
+     },
+     {
+      "name": "Generic address space",
+      "zh": "通用地址空间",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "tested": 1,
+     "code": 9,
+     "partial": 1,
+     "missing": 15,
+     "unknown": 2
+    },
+    "total": 28,
+    "implemented": 10
+   }
+  ]
+ },
+ "methods": {
+  "implemented": 578,
+  "total": 1124,
+  "count": {
+   "code": 578,
+   "partial": 63,
+   "missing": 483
+  },
+  "groups": [
+   {
+    "name": "MTLTensorAuxiliaryPlane",
+    "items": [
+     {
+      "name": "dataType",
+      "state": "missing"
+     },
+     {
+      "name": "blockFactors",
+      "state": "missing"
+     },
+     {
+      "name": "buffer",
+      "state": "missing"
+     },
+     {
+      "name": "bufferOffset",
+      "state": "missing"
+     },
+     {
+      "name": "planeType",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 5
+    },
+    "total": 5,
+    "implemented": 0
+   },
+   {
+    "name": "MTLTensor",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "missing"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "missing"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "isAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "missing"
+     },
+     {
+      "name": "storageMode",
+      "state": "missing"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "missing"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "missing"
+     },
+     {
+      "name": "heap",
+      "state": "missing"
+     },
+     {
+      "name": "heapOffset",
+      "state": "missing"
+     },
+     {
+      "name": "replaceSliceOrigin:sliceDimensions:withBytes:strides:",
+      "state": "missing"
+     },
+     {
+      "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:",
+      "state": "missing"
+     },
+     {
+      "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:plane:",
+      "state": "missing"
+     },
+     {
+      "name": "replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:",
+      "state": "missing"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "missing"
+     },
+     {
+      "name": "buffer",
+      "state": "missing"
+     },
+     {
+      "name": "bufferOffset",
+      "state": "missing"
+     },
+     {
+      "name": "strides",
+      "state": "missing"
+     },
+     {
+      "name": "dimensions",
+      "state": "missing"
+     },
+     {
+      "name": "dataType",
+      "state": "missing"
+     },
+     {
+      "name": "usage",
+      "state": "missing"
+     },
+     {
+      "name": "auxiliaryPlanes",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 26
+    },
+    "total": 26,
+    "implemented": 0
+   },
+   {
+    "name": "MTLBuffer",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "code"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "code"
+     },
+     {
+      "name": "isAliasable",
+      "state": "code"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "code"
+     },
+     {
+      "name": "storageMode",
+      "state": "code"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "code"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "code"
+     },
+     {
+      "name": "heap",
+      "state": "code"
+     },
+     {
+      "name": "heapOffset",
+      "state": "code"
+     },
+     {
+      "name": "contents",
+      "state": "code"
+     },
+     {
+      "name": "didModifyRange:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureWithDescriptor:offset:bytesPerRow:",
+      "state": "code"
+     },
+     {
+      "name": "newTensorWithDescriptor:offset:error:",
+      "state": "partial"
+     },
+     {
+      "name": "addDebugMarker:range:",
+      "state": "partial"
+     },
+     {
+      "name": "removeAllDebugMarkers",
+      "state": "partial"
+     },
+     {
+      "name": "length",
+      "state": "code"
+     },
+     {
+      "name": "gpuAddress",
+      "state": "code"
+     },
+     {
+      "name": "sparseBufferTier",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 20,
+     "partial": 3,
+     "missing": 0
+    },
+    "total": 23,
+    "implemented": 20
+   },
+   {
+    "name": "MTLTexture",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "code"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "code"
+     },
+     {
+      "name": "isAliasable",
+      "state": "code"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "code"
+     },
+     {
+      "name": "storageMode",
+      "state": "code"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "code"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "code"
+     },
+     {
+      "name": "heap",
+      "state": "code"
+     },
+     {
+      "name": "heapOffset",
+      "state": "code"
+     },
+     {
+      "name": "getBytes:bytesPerRow:bytesPerImage:fromRegion:mipmapLevel:slice:",
+      "state": "code"
+     },
+     {
+      "name": "replaceRegion:mipmapLevel:slice:withBytes:bytesPerRow:bytesPerImage:",
+      "state": "code"
+     },
+     {
+      "name": "getBytes:bytesPerRow:fromRegion:mipmapLevel:",
+      "state": "code"
+     },
+     {
+      "name": "replaceRegion:mipmapLevel:withBytes:bytesPerRow:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureViewWithPixelFormat:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureViewWithPixelFormat:textureType:levels:slices:",
+      "state": "code"
+     },
+     {
+      "name": "newSharedTextureHandle",
+      "state": "code"
+     },
+     {
+      "name": "newTextureViewWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureViewWithPixelFormat:textureType:levels:slices:swizzle:",
+      "state": "code"
+     },
+     {
+      "name": "rootResource",
+      "state": "code"
+     },
+     {
+      "name": "parentTexture",
+      "state": "code"
+     },
+     {
+      "name": "parentRelativeLevel",
+      "state": "code"
+     },
+     {
+      "name": "parentRelativeSlice",
+      "state": "code"
+     },
+     {
+      "name": "buffer",
+      "state": "code"
+     },
+     {
+      "name": "bufferOffset",
+      "state": "code"
+     },
+     {
+      "name": "bufferBytesPerRow",
+      "state": "code"
+     },
+     {
+      "name": "iosurface",
+      "state": "code"
+     },
+     {
+      "name": "iosurfacePlane",
+      "state": "code"
+     },
+     {
+      "name": "textureType",
+      "state": "code"
+     },
+     {
+      "name": "pixelFormat",
+      "state": "code"
+     },
+     {
+      "name": "width",
+      "state": "code"
+     },
+     {
+      "name": "height",
+      "state": "code"
+     },
+     {
+      "name": "depth",
+      "state": "code"
+     },
+     {
+      "name": "mipmapLevelCount",
+      "state": "code"
+     },
+     {
+      "name": "sampleCount",
+      "state": "code"
+     },
+     {
+      "name": "arrayLength",
+      "state": "code"
+     },
+     {
+      "name": "usage",
+      "state": "code"
+     },
+     {
+      "name": "isShareable",
+      "state": "code"
+     },
+     {
+      "name": "isFramebufferOnly",
+      "state": "code"
+     },
+     {
+      "name": "firstMipmapInTail",
+      "state": "code"
+     },
+     {
+      "name": "tailSizeInBytes",
+      "state": "code"
+     },
+     {
+      "name": "isSparse",
+      "state": "code"
+     },
+     {
+      "name": "allowGPUOptimizedContents",
+      "state": "code"
+     },
+     {
+      "name": "compressionType",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     },
+     {
+      "name": "swizzle",
+      "state": "code"
+     },
+     {
+      "name": "sparseTextureTier",
+      "state": "code"
+     },
+     {
+      "name": "minLOD",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 51,
+     "partial": 0,
+     "missing": 1
+    },
+    "total": 52,
+    "implemented": 51
+   },
+   {
+    "name": "MTLFunction",
+    "items": [
+     {
+      "name": "newArgumentEncoderWithBufferIndex:",
+      "state": "code"
+     },
+     {
+      "name": "newArgumentEncoderWithBufferIndex:reflection:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "functionType",
+      "state": "code"
+     },
+     {
+      "name": "patchType",
+      "state": "code"
+     },
+     {
+      "name": "patchControlPointCount",
+      "state": "code"
+     },
+     {
+      "name": "vertexAttributes",
+      "state": "code"
+     },
+     {
+      "name": "stageInputAttributes",
+      "state": "code"
+     },
+     {
+      "name": "name",
+      "state": "code"
+     },
+     {
+      "name": "functionConstantsDictionary",
+      "state": "code"
+     },
+     {
+      "name": "options",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 13,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 13,
+    "implemented": 13
+   },
+   {
+    "name": "MTLLibrary",
+    "items": [
+     {
+      "name": "newFunctionWithName:",
+      "state": "code"
+     },
+     {
+      "name": "newFunctionWithName:constantValues:error:",
+      "state": "code"
+     },
+     {
+      "name": "newFunctionWithName:constantValues:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "reflectionForFunctionWithName:",
+      "state": "code"
+     },
+     {
+      "name": "newFunctionWithDescriptor:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newFunctionWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "newIntersectionFunctionWithDescriptor:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newIntersectionFunctionWithDescriptor:error:",
+      "state": "partial"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "functionNames",
+      "state": "code"
+     },
+     {
+      "name": "type",
+      "state": "code"
+     },
+     {
+      "name": "installName",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 13,
+     "partial": 1,
+     "missing": 0
+    },
+    "total": 14,
+    "implemented": 13
+   },
+   {
+    "name": "MTLCounter",
+    "items": [
+     {
+      "name": "name",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 1,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 1,
+    "implemented": 1
+   },
+   {
+    "name": "MTLCounterSet",
+    "items": [
+     {
+      "name": "name",
+      "state": "code"
+     },
+     {
+      "name": "counters",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 2,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 2,
+    "implemented": 2
+   },
+   {
+    "name": "MTLCounterSampleBuffer",
+    "items": [
+     {
+      "name": "resolveCounterRange:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "sampleCount",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 4,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 4,
+    "implemented": 4
+   },
+   {
+    "name": "MTL4CompilerTask",
+    "items": [
+     {
+      "name": "waitUntilCompleted",
+      "state": "missing"
+     },
+     {
+      "name": "compiler",
+      "state": "missing"
+     },
+     {
+      "name": "status",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 3
+    },
+    "total": 3,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4Compiler",
+    "items": [
+     {
+      "name": "newLibraryWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newDynamicLibrary:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newDynamicLibraryWithURL:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newBinaryFunctionWithDescriptor:compilerTaskOptions:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newLibraryWithDescriptor:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newDynamicLibrary:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newDynamicLibraryWithURL:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newMachineLearningPipelineStateWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newMachineLearningPipelineStateWithDescriptor:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "pipelineDataSetSerializer",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 23
+    },
+    "total": 23,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4CounterHeap",
+    "items": [
+     {
+      "name": "resolveCounterRange:",
+      "state": "missing"
+     },
+     {
+      "name": "invalidateCounterRange:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "count",
+      "state": "missing"
+     },
+     {
+      "name": "type",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 6
+    },
+    "total": 6,
+    "implemented": 0
+   },
+   {
+    "name": "MTLDevice",
+    "items": [
+     {
+      "name": "newLogStateWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newCommandQueue",
+      "state": "code"
+     },
+     {
+      "name": "newCommandQueueWithMaxCommandBufferCount:",
+      "state": "code"
+     },
+     {
+      "name": "newCommandQueueWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "heapTextureSizeAndAlignWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "heapBufferSizeAndAlignWithLength:options:",
+      "state": "code"
+     },
+     {
+      "name": "newHeapWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newBufferWithLength:options:",
+      "state": "code"
+     },
+     {
+      "name": "newBufferWithBytes:length:options:",
+      "state": "code"
+     },
+     {
+      "name": "newBufferWithBytesNoCopy:length:options:deallocator:",
+      "state": "code"
+     },
+     {
+      "name": "newDepthStencilStateWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureWithDescriptor:iosurface:plane:",
+      "state": "code"
+     },
+     {
+      "name": "newSharedTextureWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newSharedTextureWithHandle:",
+      "state": "missing"
+     },
+     {
+      "name": "newSamplerStateWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newDefaultLibrary",
+      "state": "code"
+     },
+     {
+      "name": "newDefaultLibraryWithBundle:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithFile:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithURL:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithData:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithSource:options:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithSource:options:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithStitchedDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "newLibraryWithStitchedDescriptor:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:options:reflection:error:",
+      "state": "code"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:options:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithFunction:error:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithFunction:options:reflection:error:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithFunction:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithFunction:options:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:options:reflection:error:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:options:completionHandler:",
+      "state": "code"
+     },
+     {
+      "name": "newFence",
+      "state": "code"
+     },
+     {
+      "name": "supportsFeatureSet:",
+      "state": "code"
+     },
+     {
+      "name": "supportsFamily:",
+      "state": "code"
+     },
+     {
+      "name": "supportsTextureSampleCount:",
+      "state": "code"
+     },
+     {
+      "name": "minimumLinearTextureAlignmentForPixelFormat:",
+      "state": "code"
+     },
+     {
+      "name": "minimumTextureBufferAlignmentForPixelFormat:",
+      "state": "code"
+     },
+     {
+      "name": "newRenderPipelineStateWithTileDescriptor:options:reflection:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithTileDescriptor:options:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithMeshDescriptor:options:reflection:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithMeshDescriptor:options:completionHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "getDefaultSamplePositions:count:",
+      "state": "code"
+     },
+     {
+      "name": "newArgumentEncoderWithArguments:",
+      "state": "code"
+     },
+     {
+      "name": "supportsRasterizationRateMapWithLayerCount:",
+      "state": "code"
+     },
+     {
+      "name": "newRasterizationRateMapWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newIndirectCommandBufferWithDescriptor:maxCommandCount:options:",
+      "state": "code"
+     },
+     {
+      "name": "newEvent",
+      "state": "code"
+     },
+     {
+      "name": "newSharedEvent",
+      "state": "code"
+     },
+     {
+      "name": "newSharedEventWithHandle:",
+      "state": "code"
+     },
+     {
+      "name": "newIOHandleWithURL:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newIOCommandQueueWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newIOHandleWithURL:compressionMethod:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newIOFileHandleWithURL:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newIOFileHandleWithURL:compressionMethod:error:",
+      "state": "missing"
+     },
+     {
+      "name": "sparseTileSizeWithTextureType:pixelFormat:sampleCount:",
+      "state": "code"
+     },
+     {
+      "name": "convertSparsePixelRegions:toTileRegions:withTileSize:alignmentMode:numRegions:",
+      "state": "missing"
+     },
+     {
+      "name": "convertSparseTileRegions:toPixelRegions:withTileSize:numRegions:",
+      "state": "missing"
+     },
+     {
+      "name": "sparseTileSizeInBytesForSparsePageSize:",
+      "state": "missing"
+     },
+     {
+      "name": "sparseTileSizeWithTextureType:pixelFormat:sampleCount:sparsePageSize:",
+      "state": "code"
+     },
+     {
+      "name": "newCounterSampleBufferWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "sampleTimestamps:gpuTimestamp:",
+      "state": "code"
+     },
+     {
+      "name": "newArgumentEncoderWithBufferBinding:",
+      "state": "code"
+     },
+     {
+      "name": "supportsCounterSampling:",
+      "state": "code"
+     },
+     {
+      "name": "supportsVertexAmplificationCount:",
+      "state": "code"
+     },
+     {
+      "name": "newDynamicLibrary:error:",
+      "state": "code"
+     },
+     {
+      "name": "newDynamicLibraryWithURL:error:",
+      "state": "code"
+     },
+     {
+      "name": "newBinaryArchiveWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "accelerationStructureSizesWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newAccelerationStructureWithSize:",
+      "state": "missing"
+     },
+     {
+      "name": "newAccelerationStructureWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "heapAccelerationStructureSizeAndAlignWithSize:",
+      "state": "missing"
+     },
+     {
+      "name": "heapAccelerationStructureSizeAndAlignWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newResidencySetWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "tensorSizeAndAlignWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newTensorWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newTensorWithDescriptor:attachments:error:",
+      "state": "missing"
+     },
+     {
+      "name": "functionHandleWithFunction:",
+      "state": "missing"
+     },
+     {
+      "name": "newCommandAllocator",
+      "state": "partial"
+     },
+     {
+      "name": "newCommandAllocatorWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newMTL4CommandQueue",
+      "state": "partial"
+     },
+     {
+      "name": "newMTL4CommandQueueWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newCommandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "newArgumentTableWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newTextureViewPoolWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newCompilerWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newArchiveWithURL:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newPipelineDataSetSerializerWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "newBufferWithLength:options:placementSparsePageSize:",
+      "state": "missing"
+     },
+     {
+      "name": "newCounterHeapWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "sizeOfCounterHeapEntry:",
+      "state": "missing"
+     },
+     {
+      "name": "queryTimestampFrequency",
+      "state": "code"
+     },
+     {
+      "name": "functionHandleWithBinaryFunction:",
+      "state": "missing"
+     },
+     {
+      "name": "name",
+      "state": "code"
+     },
+     {
+      "name": "registryID",
+      "state": "code"
+     },
+     {
+      "name": "architecture",
+      "state": "missing"
+     },
+     {
+      "name": "maxThreadsPerThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "isLowPower",
+      "state": "code"
+     },
+     {
+      "name": "isHeadless",
+      "state": "code"
+     },
+     {
+      "name": "isRemovable",
+      "state": "code"
+     },
+     {
+      "name": "hasUnifiedMemory",
+      "state": "code"
+     },
+     {
+      "name": "recommendedMaxWorkingSetSize",
+      "state": "code"
+     },
+     {
+      "name": "isDepth24Stencil8PixelFormatSupported",
+      "state": "code"
+     },
+     {
+      "name": "readWriteTextureSupport",
+      "state": "code"
+     },
+     {
+      "name": "argumentBuffersSupport",
+      "state": "code"
+     },
+     {
+      "name": "areRasterOrderGroupsSupported",
+      "state": "code"
+     },
+     {
+      "name": "supports32BitFloatFiltering",
+      "state": "code"
+     },
+     {
+      "name": "supports32BitMSAA",
+      "state": "code"
+     },
+     {
+      "name": "supportsQueryTextureLOD",
+      "state": "code"
+     },
+     {
+      "name": "supportsBCTextureCompression",
+      "state": "code"
+     },
+     {
+      "name": "supportsPullModelInterpolation",
+      "state": "code"
+     },
+     {
+      "name": "areBarycentricCoordsSupported",
+      "state": "code"
+     },
+     {
+      "name": "supportsShaderBarycentricCoordinates",
+      "state": "code"
+     },
+     {
+      "name": "currentAllocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "maxThreadgroupMemoryLength",
+      "state": "code"
+     },
+     {
+      "name": "maxArgumentBufferSamplerCount",
+      "state": "code"
+     },
+     {
+      "name": "areProgrammableSamplePositionsSupported",
+      "state": "code"
+     },
+     {
+      "name": "sparseTileSizeInBytes",
+      "state": "missing"
+     },
+     {
+      "name": "maxBufferLength",
+      "state": "code"
+     },
+     {
+      "name": "counterSets",
+      "state": "code"
+     },
+     {
+      "name": "supportsDynamicLibraries",
+      "state": "code"
+     },
+     {
+      "name": "supportsRenderDynamicLibraries",
+      "state": "code"
+     },
+     {
+      "name": "supportsPlacementSparse",
+      "state": "code"
+     },
+     {
+      "name": "supportsRaytracing",
+      "state": "code"
+     },
+     {
+      "name": "supportsFunctionPointers",
+      "state": "code"
+     },
+     {
+      "name": "supportsFunctionPointersFromRender",
+      "state": "code"
+     },
+     {
+      "name": "supportsRaytracingFromRender",
+      "state": "code"
+     },
+     {
+      "name": "supportsPrimitiveMotionBlur",
+      "state": "code"
+     },
+     {
+      "name": "maximumConcurrentCompilationTaskCount",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 90,
+     "partial": 2,
+     "missing": 40
+    },
+    "total": 132,
+    "implemented": 90
+   },
+   {
+    "name": "MTLFence",
+    "items": [
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 3,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 3,
+    "implemented": 3
+   },
+   {
+    "name": "MTLResourceStateCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "updateTextureMappings:mode:regions:mipLevels:slices:numRegions:",
+      "state": "missing"
+     },
+     {
+      "name": "updateTextureMapping:mode:region:mipLevel:slice:",
+      "state": "missing"
+     },
+     {
+      "name": "updateTextureMapping:mode:indirectBuffer:indirectBufferOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:",
+      "state": "missing"
+     },
+     {
+      "name": "moveTextureMappingsFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 14
+    },
+    "total": 14,
+    "implemented": 0
+   },
+   {
+    "name": "MTLBlitCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "code"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "partial"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "partial"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "partial"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "synchronizeResource:",
+      "state": "code"
+     },
+     {
+      "name": "synchronizeTexture:slice:level:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
+      "state": "code"
+     },
+     {
+      "name": "generateMipmapsForTexture:",
+      "state": "code"
+     },
+     {
+      "name": "fillBuffer:range:value:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTexture:toTexture:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
+      "state": "code"
+     },
+     {
+      "name": "updateFence:",
+      "state": "code"
+     },
+     {
+      "name": "waitForFence:",
+      "state": "code"
+     },
+     {
+      "name": "getTextureAccessCounters:region:mipLevel:slice:resetCounters:countersBuffer:countersBufferOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "resetTextureAccessCounters:region:mipLevel:slice:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeContentsForGPUAccess:",
+      "state": "partial"
+     },
+     {
+      "name": "optimizeContentsForGPUAccess:slice:level:",
+      "state": "partial"
+     },
+     {
+      "name": "optimizeContentsForCPUAccess:",
+      "state": "code"
+     },
+     {
+      "name": "optimizeContentsForCPUAccess:slice:level:",
+      "state": "code"
+     },
+     {
+      "name": "resetCommandsInBuffer:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:",
+      "state": "code"
+     },
+     {
+      "name": "optimizeIndirectCommandBuffer:withRange:",
+      "state": "partial"
+     },
+     {
+      "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
+      "state": "code"
+     },
+     {
+      "name": "resolveCounters:inRange:destinationBuffer:destinationOffset:",
+      "state": "code"
+     },
+     {
+      "name": "copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 24,
+     "partial": 6,
+     "missing": 5
+    },
+    "total": 35,
+    "implemented": 24
+   },
+   {
+    "name": "MTLCommandBuffer",
+    "items": [
+     {
+      "name": "enqueue",
+      "state": "code"
+     },
+     {
+      "name": "commit",
+      "state": "code"
+     },
+     {
+      "name": "addScheduledHandler:",
+      "state": "code"
+     },
+     {
+      "name": "presentDrawable:",
+      "state": "code"
+     },
+     {
+      "name": "presentDrawable:atTime:",
+      "state": "code"
+     },
+     {
+      "name": "presentDrawable:afterMinimumDuration:",
+      "state": "code"
+     },
+     {
+      "name": "waitUntilScheduled",
+      "state": "code"
+     },
+     {
+      "name": "addCompletedHandler:",
+      "state": "code"
+     },
+     {
+      "name": "waitUntilCompleted",
+      "state": "code"
+     },
+     {
+      "name": "blitCommandEncoder",
+      "state": "code"
+     },
+     {
+      "name": "renderCommandEncoderWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "computeCommandEncoderWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "blitCommandEncoderWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "computeCommandEncoder",
+      "state": "code"
+     },
+     {
+      "name": "computeCommandEncoderWithDispatchType:",
+      "state": "code"
+     },
+     {
+      "name": "encodeWaitForEvent:value:",
+      "state": "code"
+     },
+     {
+      "name": "encodeSignalEvent:value:",
+      "state": "code"
+     },
+     {
+      "name": "parallelRenderCommandEncoderWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "resourceStateCommandEncoder",
+      "state": "code"
+     },
+     {
+      "name": "resourceStateCommandEncoderWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "accelerationStructureCommandEncoder",
+      "state": "missing"
+     },
+     {
+      "name": "accelerationStructureCommandEncoderWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "partial"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "partial"
+     },
+     {
+      "name": "useResidencySet:",
+      "state": "code"
+     },
+     {
+      "name": "useResidencySets:count:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "commandQueue",
+      "state": "code"
+     },
+     {
+      "name": "retainedReferences",
+      "state": "code"
+     },
+     {
+      "name": "errorOptions",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "kernelStartTime",
+      "state": "code"
+     },
+     {
+      "name": "kernelEndTime",
+      "state": "code"
+     },
+     {
+      "name": "logs",
+      "state": "code"
+     },
+     {
+      "name": "GPUStartTime",
+      "state": "code"
+     },
+     {
+      "name": "GPUEndTime",
+      "state": "code"
+     },
+     {
+      "name": "status",
+      "state": "code"
+     },
+     {
+      "name": "error",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 34,
+     "partial": 2,
+     "missing": 3
+    },
+    "total": 39,
+    "implemented": 34
+   },
+   {
+    "name": "MTLComputeCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "code"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "partial"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "partial"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "partial"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "setComputePipelineState:",
+      "state": "code"
+     },
+     {
+      "name": "setBytes:length:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBufferOffset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffers:offsets:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffer:offset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffers:offsets:attributeStrides:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setBufferOffset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBytes:length:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVisibleFunctionTable:atBufferIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVisibleFunctionTables:withBufferRange:",
+      "state": "code"
+     },
+     {
+      "name": "setIntersectionFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setIntersectionFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setAccelerationStructure:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTexture:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setTextures:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setThreadgroupMemoryLength:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setImageblockWidth:height:",
+      "state": "code"
+     },
+     {
+      "name": "setStageInRegion:",
+      "state": "code"
+     },
+     {
+      "name": "setStageInRegionWithIndirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "dispatchThreadgroups:threadsPerThreadgroup:",
+      "state": "code"
+     },
+     {
+      "name": "dispatchThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerThreadgroup:",
+      "state": "code"
+     },
+     {
+      "name": "dispatchThreads:threadsPerThreadgroup:",
+      "state": "code"
+     },
+     {
+      "name": "updateFence:",
+      "state": "code"
+     },
+     {
+      "name": "waitForFence:",
+      "state": "code"
+     },
+     {
+      "name": "useResource:usage:",
+      "state": "code"
+     },
+     {
+      "name": "useResources:count:usage:",
+      "state": "code"
+     },
+     {
+      "name": "useHeap:",
+      "state": "code"
+     },
+     {
+      "name": "useHeaps:count:",
+      "state": "code"
+     },
+     {
+      "name": "executeCommandsInBuffer:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "memoryBarrierWithScope:",
+      "state": "code"
+     },
+     {
+      "name": "memoryBarrierWithResources:count:",
+      "state": "code"
+     },
+     {
+      "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
+      "state": "code"
+     },
+     {
+      "name": "dispatchType",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 40,
+     "partial": 3,
+     "missing": 4
+    },
+    "total": 47,
+    "implemented": 40
+   },
+   {
+    "name": "MTLCommandQueue",
+    "items": [
+     {
+      "name": "commandBuffer",
+      "state": "code"
+     },
+     {
+      "name": "commandBufferWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "commandBufferWithUnretainedReferences",
+      "state": "code"
+     },
+     {
+      "name": "insertDebugCaptureBoundary",
+      "state": "partial"
+     },
+     {
+      "name": "addResidencySet:",
+      "state": "code"
+     },
+     {
+      "name": "addResidencySets:count:",
+      "state": "code"
+     },
+     {
+      "name": "removeResidencySet:",
+      "state": "code"
+     },
+     {
+      "name": "removeResidencySets:count:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 10,
+     "partial": 1,
+     "missing": 0
+    },
+    "total": 11,
+    "implemented": 10
+   },
+   {
+    "name": "MTLDepthStencilState",
+    "items": [
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 3,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 3,
+    "implemented": 3
+   },
+   {
+    "name": "MTLComputePipelineState",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "functionHandleWithName:",
+      "state": "code"
+     },
+     {
+      "name": "functionHandleWithBinaryFunction:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithBinaryFunctions:error:",
+      "state": "partial"
+     },
+     {
+      "name": "imageblockMemoryLengthForDimensions:",
+      "state": "code"
+     },
+     {
+      "name": "functionHandleWithFunction:",
+      "state": "code"
+     },
+     {
+      "name": "newComputePipelineStateWithAdditionalBinaryFunctions:error:",
+      "state": "partial"
+     },
+     {
+      "name": "newVisibleFunctionTableWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "newIntersectionFunctionTableWithDescriptor:",
+      "state": "partial"
+     },
+     {
+      "name": "recommendedPersistentThreadgroupsPerGridForThreadsPerThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "reflection",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "maxTotalThreadsPerThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "threadExecutionWidth",
+      "state": "code"
+     },
+     {
+      "name": "staticThreadgroupMemoryLength",
+      "state": "code"
+     },
+     {
+      "name": "supportIndirectCommandBuffers",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     },
+     {
+      "name": "shaderValidation",
+      "state": "code"
+     },
+     {
+      "name": "requiredThreadsPerThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "forwardProgressUsage",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 17,
+     "partial": 3,
+     "missing": 1
+    },
+    "total": 21,
+    "implemented": 17
+   },
+   {
+    "name": "MTLRenderCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "code"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "partial"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "partial"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "partial"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "setRenderPipelineState:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBytes:length:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBufferOffset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffers:offsets:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffer:offset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffers:offsets:attributeStrides:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBufferOffset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBytes:length:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexTexture:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexTextures:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexSamplerState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexSamplerStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexVisibleFunctionTable:atBufferIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexVisibleFunctionTables:withBufferRange:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexIntersectionFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setVertexIntersectionFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setVertexAccelerationStructure:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setViewport:",
+      "state": "code"
+     },
+     {
+      "name": "setViewports:count:",
+      "state": "code"
+     },
+     {
+      "name": "setFrontFacingWinding:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexAmplificationCount:viewMappings:",
+      "state": "partial"
+     },
+     {
+      "name": "setCullMode:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthClipMode:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthBias:slopeScale:clamp:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthTestMinBound:maxBound:",
+      "state": "partial"
+     },
+     {
+      "name": "setScissorRect:",
+      "state": "code"
+     },
+     {
+      "name": "setScissorRects:count:",
+      "state": "code"
+     },
+     {
+      "name": "setTriangleFillMode:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentBytes:length:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentBufferOffset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentBuffers:offsets:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentTexture:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentTextures:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentSamplerState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentSamplerStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentVisibleFunctionTable:atBufferIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentVisibleFunctionTables:withBufferRange:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentIntersectionFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setFragmentIntersectionFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setFragmentAccelerationStructure:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setBlendColorRed:green:blue:alpha:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStencilState:",
+      "state": "code"
+     },
+     {
+      "name": "setStencilReferenceValue:",
+      "state": "code"
+     },
+     {
+      "name": "setStencilFrontReferenceValue:backReferenceValue:",
+      "state": "code"
+     },
+     {
+      "name": "setVisibilityResultMode:offset:",
+      "state": "code"
+     },
+     {
+      "name": "setColorStoreAction:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStoreAction:",
+      "state": "code"
+     },
+     {
+      "name": "setStencilStoreAction:",
+      "state": "code"
+     },
+     {
+      "name": "setColorStoreActionOptions:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setDepthStoreActionOptions:",
+      "state": "partial"
+     },
+     {
+      "name": "setStencilStoreActionOptions:",
+      "state": "partial"
+     },
+     {
+      "name": "setObjectBytes:length:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectBuffer:offset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectBufferOffset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectBuffers:offsets:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectTexture:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectTextures:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectSamplerState:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectSamplerStates:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectThreadgroupMemoryLength:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshBytes:length:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshBuffer:offset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshBufferOffset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshBuffers:offsets:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshTexture:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshTextures:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshSamplerState:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshSamplerStates:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setMeshSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:",
+      "state": "code"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "drawPrimitives:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexType:indexBuffer:indexBufferOffset:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "textureBarrier",
+      "state": "code"
+     },
+     {
+      "name": "updateFence:afterStages:",
+      "state": "code"
+     },
+     {
+      "name": "waitForFence:beforeStages:",
+      "state": "code"
+     },
+     {
+      "name": "setTessellationFactorBuffer:offset:instanceStride:",
+      "state": "code"
+     },
+     {
+      "name": "setTessellationFactorScale:",
+      "state": "code"
+     },
+     {
+      "name": "drawPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "drawPatches:patchIndexBuffer:patchIndexBufferOffset:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "setTileBytes:length:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileBuffer:offset:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileBufferOffset:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileBuffers:offsets:withRange:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileTexture:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileTextures:withRange:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileSamplerState:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileSamplerStates:withRange:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
+      "state": "partial"
+     },
+     {
+      "name": "setTileVisibleFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTileVisibleFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setTileIntersectionFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTileIntersectionFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setTileAccelerationStructure:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreadsPerTile:",
+      "state": "code"
+     },
+     {
+      "name": "setThreadgroupMemoryLength:offset:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "useResource:usage:",
+      "state": "code"
+     },
+     {
+      "name": "useResources:count:usage:",
+      "state": "code"
+     },
+     {
+      "name": "useResource:usage:stages:",
+      "state": "code"
+     },
+     {
+      "name": "useResources:count:usage:stages:",
+      "state": "code"
+     },
+     {
+      "name": "useHeap:",
+      "state": "code"
+     },
+     {
+      "name": "useHeaps:count:",
+      "state": "code"
+     },
+     {
+      "name": "useHeap:stages:",
+      "state": "code"
+     },
+     {
+      "name": "useHeaps:count:stages:",
+      "state": "code"
+     },
+     {
+      "name": "executeCommandsInBuffer:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "executeCommandsInBuffer:indirectBuffer:indirectBufferOffset:",
+      "state": "code"
+     },
+     {
+      "name": "memoryBarrierWithScope:afterStages:beforeStages:",
+      "state": "code"
+     },
+     {
+      "name": "memoryBarrierWithResources:count:afterStages:beforeStages:",
+      "state": "code"
+     },
+     {
+      "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
+      "state": "missing"
+     },
+     {
+      "name": "setColorAttachmentMap:",
+      "state": "missing"
+     },
+     {
+      "name": "tileWidth",
+      "state": "code"
+     },
+     {
+      "name": "tileHeight",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 82,
+     "partial": 19,
+     "missing": 38
+    },
+    "total": 139,
+    "implemented": 82
+   },
+   {
+    "name": "MTLFunctionHandle",
+    "items": [
+     {
+      "name": "functionType",
+      "state": "code"
+     },
+     {
+      "name": "name",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 4,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 4,
+    "implemented": 4
+   },
+   {
+    "name": "MTLVisibleFunctionTable",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "missing"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "isAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "code"
+     },
+     {
+      "name": "storageMode",
+      "state": "code"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "code"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "code"
+     },
+     {
+      "name": "heap",
+      "state": "missing"
+     },
+     {
+      "name": "heapOffset",
+      "state": "missing"
+     },
+     {
+      "name": "setFunction:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFunctions:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 11,
+     "partial": 0,
+     "missing": 6
+    },
+    "total": 17,
+    "implemented": 11
+   },
+   {
+    "name": "MTLRenderPipelineState",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "functionHandleWithName:stage:",
+      "state": "missing"
+     },
+     {
+      "name": "functionHandleWithBinaryFunction:stage:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithBinaryFunctions:error:",
+      "state": "partial"
+     },
+     {
+      "name": "newRenderPipelineDescriptorForSpecialization",
+      "state": "partial"
+     },
+     {
+      "name": "imageblockMemoryLengthForDimensions:",
+      "state": "partial"
+     },
+     {
+      "name": "functionHandleWithFunction:stage:",
+      "state": "code"
+     },
+     {
+      "name": "newVisibleFunctionTableWithDescriptor:stage:",
+      "state": "code"
+     },
+     {
+      "name": "newIntersectionFunctionTableWithDescriptor:stage:",
+      "state": "partial"
+     },
+     {
+      "name": "newRenderPipelineStateWithAdditionalBinaryFunctions:error:",
+      "state": "partial"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "reflection",
+      "state": "code"
+     },
+     {
+      "name": "maxTotalThreadsPerThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "threadgroupSizeMatchesTileSize",
+      "state": "code"
+     },
+     {
+      "name": "imageblockSampleLength",
+      "state": "code"
+     },
+     {
+      "name": "supportIndirectCommandBuffers",
+      "state": "code"
+     },
+     {
+      "name": "maxTotalThreadsPerObjectThreadgroup",
+      "state": "missing"
+     },
+     {
+      "name": "maxTotalThreadsPerMeshThreadgroup",
+      "state": "missing"
+     },
+     {
+      "name": "objectThreadExecutionWidth",
+      "state": "missing"
+     },
+     {
+      "name": "meshThreadExecutionWidth",
+      "state": "missing"
+     },
+     {
+      "name": "maxTotalThreadgroupsPerMeshGrid",
+      "state": "missing"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     },
+     {
+      "name": "shaderValidation",
+      "state": "code"
+     },
+     {
+      "name": "requiredThreadsPerTileThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "requiredThreadsPerObjectThreadgroup",
+      "state": "code"
+     },
+     {
+      "name": "requiredThreadsPerMeshThreadgroup",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 15,
+     "partial": 5,
+     "missing": 7
+    },
+    "total": 27,
+    "implemented": 15
+   },
+   {
+    "name": "MTLParallelRenderCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "code"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "partial"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "partial"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "partial"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "renderCommandEncoder",
+      "state": "code"
+     },
+     {
+      "name": "setColorStoreAction:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStoreAction:",
+      "state": "code"
+     },
+     {
+      "name": "setStencilStoreAction:",
+      "state": "code"
+     },
+     {
+      "name": "setColorStoreActionOptions:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStoreActionOptions:",
+      "state": "code"
+     },
+     {
+      "name": "setStencilStoreActionOptions:",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 11,
+     "partial": 3,
+     "missing": 1
+    },
+    "total": 15,
+    "implemented": 11
+   },
+   {
+    "name": "MTLSamplerState",
+    "items": [
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 3,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 3,
+    "implemented": 3
+   },
+   {
+    "name": "MTLAccelerationStructure",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "missing"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "missing"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "isAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "missing"
+     },
+     {
+      "name": "storageMode",
+      "state": "missing"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "missing"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "missing"
+     },
+     {
+      "name": "heap",
+      "state": "missing"
+     },
+     {
+      "name": "heapOffset",
+      "state": "missing"
+     },
+     {
+      "name": "size",
+      "state": "missing"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 16
+    },
+    "total": 16,
+    "implemented": 0
+   },
+   {
+    "name": "MTLHeap",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "maxAvailableSizeWithAlignment:",
+      "state": "code"
+     },
+     {
+      "name": "newBufferWithLength:options:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureWithDescriptor:",
+      "state": "code"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "code"
+     },
+     {
+      "name": "newBufferWithLength:options:offset:",
+      "state": "code"
+     },
+     {
+      "name": "newTextureWithDescriptor:offset:",
+      "state": "code"
+     },
+     {
+      "name": "newAccelerationStructureWithSize:",
+      "state": "partial"
+     },
+     {
+      "name": "newAccelerationStructureWithDescriptor:",
+      "state": "partial"
+     },
+     {
+      "name": "newAccelerationStructureWithSize:offset:",
+      "state": "partial"
+     },
+     {
+      "name": "newAccelerationStructureWithDescriptor:offset:",
+      "state": "partial"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "storageMode",
+      "state": "code"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "code"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "code"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "code"
+     },
+     {
+      "name": "size",
+      "state": "code"
+     },
+     {
+      "name": "usedSize",
+      "state": "code"
+     },
+     {
+      "name": "currentAllocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "type",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 18,
+     "partial": 4,
+     "missing": 0
+    },
+    "total": 22,
+    "implemented": 18
+   },
+   {
+    "name": "MTLArgumentEncoder",
+    "items": [
+     {
+      "name": "setArgumentBuffer:offset:",
+      "state": "code"
+     },
+     {
+      "name": "setArgumentBuffer:startOffset:arrayElement:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setBuffers:offsets:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setTexture:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setTextures:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setSamplerStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "constantDataAtIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setRenderPipelineState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setRenderPipelineStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setComputePipelineState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setComputePipelineStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setIndirectCommandBuffer:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setIndirectCommandBuffers:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setAccelerationStructure:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "newArgumentEncoderForBufferAtIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVisibleFunctionTable:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVisibleFunctionTables:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setIntersectionFunctionTable:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setIntersectionFunctionTables:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStencilState:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStencilStates:withRange:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "encodedLength",
+      "state": "code"
+     },
+     {
+      "name": "alignment",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 28,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 28,
+    "implemented": 28
+   },
+   {
+    "name": "MTL4CommandEncoder",
+    "items": [
+     {
+      "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:afterEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:beforeEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "commandBuffer",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 12
+    },
+    "total": 12,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4RenderCommandEncoder",
+    "items": [
+     {
+      "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:afterEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:beforeEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "commandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "setColorAttachmentMap:",
+      "state": "missing"
+     },
+     {
+      "name": "setRenderPipelineState:",
+      "state": "missing"
+     },
+     {
+      "name": "setViewport:",
+      "state": "missing"
+     },
+     {
+      "name": "setViewports:count:",
+      "state": "missing"
+     },
+     {
+      "name": "setVertexAmplificationCount:viewMappings:",
+      "state": "missing"
+     },
+     {
+      "name": "setCullMode:",
+      "state": "missing"
+     },
+     {
+      "name": "setDepthClipMode:",
+      "state": "missing"
+     },
+     {
+      "name": "setDepthBias:slopeScale:clamp:",
+      "state": "missing"
+     },
+     {
+      "name": "setDepthTestMinBound:maxBound:",
+      "state": "missing"
+     },
+     {
+      "name": "setScissorRect:",
+      "state": "missing"
+     },
+     {
+      "name": "setScissorRects:count:",
+      "state": "missing"
+     },
+     {
+      "name": "setTriangleFillMode:",
+      "state": "missing"
+     },
+     {
+      "name": "setBlendColorRed:green:blue:alpha:",
+      "state": "missing"
+     },
+     {
+      "name": "setDepthStencilState:",
+      "state": "missing"
+     },
+     {
+      "name": "setStencilReferenceValue:",
+      "state": "missing"
+     },
+     {
+      "name": "setStencilFrontReferenceValue:backReferenceValue:",
+      "state": "missing"
+     },
+     {
+      "name": "setVisibilityResultMode:offset:",
+      "state": "missing"
+     },
+     {
+      "name": "setColorStoreAction:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setDepthStoreAction:",
+      "state": "missing"
+     },
+     {
+      "name": "setStencilStoreAction:",
+      "state": "missing"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:",
+      "state": "missing"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:",
+      "state": "missing"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+      "state": "missing"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:",
+      "state": "missing"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:",
+      "state": "missing"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:",
+      "state": "missing"
+     },
+     {
+      "name": "drawPrimitives:indirectBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "executeCommandsInBuffer:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "executeCommandsInBuffer:indirectBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "setObjectThreadgroupMemoryLength:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "drawMeshThreadgroupsWithIndirectBuffer:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreadsPerTile:",
+      "state": "missing"
+     },
+     {
+      "name": "setThreadgroupMemoryLength:offset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setArgumentTable:atStages:",
+      "state": "missing"
+     },
+     {
+      "name": "setFrontFacingWinding:",
+      "state": "missing"
+     },
+     {
+      "name": "writeTimestampWithGranularity:afterStage:intoHeap:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "tileWidth",
+      "state": "missing"
+     },
+     {
+      "name": "tileHeight",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 53
+    },
+    "total": 53,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4CommandBuffer",
+    "items": [
+     {
+      "name": "beginCommandBufferWithAllocator:",
+      "state": "missing"
+     },
+     {
+      "name": "beginCommandBufferWithAllocator:options:",
+      "state": "missing"
+     },
+     {
+      "name": "endCommandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "renderCommandEncoderWithDescriptor:",
+      "state": "missing"
+     },
+     {
+      "name": "renderCommandEncoderWithDescriptor:options:",
+      "state": "missing"
+     },
+     {
+      "name": "computeCommandEncoder",
+      "state": "missing"
+     },
+     {
+      "name": "machineLearningCommandEncoder",
+      "state": "missing"
+     },
+     {
+      "name": "useResidencySet:",
+      "state": "missing"
+     },
+     {
+      "name": "useResidencySets:count:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "writeTimestampIntoHeap:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 16
+    },
+    "total": 16,
+    "implemented": 0
+   },
+   {
+    "name": "MTLEvent",
+    "items": [
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 3,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 3,
+    "implemented": 3
+   },
+   {
+    "name": "MTLSharedEvent",
+    "items": [
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "notifyListener:atValue:block:",
+      "state": "code"
+     },
+     {
+      "name": "newSharedEventHandle",
+      "state": "code"
+     },
+     {
+      "name": "waitUntilSignaledValue:timeoutMS:",
+      "state": "code"
+     },
+     {
+      "name": "signaledValue",
+      "state": "code"
+     },
+     {
+      "name": "setSignaledValue:",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 8,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 8,
+    "implemented": 8
+   },
+   {
+    "name": "MTL4CommitFeedback",
+    "items": [
+     {
+      "name": "error",
+      "state": "missing"
+     },
+     {
+      "name": "GPUStartTime",
+      "state": "missing"
+     },
+     {
+      "name": "GPUEndTime",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 3
+    },
+    "total": 3,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4CommandQueue",
+    "items": [
+     {
+      "name": "commit:count:",
+      "state": "missing"
+     },
+     {
+      "name": "commit:count:options:",
+      "state": "missing"
+     },
+     {
+      "name": "signalEvent:value:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForEvent:value:",
+      "state": "missing"
+     },
+     {
+      "name": "signalDrawable:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForDrawable:",
+      "state": "missing"
+     },
+     {
+      "name": "addResidencySet:",
+      "state": "missing"
+     },
+     {
+      "name": "addResidencySets:count:",
+      "state": "missing"
+     },
+     {
+      "name": "removeResidencySet:",
+      "state": "missing"
+     },
+     {
+      "name": "removeResidencySets:count:",
+      "state": "missing"
+     },
+     {
+      "name": "updateTextureMappings:heap:operations:count:",
+      "state": "missing"
+     },
+     {
+      "name": "copyTextureMappingsFromTexture:toTexture:operations:count:",
+      "state": "missing"
+     },
+     {
+      "name": "updateBufferMappings:heap:operations:count:",
+      "state": "missing"
+     },
+     {
+      "name": "copyBufferMappingsFromBuffer:toBuffer:operations:count:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 16
+    },
+    "total": 16,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIndirectRenderCommand",
+    "items": [
+     {
+      "name": "setRenderPipelineState:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setFragmentBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setVertexBuffer:offset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "drawPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:instanceCount:baseInstance:tessellationFactorBuffer:tessellationFactorBufferOffset:tessellationFactorBufferInstanceStride:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:instanceCount:baseInstance:tessellationFactorBuffer:tessellationFactorBufferOffset:tessellationFactorBufferInstanceStride:",
+      "state": "code"
+     },
+     {
+      "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:baseVertex:baseInstance:",
+      "state": "code"
+     },
+     {
+      "name": "setObjectThreadgroupMemoryLength:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setObjectBuffer:offset:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "setMeshBuffer:offset:atIndex:",
+      "state": "partial"
+     },
+     {
+      "name": "drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "partial"
+     },
+     {
+      "name": "drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
+      "state": "partial"
+     },
+     {
+      "name": "setBarrier",
+      "state": "code"
+     },
+     {
+      "name": "clearBarrier",
+      "state": "code"
+     },
+     {
+      "name": "setDepthStencilState:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthBias:slopeScale:clamp:",
+      "state": "code"
+     },
+     {
+      "name": "setDepthClipMode:",
+      "state": "code"
+     },
+     {
+      "name": "setCullMode:",
+      "state": "code"
+     },
+     {
+      "name": "setFrontFacingWinding:",
+      "state": "code"
+     },
+     {
+      "name": "setTriangleFillMode:",
+      "state": "code"
+     },
+     {
+      "name": "reset",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 17,
+     "partial": 5,
+     "missing": 0
+    },
+    "total": 22,
+    "implemented": 17
+   },
+   {
+    "name": "MTLIndirectComputeCommand",
+    "items": [
+     {
+      "name": "setComputePipelineState:",
+      "state": "code"
+     },
+     {
+      "name": "setKernelBuffer:offset:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setKernelBuffer:offset:attributeStride:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "concurrentDispatchThreadgroups:threadsPerThreadgroup:",
+      "state": "code"
+     },
+     {
+      "name": "concurrentDispatchThreads:threadsPerThreadgroup:",
+      "state": "code"
+     },
+     {
+      "name": "setBarrier",
+      "state": "code"
+     },
+     {
+      "name": "clearBarrier",
+      "state": "code"
+     },
+     {
+      "name": "setImageblockWidth:height:",
+      "state": "partial"
+     },
+     {
+      "name": "reset",
+      "state": "code"
+     },
+     {
+      "name": "setThreadgroupMemoryLength:atIndex:",
+      "state": "code"
+     },
+     {
+      "name": "setStageInRegion:",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 10,
+     "partial": 1,
+     "missing": 0
+    },
+    "total": 11,
+    "implemented": 10
+   },
+   {
+    "name": "MTLIndirectCommandBuffer",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "code"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "partial"
+     },
+     {
+      "name": "isAliasable",
+      "state": "code"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "code"
+     },
+     {
+      "name": "storageMode",
+      "state": "code"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "code"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "code"
+     },
+     {
+      "name": "heap",
+      "state": "code"
+     },
+     {
+      "name": "heapOffset",
+      "state": "code"
+     },
+     {
+      "name": "resetWithRange:",
+      "state": "code"
+     },
+     {
+      "name": "indirectRenderCommandAtIndex:",
+      "state": "code"
+     },
+     {
+      "name": "indirectComputeCommandAtIndex:",
+      "state": "code"
+     },
+     {
+      "name": "size",
+      "state": "code"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 18,
+     "partial": 1,
+     "missing": 0
+    },
+    "total": 19,
+    "implemented": 18
+   },
+   {
+    "name": "MTLAccelerationStructureCommandEncoder",
+    "items": [
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterQueueStages:beforeStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "buildAccelerationStructure:descriptor:scratchBuffer:scratchBufferOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:options:",
+      "state": "missing"
+     },
+     {
+      "name": "copyAccelerationStructure:toAccelerationStructure:",
+      "state": "missing"
+     },
+     {
+      "name": "writeCompactedAccelerationStructureSize:toBuffer:offset:",
+      "state": "missing"
+     },
+     {
+      "name": "writeCompactedAccelerationStructureSize:toBuffer:offset:sizeDataType:",
+      "state": "missing"
+     },
+     {
+      "name": "copyAndCompactAccelerationStructure:toAccelerationStructure:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:",
+      "state": "missing"
+     },
+     {
+      "name": "useResource:usage:",
+      "state": "missing"
+     },
+     {
+      "name": "useResources:count:usage:",
+      "state": "missing"
+     },
+     {
+      "name": "useHeap:",
+      "state": "missing"
+     },
+     {
+      "name": "useHeaps:count:",
+      "state": "missing"
+     },
+     {
+      "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 22
+    },
+    "total": 22,
+    "implemented": 0
+   },
+   {
+    "name": "MTLRasterizationRateMap",
+    "items": [
+     {
+      "name": "copyParameterDataToBuffer:offset:",
+      "state": "missing"
+     },
+     {
+      "name": "physicalSizeForLayer:",
+      "state": "missing"
+     },
+     {
+      "name": "mapScreenToPhysicalCoordinates:forLayer:",
+      "state": "missing"
+     },
+     {
+      "name": "mapPhysicalToScreenCoordinates:forLayer:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "screenSize",
+      "state": "missing"
+     },
+     {
+      "name": "physicalGranularity",
+      "state": "missing"
+     },
+     {
+      "name": "layerCount",
+      "state": "missing"
+     },
+     {
+      "name": "parameterBufferSizeAndAlign",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 10
+    },
+    "total": 10,
+    "implemented": 0
+   },
+   {
+    "name": "MTLDynamicLibrary",
+    "items": [
+     {
+      "name": "serializeToURL:error:",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "installName",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 5,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 5,
+    "implemented": 5
+   },
+   {
+    "name": "MTLLogState",
+    "items": [
+     {
+      "name": "addLogHandler:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 1
+    },
+    "total": 1,
+    "implemented": 0
+   },
+   {
+    "name": "MTLBinaryArchive",
+    "items": [
+     {
+      "name": "addComputePipelineFunctionsWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "addRenderPipelineFunctionsWithDescriptor:error:",
+      "state": "code"
+     },
+     {
+      "name": "addTileRenderPipelineFunctionsWithDescriptor:error:",
+      "state": "partial"
+     },
+     {
+      "name": "addMeshRenderPipelineFunctionsWithDescriptor:error:",
+      "state": "partial"
+     },
+     {
+      "name": "addLibraryWithDescriptor:error:",
+      "state": "partial"
+     },
+     {
+      "name": "serializeToURL:error:",
+      "state": "code"
+     },
+     {
+      "name": "addFunctionWithDescriptor:library:error:",
+      "state": "partial"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "setLabel:",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 6,
+     "partial": 4,
+     "missing": 0
+    },
+    "total": 10,
+    "implemented": 6
+   },
+   {
+    "name": "MTLIntersectionFunctionTable",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "missing"
+     },
+     {
+      "name": "setPurgeableState:",
+      "state": "missing"
+     },
+     {
+      "name": "makeAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "isAliasable",
+      "state": "missing"
+     },
+     {
+      "name": "setOwnerWithIdentity:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "cpuCacheMode",
+      "state": "missing"
+     },
+     {
+      "name": "storageMode",
+      "state": "missing"
+     },
+     {
+      "name": "hazardTrackingMode",
+      "state": "missing"
+     },
+     {
+      "name": "resourceOptions",
+      "state": "missing"
+     },
+     {
+      "name": "heap",
+      "state": "missing"
+     },
+     {
+      "name": "heapOffset",
+      "state": "missing"
+     },
+     {
+      "name": "setBuffer:offset:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setBuffers:offsets:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setFunction:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setFunctions:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setOpaqueTriangleIntersectionFunctionWithSignature:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setOpaqueTriangleIntersectionFunctionWithSignature:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setOpaqueCurveIntersectionFunctionWithSignature:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setOpaqueCurveIntersectionFunctionWithSignature:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setVisibleFunctionTable:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setVisibleFunctionTables:withBufferRange:",
+      "state": "missing"
+     },
+     {
+      "name": "gpuResourceID",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 25
+    },
+    "total": 25,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIOCommandQueue",
+    "items": [
+     {
+      "name": "enqueueBarrier",
+      "state": "missing"
+     },
+     {
+      "name": "commandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "commandBufferWithUnretainedReferences",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 5
+    },
+    "total": 5,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIOScratchBuffer",
+    "items": [
+     {
+      "name": "buffer",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 1
+    },
+    "total": 1,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIOScratchBufferAllocator",
+    "items": [
+     {
+      "name": "newScratchBufferWithMinimumSize:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 1
+    },
+    "total": 1,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIOFileHandle",
+    "items": [
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 2
+    },
+    "total": 2,
+    "implemented": 0
+   },
+   {
+    "name": "MTLIOCommandBuffer",
+    "items": [
+     {
+      "name": "addCompletedHandler:",
+      "state": "missing"
+     },
+     {
+      "name": "loadBytes:size:sourceHandle:sourceHandleOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "loadBuffer:offset:size:sourceHandle:sourceHandleOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "loadTexture:slice:level:size:sourceBytesPerRow:sourceBytesPerImage:destinationOrigin:sourceHandle:sourceHandleOffset:",
+      "state": "missing"
+     },
+     {
+      "name": "copyStatusToBuffer:offset:",
+      "state": "missing"
+     },
+     {
+      "name": "commit",
+      "state": "missing"
+     },
+     {
+      "name": "waitUntilCompleted",
+      "state": "missing"
+     },
+     {
+      "name": "tryCancel",
+      "state": "missing"
+     },
+     {
+      "name": "addBarrier",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "enqueue",
+      "state": "missing"
+     },
+     {
+      "name": "waitForEvent:value:",
+      "state": "missing"
+     },
+     {
+      "name": "signalEvent:value:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "status",
+      "state": "missing"
+     },
+     {
+      "name": "error",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 18
+    },
+    "total": 18,
+    "implemented": 0
+   },
+   {
+    "name": "MTLResidencySet",
+    "items": [
+     {
+      "name": "requestResidency",
+      "state": "code"
+     },
+     {
+      "name": "endResidency",
+      "state": "code"
+     },
+     {
+      "name": "addAllocation:",
+      "state": "code"
+     },
+     {
+      "name": "addAllocations:count:",
+      "state": "code"
+     },
+     {
+      "name": "removeAllocation:",
+      "state": "code"
+     },
+     {
+      "name": "removeAllocations:count:",
+      "state": "code"
+     },
+     {
+      "name": "removeAllAllocations",
+      "state": "code"
+     },
+     {
+      "name": "containsAllocation:",
+      "state": "code"
+     },
+     {
+      "name": "commit",
+      "state": "code"
+     },
+     {
+      "name": "device",
+      "state": "code"
+     },
+     {
+      "name": "label",
+      "state": "code"
+     },
+     {
+      "name": "allocatedSize",
+      "state": "code"
+     },
+     {
+      "name": "allAllocations",
+      "state": "code"
+     },
+     {
+      "name": "allocationCount",
+      "state": "code"
+     }
+    ],
+    "count": {
+     "code": 14,
+     "partial": 0,
+     "missing": 0
+    },
+    "total": 14,
+    "implemented": 14
+   },
+   {
+    "name": "MTLTextureViewPool",
+    "items": [
+     {
+      "name": "copyResourceViewsFromPool:sourceRange:destinationIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "baseResourceID",
+      "state": "missing"
+     },
+     {
+      "name": "resourceViewCount",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setTextureView:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTextureView:descriptor:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTextureViewFromBuffer:descriptor:offset:bytesPerRow:atIndex:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 8
+    },
+    "total": 8,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4ArgumentTable",
+    "items": [
+     {
+      "name": "setAddress:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setAddress:attributeStride:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setResource:atBufferIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setTexture:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setSamplerState:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 7
+    },
+    "total": 7,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4BinaryFunction",
+    "items": [
+     {
+      "name": "name",
+      "state": "missing"
+     },
+     {
+      "name": "functionType",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 2
+    },
+    "total": 2,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4CommandAllocator",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "missing"
+     },
+     {
+      "name": "reset",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 4
+    },
+    "total": 4,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4ComputeCommandEncoder",
+    "items": [
+     {
+      "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:afterEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:beforeEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "commandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "stages",
+      "state": "missing"
+     },
+     {
+      "name": "setComputePipelineState:",
+      "state": "missing"
+     },
+     {
+      "name": "setThreadgroupMemoryLength:atIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "setImageblockWidth:height:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreads:threadsPerThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreadgroups:threadsPerThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchThreadsWithIndirectBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "executeCommandsInBuffer:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "executeCommandsInBuffer:indirectBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTexture:toTexture:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
+      "state": "missing"
+     },
+     {
+      "name": "copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
+      "state": "missing"
+     },
+     {
+      "name": "generateMipmapsForTexture:",
+      "state": "missing"
+     },
+     {
+      "name": "fillBuffer:range:value:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeContentsForGPUAccess:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeContentsForGPUAccess:slice:level:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeContentsForCPUAccess:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeContentsForCPUAccess:slice:level:",
+      "state": "missing"
+     },
+     {
+      "name": "resetCommandsInBuffer:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:",
+      "state": "missing"
+     },
+     {
+      "name": "optimizeIndirectCommandBuffer:withRange:",
+      "state": "missing"
+     },
+     {
+      "name": "setArgumentTable:",
+      "state": "missing"
+     },
+     {
+      "name": "buildAccelerationStructure:descriptor:scratchBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:options:",
+      "state": "missing"
+     },
+     {
+      "name": "copyAccelerationStructure:toAccelerationStructure:",
+      "state": "missing"
+     },
+     {
+      "name": "writeCompactedAccelerationStructureSize:toBuffer:",
+      "state": "missing"
+     },
+     {
+      "name": "copyAndCompactAccelerationStructure:toAccelerationStructure:",
+      "state": "missing"
+     },
+     {
+      "name": "writeTimestampWithGranularity:intoHeap:atIndex:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 49
+    },
+    "total": 49,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4MachineLearningCommandEncoder",
+    "items": [
+     {
+      "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
+      "state": "missing"
+     },
+     {
+      "name": "updateFence:afterEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "waitForFence:beforeEncoderStages:",
+      "state": "missing"
+     },
+     {
+      "name": "insertDebugSignpost:",
+      "state": "missing"
+     },
+     {
+      "name": "pushDebugGroup:",
+      "state": "missing"
+     },
+     {
+      "name": "popDebugGroup",
+      "state": "missing"
+     },
+     {
+      "name": "endEncoding",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     },
+     {
+      "name": "commandBuffer",
+      "state": "missing"
+     },
+     {
+      "name": "setPipelineState:",
+      "state": "missing"
+     },
+     {
+      "name": "setArgumentTable:",
+      "state": "missing"
+     },
+     {
+      "name": "dispatchNetworkWithIntermediatesHeap:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 15
+    },
+    "total": 15,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4MachineLearningPipelineState",
+    "items": [
+     {
+      "name": "allocatedSize",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "device",
+      "state": "missing"
+     },
+     {
+      "name": "reflection",
+      "state": "missing"
+     },
+     {
+      "name": "intermediatesHeapSize",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 5
+    },
+    "total": 5,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4PipelineDataSetSerializer",
+    "items": [
+     {
+      "name": "serializeAsArchiveAndFlushToURL:error:",
+      "state": "missing"
+     },
+     {
+      "name": "serializeAsPipelinesScriptWithError:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 2
+    },
+    "total": 2,
+    "implemented": 0
+   },
+   {
+    "name": "MTL4Archive",
+    "items": [
+     {
+      "name": "newComputePipelineStateWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "newBinaryFunctionWithDescriptor:error:",
+      "state": "missing"
+     },
+     {
+      "name": "label",
+      "state": "missing"
+     },
+     {
+      "name": "setLabel:",
+      "state": "missing"
+     }
+    ],
+    "count": {
+     "code": 0,
+     "partial": 0,
+     "missing": 7
+    },
+    "total": 7,
+    "implemented": 0
+   }
+  ],
+  "sdk": "iPhoneOS 27.3"
+ }
+}

@@ -1,0 +1,1167 @@
+{
+ "driver": "R41.3",
+ "date": "2026-12-31",
+ "next": "R42",
+ "table": "Metal Feature Set Tables, 2026-10-23",
+ "features": [
+  {
+   "family": 2,
+   "name": "MetalKit",
+   "zh": "MetalKit",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "系统框架，没单独查",
+   "note": "Apple framework, not checked on its own"
+  },
+  {
+   "family": 2,
+   "name": "Metal Performance Shaders",
+   "zh": "Metal Performance Shaders",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "系统框架，没单独查",
+   "note": "Apple framework, not checked on its own"
+  },
+  {
+   "family": 2,
+   "name": "Programmable blending",
+   "zh": "可编程混合",
+   "state": "code",
+   "evidence": [
+    "answer:supportsProgrammableBlending=YES",
+    "shader:2_blend"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Separate depth and stencil attachments",
+   "zh": "独立的深度和模板附件",
+   "state": "code",
+   "evidence": [
+    "code:stencilAttachment"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "PVRTC pixel formats",
+   "zh": "PVRTC 格式",
+   "state": "code",
+   "evidence": [
+    "code:PVRTC1 \\(2bpp / 4bpp\\) Software Decode"
+   ],
+   "note_zh": "CPU 解码，硬件不支持",
+   "note": "Decoded on the CPU, the GPU has no PVRTC"
+  },
+  {
+   "family": 2,
+   "name": "EAC/ETC pixel formats",
+   "zh": "EAC/ETC 格式",
+   "state": "code",
+   "evidence": [
+    "code:MTLPixelFormatEAC_R11Unorm"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "ASTC pixel formats",
+   "zh": "ASTC 格式",
+   "state": "code",
+   "evidence": [
+    "code:MTLPixelFormatASTC_4x4_HDR"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Wide color pixel format",
+   "zh": "广色域格式",
+   "state": "code",
+   "evidence": [
+    "answer:supportsBGR10A2=YES"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Depth-16 pixel format",
+   "zh": "16 位深度格式",
+   "state": "tested",
+   "evidence": [
+    "test:test_depth_stencil_buffer_texture_copies"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Linear textures",
+   "zh": "线性纹理",
+   "state": "tested",
+   "evidence": [
+    "test:test_windowserver_linear_textures_all_geometries"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Stencil texture views",
+   "zh": "模板纹理视图",
+   "state": "code",
+   "evidence": [
+    "code:MTLPixelFormatX32_Stencil8"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Sampler maximum anisotropy",
+   "zh": "各向异性采样",
+   "state": "code",
+   "evidence": [
+    "code:max_anisotropy = descriptor\\.maxAnisotropy"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Sampler LOD clamp",
+   "zh": "采样 LOD 范围",
+   "state": "code",
+   "evidence": [
+    "code:nm_v2_sampler_with_lod"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "16-bit unsigned integer coordinates",
+   "zh": "16 位整数坐标",
+   "state": "code",
+   "evidence": [
+    "shader:2_uint16_coord"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Memoryless render targets",
+   "zh": "不占内存的渲染目标",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsMemorylessRenderTargets=NO"
+   ],
+   "note_zh": "能创建，但仍占用内存；对外答不支持",
+   "note": "Can be created but still uses memory; reported as unsupported"
+  },
+  {
+   "family": 2,
+   "name": "Dual-source blending",
+   "zh": "双源混合",
+   "state": "code",
+   "evidence": [
+    "code:NM_BLEND_SRC1_COLOR",
+    "shader:2_dual_source"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "MSAA blits",
+   "zh": "多重采样拷贝",
+   "state": "code",
+   "evidence": [
+    "code:MSAA texture copies preserve exact sample counts"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Programmable sample positions",
+   "zh": "可编程采样位置",
+   "state": "missing",
+   "evidence": [
+    "answer:areProgrammableSamplePositionsSupported=NO"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Deferred store action",
+   "zh": "延后决定存储方式",
+   "state": "code",
+   "evidence": [
+    "code:setColorStoreAction:"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Resource heaps",
+   "zh": "资源堆",
+   "state": "code",
+   "evidence": [
+    "answer:supportsResourceHeaps=YES",
+    "code:newHeapWithDescriptor"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Function specialization",
+   "zh": "函数特化",
+   "state": "tested",
+   "evidence": [
+    "test:test_library_specialized_function_cache",
+    "shader:2_specialize"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Extract, insert, and reverse bits",
+   "zh": "位提取、插入和反转",
+   "state": "code",
+   "evidence": [
+    "shader:2_bits"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "SIMD barrier",
+   "zh": "SIMD 屏障",
+   "state": "code",
+   "evidence": [
+    "shader:2_simd_barrier"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Argument buffers tier 1",
+   "zh": "参数缓冲 1 级",
+   "state": "tested",
+   "evidence": [
+    "test:test_argument_encoder_from_buffer_binding_and_layout",
+    "shader:2_argbuf"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Uniform type",
+   "zh": "uniform 类型",
+   "state": "unknown",
+   "evidence": []
+  },
+  {
+   "family": 2,
+   "name": "Texture swizzle",
+   "zh": "纹理通道重排",
+   "state": "code",
+   "evidence": [
+    "answer:supportsTextureSwizzle=YES"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Placement heap",
+   "zh": "指定位置的资源堆",
+   "state": "code",
+   "evidence": [
+    "answer:supportsPlacementHeaps=YES"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Fast resource loading",
+   "zh": "快速资源加载",
+   "state": "unknown",
+   "evidence": [
+    "absent:newIOCommandQueue"
+   ],
+   "note_zh": "驱动里没有专门代码，可能由系统框架处理",
+   "note": "No code in the driver; the system framework may handle it"
+  },
+  {
+   "family": 2,
+   "name": "Depth sample compare bias and gradient",
+   "zh": "深度比较采样的偏移和梯度",
+   "state": "code",
+   "evidence": [
+    "shader:2_depth_bias_grad"
+   ]
+  },
+  {
+   "family": 2,
+   "name": "Nonprivate depth stencil textures",
+   "zh": "CPU 可见的深度模板纹理",
+   "state": "code",
+   "evidence": [
+    "code:supportsSharedStorageTextures"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Compressed volume texture formats",
+   "zh": "压缩的 3D 纹理",
+   "state": "partial",
+   "evidence": [
+    "answer:supports3DBCTextures=YES"
+   ],
+   "note_zh": "BC 有，ASTC 没单独查",
+   "note": "BC works, ASTC not checked"
+  },
+  {
+   "family": 3,
+   "name": "Extended range pixel formats",
+   "zh": "扩展范围格式",
+   "state": "code",
+   "evidence": [
+    "code:MTLPixelFormatBGRA10_XR"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "MSAA depth resolve",
+   "zh": "多重采样深度合并",
+   "state": "tested",
+   "evidence": [
+    "test:test_baldur_r40m_depth_resolve"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Array of textures (read)",
+   "zh": "纹理数组读取",
+   "state": "code",
+   "evidence": [
+    "answer:supportsArrayOfTextures=YES",
+    "shader:3_array_read"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Array of samplers",
+   "zh": "采样器数组",
+   "state": "code",
+   "evidence": [
+    "answer:supportsArrayOfSamplers=YES",
+    "shader:3_array_read"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "MTLSamplerState support for comparison functions",
+   "zh": "采样器比较函数",
+   "state": "code",
+   "evidence": [
+    "answer:supportsSamplerCompareFunction=YES"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Counting occlusion query",
+   "zh": "遮挡计数查询",
+   "state": "tested",
+   "evidence": [
+    "test:test_occlusion_query_validation_dedup_batching_and_lazy_scratch"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Base vertex/instance drawing",
+   "zh": "起始顶点和实例",
+   "state": "tested",
+   "evidence": [
+    "test:test_baldur_r32_draw_constants",
+    "shader:3_base_vertex"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Combined MSAA store and resolve action",
+   "zh": "多重采样存储并合并",
+   "state": "code",
+   "evidence": [
+    "answer:supportsCombinedMSAAStoreAndResolveAction=YES"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Memory barriers",
+   "zh": "内存屏障",
+   "state": "tested",
+   "evidence": [
+    "test:test_nonuniform_dispatch_threads_pm4_and_barrier_occupancy"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Indirect command buffer support for memory barriers (compute)",
+   "zh": "间接命令里的屏障（计算）",
+   "state": "partial",
+   "evidence": [
+    "code:\\(void\\)setBarrier"
+   ],
+   "note_zh": "只有 CPU 编码的间接命令",
+   "note": "Only for commands encoded by the CPU"
+  },
+  {
+   "family": 3,
+   "name": "Tessellation",
+   "zh": "曲面细分",
+   "state": "tested",
+   "evidence": [
+    "test:test_baldur_r40m_tessellation"
+   ],
+   "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
+   "note": "Built from compute shaders; point sets match an Apple GPU"
+  },
+  {
+   "family": 3,
+   "name": "Read/write buffers in functions",
+   "zh": "着色器读写缓冲",
+   "state": "code",
+   "evidence": [
+    "shader:3_rw_buffer"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Indirect draw and dispatch arguments",
+   "zh": "间接绘制和派发",
+   "state": "code",
+   "evidence": [
+    "answer:supportsIndirectDrawAndDispatch=YES"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "Indirect command buffers (rendering)",
+   "zh": "间接命令缓冲（渲染）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsGFXIndirectCommandBuffers=NO",
+    "test:test_baldur_r40m_indirect_commands",
+    "refused:3_icb"
+   ],
+   "note_zh": "CPU 编码能用，着色器里编码不行",
+   "note": "Encoding on the CPU works, encoding in a shader does not"
+  },
+  {
+   "family": 3,
+   "name": "Indirect command buffers (compute)",
+   "zh": "间接命令缓冲（计算）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsCMPIndirectCommandBuffers=NO",
+    "test:test_baldur_r40m_indirect_commands"
+   ],
+   "note_zh": "CPU 编码能用，着色器里编码不行",
+   "note": "Encoding on the CPU works, encoding in a shader does not"
+  },
+  {
+   "family": 3,
+   "name": "64-bit integer math",
+   "zh": "64 位整数运算",
+   "state": "code",
+   "evidence": [
+    "shader:3_int64"
+   ]
+  },
+  {
+   "family": 3,
+   "name": "MetalFX spatial upscaling",
+   "zh": "MetalFX 空间放大",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "系统框架，没单独查",
+   "note": "Apple framework, not checked on its own"
+  },
+  {
+   "family": 3,
+   "name": "Binary archives",
+   "zh": "二进制归档",
+   "state": "tested",
+   "evidence": [
+    "test:test_r41_binary_archive_a840"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Cube map texture arrays",
+   "zh": "立方体贴图数组",
+   "state": "code",
+   "evidence": [
+    "shader:4_cube_array_sample"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Read/write textures in functions",
+   "zh": "可读写纹理",
+   "state": "code",
+   "evidence": [
+    "answer:supportsReadWriteTextureArgumentsTier2=YES",
+    "shader:4_rw_texture"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Imageblocks",
+   "zh": "Imageblock",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsImageBlocks=NO",
+    "test:test_camera_imageblock_alignment_and_float_atomic_pipelines",
+    "shader:4_imageblock_comp",
+    "refused:4_imageblock_frag"
+   ],
+   "note_zh": "只有计算着色器里的显式单采样",
+   "note": "Compute only: explicit layout, one sample"
+  },
+  {
+   "family": 4,
+   "name": "Tile shaders",
+   "zh": "Tile 着色器",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsTileShaders=NO"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Imageblock sample coverage control",
+   "zh": "Imageblock 覆盖控制",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsImageBlocks=NO"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Post-depth coverage",
+   "zh": "深度测试后的覆盖",
+   "state": "missing",
+   "evidence": [
+    "absent:post_depth_coverage"
+   ],
+   "note_zh": "着色器能编译，但标记不起作用",
+   "note": "The shader compiles, the attribute has no effect"
+  },
+  {
+   "family": 4,
+   "name": "Quad-scoped permute operations",
+   "zh": "四像素组置换",
+   "state": "code",
+   "evidence": [
+    "answer:supportsQuadShufflesAndBroadcast=YES",
+    "shader:4_quad_permute"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Raster order groups",
+   "zh": "光栅顺序组",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsRasterOrderGroups=NO"
+   ],
+   "note_zh": "着色器能编译，但不保证顺序",
+   "note": "The shader compiles, the order is not guaranteed"
+  },
+  {
+   "family": 4,
+   "name": "Nonuniform threadgroup size",
+   "zh": "不等分线程组",
+   "state": "tested",
+   "evidence": [
+    "test:test_nonuniform_dispatch_threads_pm4_and_barrier_occupancy"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Read/write cube map textures in functions",
+   "zh": "可读写立方体贴图",
+   "state": "code",
+   "evidence": [
+    "shader:4_cube_rw"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Dynamic stride for attribute buffers",
+   "zh": "顶点缓冲动态步长",
+   "state": "tested",
+   "evidence": [
+    "test:test_dynamic_attribute_stride_advertised"
+   ]
+  },
+  {
+   "family": 4,
+   "name": "Relaxed math",
+   "zh": "宽松数学",
+   "state": "code",
+   "evidence": [
+    "code:sel_registerName\\(\"mathMode\"\\)"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "Layered rendering",
+   "zh": "分层渲染",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsLayeredRendering=YES",
+    "shader:5_viewport_layer"
+   ],
+   "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
+   "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+  },
+  {
+   "family": 5,
+   "name": "Indirect tessellation arguments",
+   "zh": "间接曲面细分",
+   "state": "tested",
+   "evidence": [
+    "answer:supportsIndirectTessellation",
+    "test:test_baldur_r40m_tessellation"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "Tessellation in indirect command buffers",
+   "zh": "间接命令里的曲面细分",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsGFXIndirectCommandBuffers=NO"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "Multiple viewports",
+   "zh": "多视口",
+   "state": "code",
+   "evidence": [
+    "answer:supportsViewportAndScissorArray=YES",
+    "shader:5_viewport_layer"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "Stencil feedback",
+   "zh": "着色器写模板值",
+   "state": "code",
+   "evidence": [
+    "shader:5_stencil"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "Stencil resolve",
+   "zh": "多重采样模板合并",
+   "state": "tested",
+   "evidence": [
+    "answer:supportsMSAAStencilResolve=YES",
+    "test:test_baldur_r40m_depth_resolve"
+   ],
+   "note_zh": "分层目标除外",
+   "note": "Except layered targets"
+  },
+  {
+   "family": 5,
+   "name": "Nonsquare tile dispatch",
+   "zh": "非正方形 tile 派发",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsTileShaders=NO"
+   ]
+  },
+  {
+   "family": 5,
+   "name": "MetalFX frame interpolation",
+   "zh": "MetalFX 插帧",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "系统框架，没单独查",
+   "note": "Apple framework, not checked on its own"
+  },
+  {
+   "family": 5,
+   "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
+   "zh": "顶点格式 RGB9E5、RG11B10",
+   "state": "missing",
+   "evidence": [
+    "absent:FloatRG11B10"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Array of textures (write)",
+   "zh": "纹理数组写入",
+   "state": "code",
+   "evidence": [
+    "shader:6_array_tex_write"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Argument buffers tier 2",
+   "zh": "参数缓冲 2 级",
+   "state": "tested",
+   "evidence": [
+    "test:test_argument_encoder_tier2_encoding"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Quad-scoped ballot operation",
+   "zh": "四像素组投票",
+   "state": "code",
+   "evidence": [
+    "shader:6_quad_ballot"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "SIMD-scoped permute operations",
+   "zh": "SIMD 置换",
+   "state": "code",
+   "evidence": [
+    "answer:supportsSIMDShufflesAndBroadcast=YES",
+    "shader:6_simd_permute"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Sparse textures",
+   "zh": "稀疏纹理",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsSparseTextures=NO"
+   ],
+   "note_zh": "要改内核",
+   "note": "Needs kernel work"
+  },
+  {
+   "family": 6,
+   "name": "Variable rasterization rate",
+   "zh": "可变光栅化率",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsVariableRateRasterization=NO",
+    "refused:6_rate_map"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Vertex amplification",
+   "zh": "顶点放大",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsVertexAmplification=NO"
+   ],
+   "note_zh": "已合入开发中的 R42",
+   "note": "Merged into R42, in development"
+  },
+  {
+   "family": 6,
+   "name": "Render dynamic libraries",
+   "zh": "动态库（渲染）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsRenderDynamicLibraries=NO",
+    "test:test_preloaded_and_compile_option_libraries_link"
+   ],
+   "note_zh": "创建管线时链接，对外答不支持",
+   "note": "Linked when the pipeline is made; reported as unsupported"
+  },
+  {
+   "family": 6,
+   "name": "Compute dynamic libraries",
+   "zh": "动态库（计算）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsDynamicLibraries=NO",
+    "test:test_preloaded_and_compile_option_libraries_link"
+   ],
+   "note_zh": "创建管线时链接，对外答不支持",
+   "note": "Linked when the pipeline is made; reported as unsupported"
+  },
+  {
+   "family": 6,
+   "name": "Ray tracing in compute pipelines",
+   "zh": "光线追踪（计算）",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsRaytracing=NO",
+    "refused:6_intersector"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Ray tracing in render pipelines",
+   "zh": "光线追踪（渲染）",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsRaytracingFromRender=NO"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Texture atomics",
+   "zh": "纹理原子操作",
+   "state": "code",
+   "evidence": [
+    "shader:6_texture_atomic"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Function pointers in compute pipelines",
+   "zh": "函数指针（计算）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsFunctionPointers=NO",
+    "code:newVisibleFunctionTableWithDescriptor"
+   ],
+   "note_zh": "有代码，对外答不支持",
+   "note": "Code exists; reported as unsupported"
+  },
+  {
+   "family": 6,
+   "name": "Function pointers in render pipelines",
+   "zh": "函数指针（渲染）",
+   "state": "partial",
+   "evidence": [
+    "answer:supportsFunctionPointersFromRender=NO",
+    "code:setFragmentVisibleFunctionTable"
+   ],
+   "note_zh": "有代码，对外答不支持",
+   "note": "Code exists; reported as unsupported"
+  },
+  {
+   "family": 6,
+   "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
+   "zh": "bfloat",
+   "state": "partial",
+   "evidence": [
+    "shader:6_bfloat_scalar",
+    "refused:8_bfloat_vec"
+   ],
+   "note_zh": "单个数值能用，向量转换编译失败",
+   "note": "Scalars work, vector conversions do not compile"
+  },
+  {
+   "family": 6,
+   "name": "Global built-ins and bindings",
+   "zh": "全局内建变量和绑定",
+   "state": "unknown",
+   "evidence": [
+    "code:air\\.global_bindings"
+   ],
+   "note_zh": "编译器能读一部分，没测过",
+   "note": "The compiler reads some of it, not tested"
+  },
+  {
+   "family": 6,
+   "name": "Memory coherence for textures and buffers in shaders",
+   "zh": "一致性内存",
+   "state": "code",
+   "evidence": [
+    "shader:6_coherent"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Per-pipeline shader validation",
+   "zh": "逐管线着色器验证",
+   "state": "unknown",
+   "evidence": []
+  },
+  {
+   "family": 6,
+   "name": "Shader logging",
+   "zh": "着色器日志",
+   "state": "missing",
+   "evidence": [
+    "absent:newLogStateWithDescriptor"
+   ]
+  },
+  {
+   "family": 6,
+   "name": "Residency sets",
+   "zh": "驻留集",
+   "state": "tested",
+   "evidence": [
+    "test:test_residency_set_roundtrip"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Border color",
+   "zh": "采样边框颜色",
+   "state": "code",
+   "evidence": [
+    "answer:supportsBlackOrWhiteSamplerBorderColors=YES"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Layered rendering to multisample textures",
+   "zh": "分层多重采样渲染",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsTexture2DMultisampleArray=NO"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Quad-scoped reduction operations",
+   "zh": "四像素组归约",
+   "state": "code",
+   "evidence": [
+    "answer:supportsQuadReduction=YES",
+    "shader:7_reduction"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "SIMD-scoped reduction operations",
+   "zh": "SIMD 归约",
+   "state": "code",
+   "evidence": [
+    "answer:supportsSIMDReduction=YES",
+    "shader:7_reduction"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "SIMD-scoped matrix multiply operations",
+   "zh": "SIMD 矩阵乘",
+   "state": "partial",
+   "evidence": [
+    "shader:8_mma_loaded",
+    "refused:8_mul_plain"
+   ],
+   "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
+   "note": "x*y and accumulating from zero are refused; being changed in R42"
+  },
+  {
+   "family": 7,
+   "name": "Primitive ID",
+   "zh": "图元编号",
+   "state": "code",
+   "evidence": [
+    "shader:7_prim_id"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Barycentric coordinates",
+   "zh": "重心坐标",
+   "state": "missing",
+   "evidence": [
+    "answer:areBarycentricCoordsSupported=NO",
+    "refused:7_bary"
+   ],
+   "note_zh": "已合入开发中的 R42",
+   "note": "Merged into R42, in development"
+  },
+  {
+   "family": 7,
+   "name": "Mesh shading",
+   "zh": "网格着色器",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMeshShaders=NO"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "MetalFX temporal upscaling",
+   "zh": "MetalFX 时间放大",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "系统框架，没单独查",
+   "note": "Apple framework, not checked on its own"
+  },
+  {
+   "family": 7,
+   "name": "Floating-point atomics",
+   "zh": "浮点原子操作",
+   "state": "tested",
+   "evidence": [
+    "test:test_camera_imageblock_alignment_and_float_atomic_pipelines",
+    "shader:7_float_atomic"
+   ],
+   "note_zh": "用循环实现，较慢",
+   "note": "Built from a loop, slower"
+  },
+  {
+   "family": 7,
+   "name": "Fragment visibility count accumulation",
+   "zh": "可见像素数累加",
+   "state": "code",
+   "evidence": [
+    "code:NM_VISIBILITY_RESULT_TYPE_ACCUMULATE"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Argument tables",
+   "zh": "参数表",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4CommandQueue=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Command allocators",
+   "zh": "命令分配器",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4CommandAllocator=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Decoupled command queues and command buffers",
+   "zh": "命令队列与命令缓冲分离",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4CommandQueue=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Texture view pools",
+   "zh": "纹理视图池",
+   "state": "missing",
+   "evidence": [
+    "absent:newTextureViewPool"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Command barriers",
+   "zh": "命令屏障",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4CommandQueue=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Dedicated compilation contexts",
+   "zh": "独立编译环境",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4Compiler=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Pipeline dataset serialization",
+   "zh": "管线数据导出",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4Compiler=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Flexible render pipeline state",
+   "zh": "灵活渲染管线",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4Compiler=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Color attachment mapping",
+   "zh": "颜色附件映射",
+   "state": "missing",
+   "evidence": [
+    "absent:ColorAttachmentMap"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Machine learning encoding",
+   "zh": "机器学习编码",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4CommandQueue=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Tensors",
+   "zh": "张量",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsTensors=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Performance counter heaps",
+   "zh": "性能计数器堆",
+   "state": "missing",
+   "evidence": [
+    "answer:supportsMTL4Counters=NO"
+   ],
+   "note_zh": "Metal 4",
+   "note": "Metal 4"
+  },
+  {
+   "family": 7,
+   "name": "Acquire and release memory ordering atomics",
+   "zh": "acquire/release 原子操作",
+   "state": "unknown",
+   "evidence": [],
+   "note_zh": "测试着色器没编译成",
+   "note": "The test shader could not be built"
+  },
+  {
+   "family": 7,
+   "name": "2 x 1 and 1 x 2 block texture reads",
+   "zh": "2×1 和 1×2 块读取",
+   "state": "code",
+   "evidence": [
+    "shader:7_block_read"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Clamp to edge behavior for texture reads",
+   "zh": "读取时夹到边缘",
+   "state": "code",
+   "evidence": [
+    "shader:7_clamp_offset_read"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Integer coordinate offsets for texture reads and atomics",
+   "zh": "读取时的整数偏移",
+   "state": "code",
+   "evidence": [
+    "shader:7_clamp_offset_read"
+   ]
+  },
+  {
+   "family": 7,
+   "name": "Generic address space",
+   "zh": "通用地址空间",
+   "state": "code",
+   "evidence": [
+    "shader:7_generic_ptr"
+   ]
+  }
+ ]
+}

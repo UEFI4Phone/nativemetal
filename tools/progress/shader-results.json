@@ -1,0 +1,131 @@
+{
+ "compiler": "R41.3 (AIR compiler of the commit published as main)",
+ "date": "2026-12-31",
+ "language": "MSL 3.1 to 4.1",
+ "results": {
+  "2_argbuf": {
+   "ok": true
+  },
+  "2_bits": {
+   "ok": true
+  },
+  "2_blend": {
+   "ok": true
+  },
+  "2_depth_bias_grad": {
+   "ok": true
+  },
+  "2_dual_source": {
+   "ok": true
+  },
+  "2_simd_barrier": {
+   "ok": true
+  },
+  "2_specialize": {
+   "ok": true
+  },
+  "2_uint16_coord": {
+   "ok": true
+  },
+  "3_array_read": {
+   "ok": true
+  },
+  "3_base_vertex": {
+   "ok": true
+  },
+  "3_icb": {
+   "ok": false,
+   "error": "unsupported AIR/LLVM intrinsic: air.draw_primitives_render_command"
+  },
+  "3_int64": {
+   "ok": true
+  },
+  "3_rw_buffer": {
+   "ok": true
+  },
+  "4_cube_array_sample": {
+   "ok": true
+  },
+  "4_cube_rw": {
+   "ok": true
+  },
+  "4_imageblock_comp": {
+   "ok": true
+  },
+  "4_imageblock_frag": {
+   "ok": false,
+   "error": "unsupported AIR entry argument metadata for arg 2 (old) phase=AIR-entry kind=0 type=IB addrspace"
+  },
+  "4_quad_permute": {
+   "ok": true
+  },
+  "4_rw_texture": {
+   "ok": true
+  },
+  "5_stencil": {
+   "ok": true
+  },
+  "5_viewport_layer": {
+   "ok": true
+  },
+  "6_array_tex_write": {
+   "ok": true
+  },
+  "6_bfloat_scalar": {
+   "ok": true
+  },
+  "6_coherent": {
+   "ok": true
+  },
+  "6_intersector": {
+   "ok": false,
+   "error": "unsupported AIR entry argument metadata for arg 0 (a) phase=AIR-entry kind=0 type=acceleration_s"
+  },
+  "6_quad_ballot": {
+   "ok": true
+  },
+  "6_rate_map": {
+   "ok": false,
+   "error": "unsupported AIR/LLVM intrinsic: air.map_screen_to_physical_coordinates.v2f32.p2i8.i32"
+  },
+  "6_simd_permute": {
+   "ok": true
+  },
+  "6_texture_atomic": {
+   "ok": true
+  },
+  "7_bary": {
+   "ok": false,
+   "error": "unsupported AIR entry argument metadata for arg 2 (b) phase=AIR-entry kind=0 type=float3 addrspa"
+  },
+  "7_block_read": {
+   "ok": true
+  },
+  "7_clamp_offset_read": {
+   "ok": true
+  },
+  "7_float_atomic": {
+   "ok": true
+  },
+  "7_generic_ptr": {
+   "ok": true
+  },
+  "7_prim_id": {
+   "ok": true
+  },
+  "7_reduction": {
+   "ok": true
+  },
+  "8_bfloat_vec": {
+   "ok": false,
+   "error": "unsupported BF16 intrinsic: air.convert.f.v4f32.f.v4bf16"
+  },
+  "8_mma_loaded": {
+   "ok": true
+  },
+  "8_mul_plain": {
+   "ok": false,
+   "error": "unsupported AIR/LLVM intrinsic: air.simdgroup_matrix_8x8_multiply_accumulate.v64f32.v64f32.v64f3"
+  }
+ }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NativeMetal progress</title>
+<!-- Written by tools/progress.py. Change tools/progress/page.html or features.json, not this file. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f7f6; --box: #ffffff; --line: #dfe2df; --ink: #191919; --soft: #5c625c;
+  --tested: #0a7a1c; --code: #5cc46c; --partial: #e09a00; --partial-2: #f8e3b4; --missing: #d3d7d3; --edge: #8b918b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111311; --box: #191919; --line: #2e322e; --ink: #efefef; --soft: #a2a8a2;
+    --tested: #2fc146; --code: #2f6b38; --partial: #d99a10; --partial-2: #4a3a12; --missing: #3a3e3a; --edge: #7b827b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+html[lang="en"] [lang="zh"], html[lang="zh"] [lang="en"] { display: none; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 21px; line-height: 1.3; margin: 48px 0 4px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+h2 b { font-variant-numeric: tabular-nums; }
+p { margin: 8px 0; max-width: 74ch; }
+.soft { color: var(--soft); }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--tested); outline-offset: 2px; }
+a { color: inherit; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0; margin: 14px 0; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.c { display: inline-block; flex: none; width: 13px; height: 13px; border-radius: 2px; }
+.tested { background: var(--tested); }
+.code { background: var(--code); }
+.partial { background: linear-gradient(135deg, var(--partial) 50%, var(--partial-2) 50%); }
+.missing { background: var(--missing); }
+.unknown { background: none; border: 1px dashed var(--edge); }
+.map { display: flex; flex-wrap: wrap; gap: 8px; }
+.map section { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 10px; }
+.map h4 { font-size: 12px; line-height: 1.3; font-weight: 600; margin: 0; }
+.map p { font-size: 12px; line-height: 1.3; color: var(--soft); margin: 0 0 7px; font-variant-numeric: tabular-nums; }
+.cells { display: flex; flex-wrap: wrap; gap: 2px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.features h4 { font-size: 15px; }
+.features p { font-size: 13px; }
+.features .c { width: 26px; height: 26px; border-radius: 3px; }
+.methods section { --basis: calc(var(--w) * 13px + 22px); flex: 1 1 var(--basis); max-width: calc(var(--basis) * 1.7); }
+.methods .c { width: 11px; height: 11px; }
+.cells .c:hover { outline: 2px solid var(--ink); outline-offset: 0; }
+#tip { position: fixed; z-index: 2; pointer-events: none; max-width: min(340px, calc(100vw - 24px)); background: var(--box); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+#tip[hidden] { display: none; }
+#tip span { display: block; color: var(--soft); }
+details { margin-top: 14px; }
+summary { cursor: pointer; font-size: 15px; }
+.scroll { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; font-size: 14px; background: var(--box); width: 100%; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, .list th, .list td { text-align: left; }
+.list th, .list td { white-space: normal; vertical-align: top; }
+.list th { min-width: 210px; } .list td:last-child { min-width: 200px; }
+tbody th { font-weight: 500; }
+.s .c { margin-right: 7px; vertical-align: -1px; }
+@media (forced-colors: active) { .c { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span lang="en">NativeMetal progress</span><span lang="zh">NativeMetal 进度</span></h1>
+  <button id="lang" type="button"></button>
+</header>
+<p lang="en">A Metal driver for the Adreno 840, made for the Lenovo Legion Y700 Gen5. Version {{DRIVER}}, {{DATE}}. A script counts the numbers from the source; the evidence for every square is checked each time.</p>
+<p lang="zh">给 Adreno 840 写的 Metal 驱动，用在联想拯救者 Y700 五代上。版本 {{DRIVER}}，{{DATE}}。数字由脚本从源码里统计，每个方块的依据每次都会重新核对。</p>
+
+<h2><span lang="en">Metal features</span><span lang="zh">Metal 功能</span>: <b>{{F_PCT}}</b> ({{F_N}} / {{F_T}})</h2>
+<p class="soft" lang="en">Everything in Apple's feature table from Apple2 to Apple7. Green means that the code is there. {{F_TESTED}} of these features have a test, which runs on a Mac without the GPU, so green is not yet proof on the tablet. The driver reports Apple1 to Apple3 to apps.</p>
+<p class="soft" lang="zh">苹果功能表里 Apple2 到 Apple7 的全部功能。绿色表示代码已经有了。其中 {{F_TESTED}} 项有测试，测试在 Mac 上运行，不经过这块 GPU，所以绿色还不等于平板上验证过。驱动对应用只报告 Apple1 到 Apple3。</p>
+{{F_MAP}}
+<details><summary><span lang="en">All features as a list</span><span lang="zh">全部功能列表</span></summary>{{F_LIST}}</details>
+<details><summary><span lang="en">Numbers by family</span><span lang="zh">按级别统计</span></summary>{{F_TABLE}}</details>
+
+<h2><span lang="en">Metal methods</span><span lang="zh">Metal 接口</span>: <b>{{M_PCT}}</b> ({{M_N}} / {{M_T}})</h2>
+<p class="soft" lang="en">Every method of the public Metal protocols in the {{SDK}} SDK, Metal 4 included. A placeholder accepts the call and does nothing; for debug marks that is enough, for tile shaders it is not. Some of the missing device methods are answered by the system's own base class.</p>
+<p class="soft" lang="zh">{{SDK}} SDK 里 Metal 公开接口的全部方法，包括 Metal 4。空函数会接受调用但什么都不做：对调试标记来说够用，对 tile 着色器就不行。缺少的设备方法里，有一部分由系统自带的基类回答。</p>
+{{M_MAP}}
+<details><summary><span lang="en">Numbers by protocol</span><span lang="zh">按接口统计</span></summary>{{M_TABLE}}</details>
+
+<p class="soft" style="margin-top:40px"><a href="progress.json">progress.json</a></p>
+</main>
+<div id="tip" role="status" hidden></div>
+<script>
+const root = document.documentElement, tip = document.getElementById('tip'), button = document.getElementById('lang');
+const names = {
+  en: { tested: 'Has a test', code: 'In the code', partial: 'Partly', missing: 'Missing', unknown: 'Not checked' },
+  zh: { tested: '有测试', code: '已有代码', partial: '部分可用', missing: '没有', unknown: '没查' },
+};
+const placeholder = { en: 'Placeholder', zh: '空函数' };
+function setLanguage(l) {
+  root.lang = l;
+  button.textContent = l === 'zh' ? 'English' : '中文';
+  document.title = l === 'zh' ? 'NativeMetal 进度' : 'NativeMetal progress';
+}
+setLanguage((navigator.language || 'en').startsWith('zh') ? 'zh' : 'en');
+button.onclick = () => setLanguage(root.lang === 'zh' ? 'en' : 'zh');
+
+function show(e) {
+  const c = e.target.closest('.cells .c');
+  if (!c) { tip.hidden = true; return; }
+  const l = root.lang, d = c.dataset, state = c.classList[1], method = c.closest('.methods');
+  const second = document.createElement('span');
+  const note = l === 'zh' ? d.c : d.e;
+  second.textContent = (method && state === 'partial' ? placeholder[l] : names[l][state]) + (note ? (l === 'zh' ? '：' : ': ') + note : '');
+  tip.replaceChildren(l === 'zh' && d.z ? d.z : d.n, second);
+  tip.hidden = false;
+  const r = c.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+  tip.style.top = (r.bottom + h + 12 > innerHeight ? r.top - h - 8 : r.bottom + 8) + 'px';
+}
+addEventListener('pointerover', show);
+addEventListener('pointerdown', show);
+addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+</script>
+</body>
+</html>
