@@ -70,7 +70,7 @@ static constexpr NSUInteger kNmTessLeast = 32u << 20, kNmTessMost = 256u << 20;
 @public
     NMV2Buffer *_factors;
     NSUInteger _offset, _instanceStride;
-    float _scale;
+    float _scale;  // 0 until it is set, as on Apple's GPUs: a pipeline that uses the scale draws nothing then
     NMV2CmdSegment *_segment;  // the kernels of this pass
 }
 @end
@@ -313,7 +313,7 @@ static void nm_v2_draw_patches(NMV2RenderCommandEncoder *enc, const NMV2PatchDra
     p.controlPointIndexed = d.controlPointIndex != nil;
     p.patchIndexed = d.patchIndex != nil;
     p.instanceStride = (uint32_t)pass->_instanceStride;
-    p.scale = t->_scaled ? pass->_scale : 1.0f;
+    p.scale = t->_scaled ? (float)(__fp16)pass->_scale : 1.0f;  // Apple's GPUs keep the scale as a half
     NSUInteger controlPointOffset = d.controlPointIndexOffset;
     if (t->_indexType == MTLTessellationControlPointIndexTypeUInt16) {  // the shader reads words
         p.firstControlPoint = (uint32_t)(controlPointOffset >> 1) & 1u;
@@ -408,10 +408,7 @@ static void nm_v2_draw_patches(NMV2RenderCommandEncoder *enc, const NMV2PatchDra
 @end
 @implementation NMV2RenderCommandEncoder (NMTessellation)
 - (NMV2TessPass *)_tessPass {
-    if (!_tess) {
-        _tess = [[NMV2TessPass alloc] init];
-        _tess->_scale = 1.0f;
-    }
+    if (!_tess) _tess = [[NMV2TessPass alloc] init];
     return _tess;
 }
 - (void)setTessellationFactorBuffer:(id<MTLBuffer>)buffer offset:(NSUInteger)offset instanceStride:(NSUInteger)instanceStride {

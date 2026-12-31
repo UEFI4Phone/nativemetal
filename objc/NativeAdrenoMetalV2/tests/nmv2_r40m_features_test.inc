@@ -913,8 +913,6 @@ static void test_baldur_r40m_counters(id<MTLDevice> dev) {
             else if (d.op != 0x3e) out.push_back(200);
             else out.push_back((int)(((d.body[1] | (uint64_t)d.body[2] << 32) - va) / 8));
         }
-        for (int v : out) fprintf(stderr, "%d ", v);
-        fprintf(stderr, "<- order\n");
         return out;
     };
     const std::vector<int> render = {0, 2, 100, 1, 3}, compute = {4, 200, 6, 200, 5}, blit = {1, 7, 2};
@@ -1678,6 +1676,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
     const uint32_t some[5] = {0, 1, 1, 0, 0};
     id<MTLBuffer> args = [dev newBufferWithBytes:some length:20 options:0];
     std::set<uint64_t> rooms;
+    int full = 0;
     for (int round = 0; round < 6; ++round) {
         @autoreleasepool {
             id<MTLCommandBuffer> cb = [queues[0] commandBuffer];
@@ -1696,14 +1695,19 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         assert(list.size() == 200u);
         std::set<uint64_t> here;
         std::set<uint64_t> headers;
+        size_t readable = 0;
         for (size_t i = 4; i < 200; i += 5) {
+            const uint64_t set = ((uint64_t)(list[i].reg(0xa9e9) & 0x1ffffu) << 32 | list[i].reg(0xa9e8)) & ~63ull;
+            if (!nm_v2_host_test_transient_ptr(dev, set, nullptr, nullptr)) continue;  // in a full arena chunk
+            ++readable;
             here.insert(sim.bound(list[i], 0xa9e8, 6));
             headers.insert(sim.bound(list[i], 0xa9e8, 5));
         }
-        assert(here.size() == 2u && headers.size() == 40u);
+        assert(readable && here.size() <= 2u && headers.size() == readable && (readable < 40u || here.size() == 2u));
+        full += readable == 40u;
         rooms.insert(here.begin(), here.end());
     }
-    assert(rooms.size() <= 6u);
+    assert(full && rooms.size() <= 6u);
 
     // What cannot work is an error, not a wrong picture.
     const auto fails = [&](void (^body)(id<MTLRenderCommandEncoder>)) {
