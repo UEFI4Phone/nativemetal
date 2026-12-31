@@ -199,10 +199,10 @@ def gpu_page(gpu, gpus, data):
         body.append(both("Runs on the %s, with driver %s." % (device["en"], device["driver"]),
                          "真机：%s，驱动版本 %s。" % (device["zh"], device["driver"]), "p"))
     if gpu["state"] == "untested":
-        body.append(both("The driver accepts this GPU and runs the same code as on the Adreno %s. If you have one, %s, also when "
-                         "everything works." % (reference["name"], link(REPOSITORY + "/issues/new/choose", "tell us how it goes")),
-                         "驱动接受这个型号，跑的是和 Adreno %s 同一套代码。如果你手里有，%s，正常也请说一声。" % (
-                             reference["name"], link(REPOSITORY + "/issues/new/choose", "告诉我们结果")), "p"))
+        body.append(both("This GPU uses the same code as the Adreno %s. If you have a device with it, please %s." % (
+                             reference["name"], link(REPOSITORY + "/issues/new/choose", "tell us how it goes")),
+                         "这个 GPU 和 Adreno %s 使用同一套代码。如果你有这个 GPU 的设备，欢迎%s。" % (
+                             reference["name"], link(REPOSITORY + "/issues/new/choose", "告诉我们测试结果")), "p"))
     body.append("</div></div>")
 
     if gpu["state"] in ("elsewhere", "distant"):
@@ -217,7 +217,7 @@ def gpu_page(gpu, gpus, data):
                              "本仓库生成的是第 7 代和第 8 代的命令。第 %d 代的这一部分要单独写。" % gpu["generation"], "p"))
         body.append(values_table(gpu, reference))
         body.append(both("The values come from Mesa. %s lists the steps." % link("contribute.html#adding-a-gpu", "Adding a GPU"),
-                         "数值来自 Mesa。具体步骤见%s。" % link("contribute.html#加一个-gpu", "加一个 GPU"), "p"))
+                         "数值来自 Mesa。具体步骤见%s。" % link("contribute.html#移植新的-gpu", "移植新的 GPU"), "p"))
     else:
         features = data["gpus"][gpu["name"]]
         body.append("<h2>%s <span>%d / %d</span></h2>" % (

@@ -46,7 +46,7 @@ The code that hands the commands to the kernel driver is in `rust/backend-xnu-ad
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem, add a GPU, and write and submit code.
+If you want to bring NativeMetal to your Adreno device, or if you ran into a problem, please see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 These tests need no GPU, so passing them does not prove that a device is fine:
 

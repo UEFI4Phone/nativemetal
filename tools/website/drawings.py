@@ -151,8 +151,8 @@ def progress_picture(title, features, states, language, theme):
         words = "%s %d" % (names[language == "zh"], features["count"][state])
         body.append(square(x, 170, 14, state, colours))
         body.append(text(x + 21, 182, words, 13, colours["soft"]))
-        x += 21 + sum(13 if ord(c) > 0x2e80 else 6.9 for c in words) + 24
-    return picture(max(width, round(x)), 192, theme, title, body)
+        x += 45 + sum(130 if ord(c) > 0x2e80 else 69 for c in words) // 10
+    return picture(max(width, x), 192, theme, title, body)
 
 
 STEPS = {

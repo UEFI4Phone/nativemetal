@@ -46,7 +46,7 @@ Adreno 840 上的 Metal 功能，一个方块是苹果功能表里的一项：
 
 ## 参与开发
 
-[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md) 讲怎么报告问题、怎么加一个 GPU、怎么写和提交代码。
+如果你想把 NativeMetal 移植到你的 Adreno 设备上，或者遇到了问题，请看 [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)。
 
 这些测试不需要 GPU，通过了也不代表真机上没问题：
 

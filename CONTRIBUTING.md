@@ -2,15 +2,17 @@
 
 [中文](CONTRIBUTING.zh.md)
 
-Most of us own one device, but the code has to run on every Adreno. So the rules here look after two things: a change must not break a GPU that you do not have, and someone new must be able to read the code and dare to change it.
+If you want to bring NativeMetal to your Adreno device, this page has the details.
 
 ## Reporting a problem
 
-Pick a form under [Issues](https://github.com/UEFI4Phone/nativemetal/issues/new/choose). Three things help most: the GPU, the system version, and the log from when it went wrong. Steps that show the problem every time are worth more than a long description.
+If you run into a problem while using or porting the driver, please look under [Issues](https://github.com/UEFI4Phone/nativemetal/issues) first to see whether it is already there. If it is not, you can [pick a form](https://github.com/UEFI4Phone/nativemetal/issues/new/choose) and open a new one. Please give the GPU, the system version, the log from when it went wrong and steps that show the problem every time, and describe what you see in detail.
 
-If you have a 740 or a 750, tell us when it works, too. This version has not run on either of them yet.
+You are also welcome to tell us how other GPUs do. It helps us keep the list of supported GPUs up to date.
 
 ## Adding a GPU
+
+If your GPU is not supported yet, you can add it like this:
 
 1. Fill in its values in `schema/gpus.json`, taken from Mesa's `freedreno_devices.py`, and run `python3 tools/gpus.py`.
 2. Let the driver accept it: `is_supported_adreno_chip` in `schema/rust/src/resource.rs` and `nm_air_compiler_create` in `cpp/air-to-nir/src/air_to_nir_cabi.cpp`.
@@ -23,7 +25,7 @@ If the code comes from a project that already has the port, keep its authors' co
 
 ## One code base, many GPUs
 
-GPUs differ in three ways, and each way has its own form in the code. Decide which one you have before you start.
+We want one code base for all GPUs. They differ in three ways, and each has its own form in the code, so please check first which one you have.
 
 **A different value**, such as the size of tile memory, an alignment, or the number of registers. The value goes into `schema/gpus.json` and the code reads it from the table.
 
@@ -53,7 +55,7 @@ Three more rules hold for every change:
 - **A change for one GPU leaves the commands of the others alone.** `tools/run_cpp_tests.py` builds the same scenes for every GPU, compares the commands with the last ones, and names each GPU and test that differs. If you meant to change a shared part, update the file with `--update-streams` and explain why every GPU should change.
 - **If it did not run on a device, say so.** The tests on a computer show that the commands are the same as before. They do not show that the picture is right.
 
-More than three hundred lines of old code still ask for the model. There is no need to hunt them down; when you change a function, convert the ones in it. `tools/check_rules.py` counts them, and the number may only go down.
+More than three hundred lines of old code still ask for the model. You do not have to go through them; when you change a function, please convert the ones in it. `tools/check_rules.py` counts them, and the number may only go down.
 
 ## Different system versions
 
@@ -95,7 +97,7 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 
 **A switch has an end date.** The code already reads more than four hundred environment variables. For a new one, write down the default, why it exists, and when it goes. If it was for finding one bug, delete it when the bug is found.
 
-**Whoever submits AI-written code answers for it.** Read every line first and be able to say why it is there. The usual faults: null checks and fallbacks everywhere, a second copy of a function that exists, comments that read the code aloud, and "verified" on something that never ran. Such a pull request is sent back.
+**You can use AI to write code, but please read and understand every line yourself first.** Watch for these: checks and fallbacks that nothing needs, a second copy of a function that exists, comments that repeat the code, and "verified" on something that never ran. If we find them, we will ask you to change the pull request.
 
 A tool takes care of the format: four spaces, 120 columns. `python3 tools/format.py` touches only the lines you changed. Code and comments are in English; pull requests and issues can be in English or Chinese.
 
