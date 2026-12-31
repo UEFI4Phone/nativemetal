@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/scripts/baldur_volume.h
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,21 @@
 +// SPDX-License-Identifier: BSD-2-Clause-Patent
 +#pragma once
 +#include "wuji_goodix_proto.h"
@@ -10,8 +10,12 @@
 +static inline uint8_t map(uint8_t raw, bool &swap, int orientation) {
 +    const uint8_t keys = raw & mask;
 +    if (!keys) {
++        /* iPadOS swaps the volume keys itself (SBVolumeButtonEventMapper). It takes this
++         * 760x1216 pt screen for an iPad mini, whose keys are on the top edge, so it swaps
++         * upside-down portrait and landscape-right. Our keys are on the right edge: the two
++         * landscape directions are exactly where its answer is wrong. */
 +        swap = orientation == WUJI_ORIENT_LANDSCAPE_LEFT ||
-+               orientation == WUJI_ORIENT_PORTRAIT_UPSIDE_DOWN;
++               orientation == WUJI_ORIENT_LANDSCAPE_RIGHT;
 +    } else if (swap && keys != mask) {
 +        raw ^= mask;
 +    }
@@ -50,17 +54,40 @@
  		if (btnHid) {
 --- /dev/null
 +++ b/tests/test_baldur_volume.cpp
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,56 @@
 +// SPDX-License-Identifier: BSD-2-Clause-Patent
 +#include "baldur_volume.h"
 +#include <cassert>
 +#include <cstdio>
++#include <initializer_list>
++// What iPadOS 27.0.1 (24A446) does with the key afterwards, read from SpringBoard:
++// UI direction 1 portrait, 2 upside down, 3 landscape right (home side right), 4 landscape left.
++static bool ipados_swaps(int ui) { return ui==2||ui==4; }   // screen type 104: keys on the top edge
++static void whole_path() {
++ constexpr auto up=WUJI_BTN_VOL_UP,down=WUJI_BTN_VOL_DOWN;  // up = GPIO 101, the key nearer the top in portrait
++ const struct {int ori,ui;uint8_t plus;const char *where;} hold[]={
++  {WUJI_ORIENT_PORTRAIT,1,up,"portrait: upper key is plus"},
++  {WUJI_ORIENT_LANDSCAPE_LEFT,3,down,"keys on top: right key is plus"},
++  {WUJI_ORIENT_PORTRAIT_UPSIDE_DOWN,2,down,"upside down: upper key is plus"},
++  {WUJI_ORIENT_LANDSCAPE_RIGHT,4,up,"keys at the bottom: right key is plus"}};
++ int bad=0;
++ for(auto &h:hold)for(uint8_t key:{up,down}){
++  bool swap=false;
++  baldur_volume::map(0,swap,h.ori);
++  uint8_t sent=baldur_volume::map(key,swap,WUJI_ORIENT_DISABLED);
++  if(ipados_swaps(h.ui))sent^=baldur_volume::mask;
++  const bool ok=(sent==up)==(key==h.plus);
++  if(!ok){printf("WRONG %s\n",h.where);++bad;}
++ }
++ assert(!bad);
++}
 +int main() {
++ whole_path();
 + constexpr auto up=WUJI_BTN_VOL_UP,down=WUJI_BTN_VOL_DOWN,power=WUJI_BTN_POWER;
 + for(int ori=-1;ori<=4;++ori)for(unsigned k=0;k<8;++k){
 +  bool swap=false;
 +  assert(baldur_volume::map(0,swap,ori)==0);
-+  const bool reversed=ori==1||ori==2;
++  const bool reversed=ori==1||ori==3;
 +  assert(swap==reversed);
 +  unsigned expected=k&power;
 +  if(k&up)expected|=reversed?down:up;
@@ -78,9 +105,9 @@
 +  const bool changed=wuji_btn_debouncer_update(&d,raw,&out);
 +  assert(changed==(expected>=0));if(changed)assert(out==expected);
 + };
-+ press(0,1,-1);press(up,1,-1);press(up,3,down);press(up,0,-1);
++ press(0,1,-1);press(up,1,-1);press(up,2,down);press(up,0,-1);
 + press(up|down,0,-1);press(up|down,0,WUJI_BTN_HOME);
 + press(down,0,-1);press(down,0,up);
-+ press(0,3,-1);press(0,3,0);press(down,3,-1);press(down,3,down);
-+ puts("PASS orientation, power, hold-through-rotation, chord, debounce and release");
++ press(0,2,-1);press(0,2,0);press(down,2,-1);press(down,2,down);
++ puts("PASS all four directions together with iPadOS, orientation, power, hold-through-rotation, chord, debounce and release");
 +}
