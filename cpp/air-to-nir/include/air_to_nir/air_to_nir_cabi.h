@@ -139,6 +139,24 @@ typedef enum NmAirFuncConstType {
 #define NM_AIR_FC_TYPE_COMPONENTS(t) \
     ((((uint32_t)(t) >> 8) & 0xFFu) ? (((uint32_t)(t) >> 8) & 0xFFu) : 1u)
 
+/* Layout of [[stage_in]] that the vertex fetch hardware does not read (air_stage_fetch.inc), passed as
+ * function constants with these reserved indices so that every cache key covers it. */
+#define NM_AIR_FC_FETCH_ATTRIBUTE 0xFFFE0000u /* + attribute index, NmAirFetchAttribute */
+#define NM_AIR_FC_FETCH_SETUP     0xFFFE0040u /* NmAirFetchSetup */
+typedef struct NmAirFetchAttribute {
+    uint8_t  format;    /* MTLVertexFormat, MTLAttributeFormat */
+    uint8_t  buffer;    /* [[buffer(n)]] */
+    uint8_t  step;      /* MTLVertexStepFunction, MTLStepFunction */
+    uint8_t  reserved;
+    uint32_t offset, stride, step_rate;
+} NmAirFetchAttribute;
+typedef struct NmAirFetchSetup {
+    uint8_t index_buffer;  /* indexes of threads or control points; 0xff: none */
+    uint8_t index_type;    /* 0 none, 1 16-bit, 2 32-bit */
+    uint8_t point_buffer;  /* post-tessellation: what NMTessellate.metal wrote; 0xff: not such a function */
+    uint8_t region_buffer; /* compute: MTLStageInRegionIndirectArguments; 0xff: none */
+} NmAirFetchSetup;
+
 typedef struct NmAirFuncConstValue {
     uint32_t index;
     uint32_t type;    /* NM_AIR_FC_MAKE_TYPE(NmAirFuncConstType, 1..4) */
@@ -467,6 +485,7 @@ typedef struct NmAirFunctionDesc {
     uint32_t lang_minor;
     uint64_t bitcode_size;
     uint8_t  sha256[32];
+    uint8_t  patch;         /* post-tessellation: MTLPatchType, control points << 2 (six bits, signed); else 0 */
 } NmAirFunctionDesc;
 
 NmAirStatus nm_air_compiler_create(uint32_t chip_id, NmAirCompiler **out_compiler);
@@ -490,15 +509,16 @@ NmAirStatus nm_air_metallib_list_function_constants(const uint8_t *metallib_byte
                                                     uint32_t *out_count);
 void        nm_air_metallib_free_function_constants(NmAirFuncConstInfo *fcs);
 
-/* The [[attribute(N)]] inputs of a vertex function, for -[MTLFunction vertexAttributes] and
+/* The [[attribute(N)]] inputs of a vertex function or kernel, for -[MTLFunction vertexAttributes] and
  * -[MTLFunction stageInputAttributes]. Metadata only. As Metal reports them: an unused attribute is
  * listed with active == 0; one whose function constant is false is left out once constants are given.
- * Other stages and vertex functions without attributes give count 0. */
+ * Fragment functions, and functions without attributes, give count 0. */
 typedef struct NmAirVertexAttribute {
     char     name[128];
     uint32_t index;              /* [[attribute(N)]] */
     uint32_t data_type;          /* MTLDataType */
     uint32_t active;
+    uint32_t patch;              /* 1 per patch, 2 per control point, else 0 */
 } NmAirVertexAttribute;
 
 NmAirStatus nm_air_metallib_list_vertex_attributes(const uint8_t *metallib_bytes,

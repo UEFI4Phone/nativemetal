@@ -676,6 +676,9 @@ struct DeviceInner {
     /// Host-mock test inspection buffer holding the most recently committed frozen CommandBatch.
     #[cfg(any(test, feature = "host-mock"))]
     last_frozen_batch_bytes: Vec<u8>,
+    /// The one committed before it.
+    #[cfg(any(test, feature = "host-mock"))]
+    previous_frozen_batch_bytes: Vec<u8>,
     #[cfg(any(test, feature = "host-mock"))]
     last_frozen_as_gen: u64,
 }
@@ -2094,6 +2097,8 @@ fn device_create_with_backend(backend: XnuAdrenoBackend<ActiveTransport>) -> *mu
             lease_ancestors_scratch: Vec::with_capacity(128),
             #[cfg(any(test, feature = "host-mock"))]
             last_frozen_batch_bytes: Vec::new(),
+            #[cfg(any(test, feature = "host-mock"))]
+            previous_frozen_batch_bytes: Vec::new(),
             #[cfg(any(test, feature = "host-mock"))]
             last_frozen_as_gen: 0,
         }),
@@ -14048,6 +14053,8 @@ fn batch_commit_impl(
             .saturating_add(frozen.telemetry.cache_clean_bytes);
         #[cfg(any(test, feature = "host-mock"))]
         {
+            let g = &mut *g;
+            core::mem::swap(&mut g.last_frozen_batch_bytes, &mut g.previous_frozen_batch_bytes);
             g.last_frozen_batch_bytes.clear();
             g.last_frozen_batch_bytes.extend_from_slice(&frozen.batch_bytes);
             g.last_frozen_as_gen = as_gen;
@@ -14375,6 +14382,15 @@ fn batch_commit_impl(
         }
         NM_V2_OK
     })
+}
+
+/// Exchanges the last two frozen batches, for nm_v2_host_test_copy_last_frozen_batch.
+#[cfg(any(test, feature = "host-mock"))]
+#[unsafe(no_mangle)]
+pub extern "C" fn nm_v2_host_test_swap_frozen_batches(dev: *mut NmV2Device) {
+    let mut g = unsafe { &*dev }.inner.lock().unwrap();
+    let g = &mut *g;
+    core::mem::swap(&mut g.last_frozen_batch_bytes, &mut g.previous_frozen_batch_bytes);
 }
 
 #[cfg(any(test, feature = "host-mock"))]

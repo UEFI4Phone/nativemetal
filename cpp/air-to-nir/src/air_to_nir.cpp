@@ -3678,13 +3678,13 @@ private:
                 av.ssa = cast_sysval_to_type(nir_load_vertex_id(&b_), tid);
                 break;
             case AirArgKind::InstanceId:
-                av.ssa = cast_sysval_to_type(nir_load_instance_id(&b_), tid);
+                av.ssa = cast_sysval_to_type(is_patch_function() ? patch_point(3u) : nir_load_instance_id(&b_), tid);
                 break;
             case AirArgKind::BaseVertex:
                 av.ssa = cast_sysval_to_type(nir_load_base_vertex(&b_), tid);
                 break;
             case AirArgKind::BaseInstance:
-                av.ssa = cast_sysval_to_type(nir_load_base_instance(&b_), tid);
+                av.ssa = cast_sysval_to_type(is_patch_function() ? patch_header(1u) : nir_load_base_instance(&b_), tid);
                 break;
             case AirArgKind::AmplificationId:
                 if (entry_.stage == AirStage::Compute) {
@@ -3914,6 +3914,28 @@ private:
                 nir_def *uniform_grid = nir_imul(&b_, nwg, wgs);
                 nir_def *grid_sz = nir_bcsel(&b_, nir_ine_imm(&b_, bg, 0), bg, uniform_grid);
                 av.ssa = cast_sysval_to_type(grid_sz, tid);
+                break;
+            }
+            case AirArgKind::GridOrigin:
+            case AirArgKind::StageInSize:
+                av.ssa = cast_sysval_to_type(fetch_region(arg.kind == AirArgKind::StageInSize), tid);
+                break;
+            case AirArgKind::PatchPosition:
+            case AirArgKind::PatchId: {
+                nir_def *id = patch_point(2u);
+                if (!id) return fail(NM_AIR_ERR_MISSING_LINKED_FUNCTION, "post-tessellation function needs its pipeline's state");
+                if (arg.kind == AirArgKind::PatchId) {
+                    av.ssa = cast_sysval_to_type(id, tid);
+                    break;
+                }
+                // (u, v) of a quad; barycentric (u, v, 1 - u - v) of a triangle
+                uint32_t nc = 2, bs = 32;
+                bool fp = true;
+                get_vec_info(tid, nc, bs, fp);
+                nir_def *c[3] = {patch_point(0u), patch_point(1u), nullptr};
+                c[2] = nir_fsub(&b_, nir_fsub_imm(&b_, 1.0, c[0]), c[1]);
+                av.ssa = nir_vec(&b_, c, std::min(nc, 3u));
+                if (bs == 16u) av.ssa = nir_f2f16(&b_, av.ssa);
                 break;
             }
             case AirArgKind::VertexInput: {
@@ -4229,6 +4251,7 @@ private:
         }
 
         reset_compact_slot_allocator(can_compact_bindless_slots());
+        reserve_fetch_slots();
 
         struct ResolvedEntryArg {
             AirArgMeta arg;
@@ -4294,6 +4317,7 @@ private:
                     pass = (arg.kind == AirArgKind::Sampler) ? 1u : 2u;
                 }
             }
+            if (is_fetched_arg(arg.kind)) pass = 3u;
             resolved_args.push_back(ResolvedEntryArg{std::move(arg), vid, tid, pass});
         }
         // Pass 0: buffers/argbufs/VFTs/stage I/O/resource arrays (preserves exact varying/attr indices
@@ -4348,8 +4372,13 @@ private:
                 vals[ra.vid] = std::move(av);
             }
         }
+        for (const auto &ra : resolved_args) {
+            if (ra.pass == 3u && !bind_fetched_arg(ra.arg, ra.tid, vals[ra.vid])) return false;
+        }
         return true;
     }
+
+#include "air_stage_fetch.inc"
 
     AirVal make_zero_val(uint32_t tid) {
         if (!bf16_lowering_enabled() && type_uses_bfloat(tid)) {
@@ -7833,6 +7862,7 @@ private:
             return true;
         }
 
+#include "air_texture_extra.inc"
         return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, "unsupported texture intrinsic: " + name);
     }
 
@@ -8263,6 +8293,7 @@ private:
             starts_with(name, "air.atomic_exchange_explicit_texture_") ||
             starts_with(name, "air.atomic_compare_exchange_weak_explicit_texture_") ||
             starts_with(name, "air.gather_") ||
+            starts_with(name, "air.calculate_clamped_lod_") || starts_with(name, "air.calculate_unclamped_lod_") ||
             starts_with(name, "air.get_width_texture_") || starts_with(name, "air.get_width_depth_") ||
             starts_with(name, "air.get_height_texture_") || starts_with(name, "air.get_height_depth_") ||
             starts_with(name, "air.get_depth_texture_") ||
@@ -8955,18 +8986,18 @@ private:
             return true;
         }
         // Saturating integer add / sub (LLVM + AIR)
-        if ((starts_with(op, "llvm.usub.sat.") || starts_with(op, "air.subsat.u.")) && a0() && a1()) {
+        if ((starts_with(op, "llvm.usub.sat.") || starts_with(op, "air.subsat.u.") || starts_with(op, "air.sub_sat.u.")) && a0() && a1()) {
             out.ssa = nir_isub(&b_, nir_umax(&b_, a0(), a1()), a1());
             return true;
         }
-        if ((starts_with(op, "llvm.uadd.sat.") || starts_with(op, "air.addsat.u.")) && a0() && a1()) {
+        if ((starts_with(op, "llvm.uadd.sat.") || starts_with(op, "air.addsat.u.") || starts_with(op, "air.add_sat.u.")) && a0() && a1()) {
             nir_def *a = a0(), *bv = a1();
             nir_def *sum = nir_iadd(&b_, a, bv);
             nir_def *all_ones = nir_imm_intN_t(&b_, ~uint64_t(0), a->bit_size);
             out.ssa = nir_bcsel(&b_, nir_ult(&b_, sum, a), all_ones, sum);
             return true;
         }
-        if ((starts_with(op, "llvm.sadd.sat.") || starts_with(op, "air.addsat.s.")) && a0() && a1()) {
+        if ((starts_with(op, "llvm.sadd.sat.") || starts_with(op, "air.addsat.s.") || starts_with(op, "air.add_sat.s.")) && a0() && a1()) {
             nir_def *a = a0(), *bv = a1();
             const unsigned bs = a->bit_size;
             nir_def *sum = nir_iadd(&b_, a, bv);
@@ -8979,7 +9010,7 @@ private:
             out.ssa = nir_bcsel(&b_, ovf, sat, sum);
             return true;
         }
-        if ((starts_with(op, "llvm.ssub.sat.") || starts_with(op, "air.subsat.s.")) && a0() && a1()) {
+        if ((starts_with(op, "llvm.ssub.sat.") || starts_with(op, "air.subsat.s.") || starts_with(op, "air.sub_sat.s.")) && a0() && a1()) {
             nir_def *a = a0(), *bv = a1();
             const unsigned bs = a->bit_size;
             nir_def *diff = nir_isub(&b_, a, bv);
@@ -10055,6 +10086,7 @@ private:
             return true;
         }
 
+#include "air_math_extra.inc"
         // Contract 7 strict honesty: never silently drop an unsupported intrinsic!
         return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, "unsupported AIR/LLVM intrinsic: " + name);
     }
@@ -11113,8 +11145,19 @@ private:
                         if (inst.value_id != 0) vals[inst.value_id] = std::move(sub_ret);
                         return true;
                     }
+                    if (callee->name == "air.get_num_patch_control_points" && is_patch_function()) {
+                        res.type_id = inst.type_id;
+                        res.ssa = cast_sysval_to_type(patch_header(0u), inst.type_id);
+                        if (inst.value_id != 0) vals[inst.value_id] = std::move(res);
+                        return true;
+                    }
                     if (starts_with(callee->name, "air.") || starts_with(callee->name, "llvm.")) {
                         if (!lower_intrinsic_call(callee->name, inst, cargs, res)) return false;
+                        if (inst.value_id != 0) vals[inst.value_id] = std::move(res);
+                        return true;
+                    }
+                    if (callee->name.find(".MTL_CONTROL_POINT_FN") != std::string::npos) {
+                        if (!lower_control_point_call(cargs, inst.type_id, res)) return false;
                         if (inst.value_id != 0) vals[inst.value_id] = std::move(res);
                         return true;
                     }

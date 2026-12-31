@@ -11483,6 +11483,13 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 };
                 st = writer.emit_pkt7(CP_REG_TO_MEM, pkt, 3);
                 if (st != NM_EMIT_OK) return st;
+                if (writer.is_a840() && !writer.in_pass()) {
+                    // The CP writes behind UCHE's back; a shader may read the sample next (resolveCounters:).
+                    st = writer.ensure_budget(10u, 0, 0, 0);
+                    if (st != NM_EMIT_OK) return st;
+                    st = writer.emit_a740_cp_blit_post_sync();
+                    if (st != NM_EMIT_OK) return st;
+                }
                 break;
             }
 

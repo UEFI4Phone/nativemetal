@@ -781,6 +781,7 @@ NmAirStatus nm_air_metallib_list_functions(const uint8_t *metallib_bytes,
         arr[i].lang_minor = f.lang_minor;
         arr[i].bitcode_size = f.bitcode_size;
         std::memcpy(arr[i].sha256, f.sha256, 32);
+        arr[i].patch = f.patch;
     }
 
     *out_funcs = arr;
@@ -1999,7 +2000,8 @@ NmAirStatus nm_air_metallib_list_vertex_attributes(const uint8_t *metallib_bytes
     const nm::air::AirEntryPointMeta *entry = nullptr;
     const NmAirStatus pst = parse_metallib_entry(metallib_bytes, metallib_size, function_name, mod, entry);
     if (pst != NM_AIR_OK) return pst;
-    if (entry->stage != nm::air::AirStage::Vertex) return NM_AIR_OK;
+    using nm::air::AirArgKind;
+    if (entry->stage != nm::air::AirStage::Vertex && entry->stage != nm::air::AirStage::Compute) return NM_AIR_OK;
 
     std::unordered_map<uint32_t, NmAirFuncConstValue> fc_map;
     for (uint32_t i = 0; i < func_constant_count; ++i) {
@@ -2010,24 +2012,32 @@ NmAirStatus nm_air_metallib_list_vertex_attributes(const uint8_t *metallib_bytes
 
     std::vector<NmAirVertexAttribute> attrs;
     uint32_t next = 0;
-    for (const auto &a : entry->inputs) {
-        if (a.kind != nm::air::AirArgKind::VertexInput) continue;
+    const auto add = [&](const nm::air::AirArgMeta &a, uint32_t patch) {
         NmAirVertexAttribute va{};
+        va.patch = patch;
         // The same location the compiler gives the input (AirArgKind::VertexInput in air_to_nir.cpp).
         va.index = a.has_location_index ? a.location_index : next;
         (void)eval_fc_global_u32(mod, fc_map, a.location_index_global_val_id, va.index);
         next = std::max(next, va.index + 1u);
         uint32_t pred = 1u;
         if (func_constant_count > 0 && eval_fc_predicate(mod, fc_map, a.fc_pred_global_val_id, pred) && pred == 0u) {
-            continue;
+            return;
         }
         std::snprintf(va.name, sizeof(va.name), "%s", a.arg_name.c_str());
         va.data_type = parse_mtl_data_type_name(a.type_name);
-        if (va.data_type == kMtlDataNone && afn && a.arg_index < afn->arg_type_ids.size()) {
+        if (va.data_type == kMtlDataNone && afn && patch != 2u && a.arg_index < afn->arg_type_ids.size()) {
             va.data_type = infer_mtl_data_type_from_air_type(mod, afn->arg_type_ids[a.arg_index]);
         }
-        va.active = a.unused ? 0u : 1u;
+        va.active = a.unused && patch != 2u ? 0u : 1u;  // Metal calls every control point attribute active
         attrs.push_back(va);
+    };
+    const bool vertex = entry->stage == nm::air::AirStage::Vertex;
+    for (const auto &a : entry->inputs) {
+        if (a.kind == AirArgKind::VertexInput) add(a, 0u);
+        else if (a.kind == AirArgKind::StageFetch) add(a, vertex ? 1u : 0u);
+        else if (a.kind == AirArgKind::PatchControlPoints && a.control_points) {
+            for (const auto &c : *a.control_points) add(c, 2u);
+        }
     }
     bool oom = false;
     *out_attrs = dup_vec(attrs, out_count, oom);
