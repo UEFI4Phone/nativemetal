@@ -305,6 +305,7 @@ unsafe extern "C" {
         out_word_count: *mut u32,
     ) -> i32;
     fn nm_pm4_a740_profile_arm(ts_bo_va: u64, max_slots: u32);
+    fn nm_pm4_a840_shadow_completed(ticks: *const u64, slots: u32);
     fn nm_pm4_a740_profile_take(
         out_entries: *mut NmPm4PassProfileEntry,
         max_entries: u32,
@@ -14173,6 +14174,10 @@ fn batch_commit_impl(
                             if g2.backend.make_cpu_visible(ptok).is_ok() {
                                 if let Some((ptr,len))=g2.backend.bo_cpu_ptr(ptok) {
                                     if !ptr.is_null() && ptr as usize==prof_ts_cpu && len>=16384 {
+                                        // Only consume timestamps already made visible after successful retirement.
+                                        if rc == NM_V2_OK {
+                                            unsafe { nm_pm4_a840_shadow_completed(ptr as *const u64, slots); }
+                                        }
                                         fr_session.send(&mut g2,fence.value,
                                             Some((ptr as *const u64,slots,rc==NM_V2_OK)),if partial {2}else{1});
                                     }
@@ -14208,10 +14213,13 @@ fn batch_commit_impl(
         if let Some((entries, total_slots, b_start, b_end)) = prof_captured {
             if let Some(ptok) = prof_ts_tok {
                 drop(g);
-                let _ = nm_v2_wait_fence(dev, fence.value, 5_000_000_000);
+                let retired = nm_v2_wait_fence(dev, fence.value, 5_000_000_000) == NM_V2_OK;
                 if let Ok(mut g2) = d.inner.lock() {
-                    let _ = g2.backend.make_cpu_visible(ptok);
+                    let visible = g2.backend.make_cpu_visible(ptok).is_ok();
                     let ts = unsafe { core::slice::from_raw_parts(prof_ts_cpu as *const u64, 2048) };
+                    if retired && visible {
+                        unsafe { nm_pm4_a840_shadow_completed(ts.as_ptr(), total_slots.min(2048)); }
+                    }
                     let to_us = |s: u32, e: u32| -> f64 {
                         if (s as usize) < 2048 && (e as usize) < 2048 && ts[e as usize] >= ts[s as usize] {
                             (ts[e as usize] - ts[s as usize]) as f64 / 19.2

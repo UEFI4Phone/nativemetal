@@ -164,6 +164,7 @@ static inline kern_return_t nm_v2_mach_vm_region_recurse(vm_map_read_t target_ta
 #include "native_metal/command_batch.h"
 #include "native_metal/resource_contract.h"
 #include "../../cpp/pm4-a740/include/pm4_a740/baldur_ui.hpp"
+#include "../../cpp/pm4-a740/include/pm4_a740/BaldurPassShadow.h"
 #include "../../cpp/pm4-a740/include/pm4_a740/descriptors_a740.h"
 #include "../../cpp/pm4-a740/include/pm4_a740/ubwc_a740.h"
 #include "../../cpp/pm4-a740/include/pm4_a740/pm4_a740_cabi.h"
@@ -46309,6 +46310,8 @@ static inline Class nm_v2_device_superclass(void) {
     if (!st || !st->_dev) return @{};
     NmV2TelemetrySnapshot snap{};
     if (nm_v2_device_get_telemetry(st->_dev, &snap) != NM_V2_OK) return @{};
+    NmShadowStats advice{};
+    const int validAdvice = nm_pm4_a840_shadow_snapshot(&advice, nullptr, 0);
     return @{
         @"gmem_pass_count": @(snap.gmem_pass_count),
         @"sysmem_pass_count": @(snap.sysmem_pass_count),
@@ -46338,6 +46341,18 @@ static inline Class nm_v2_device_superclass(void) {
         @"r16_primaryCommitted": @(nmComp.primaryCommitted.load(std::memory_order_relaxed)),
         @"r16_primaryDropped": @(nmComp.primaryDropped.load(std::memory_order_relaxed)),
         @"r15_primaryDC": @(nmComp.primaryDC.load(std::memory_order_relaxed)),
+        @"r41_shadow_valid": @(validAdvice),
+        @"r41_shadow_passes": @(advice.emitted),
+        @"r41_shadow_lost": @(advice.lost),
+        @"r41_shadow_keep": @(advice.hints[NM_SH_KEEP]),
+        @"r41_shadow_direct": @(advice.hints[NM_SH_DIRECT]),
+        @"r41_shadow_gmem": @(advice.hints[NM_SH_GMEM]),
+        @"r41_shadow_clip": @(advice.hints[NM_SH_GMEM_CLIPPED]),
+        @"r41_shadow_lrz": @(advice.hints[NM_SH_GMEM_LRZ]),
+        @"r41_shadow_vsc_lrz": @(advice.hints[NM_SH_GMEM_VSC_LRZ]),
+        @"r41_shadow_bytes": @(advice.logical_bytes),
+        @"r41_shadow_timed": @(advice.timed),
+        @"r41_shadow_ns": @(advice.gpu_ns),
         @"r40_rotOut": @(nmComp.rotOut.load(std::memory_order_relaxed)),
         @"r40_rotOutPx": @(nmComp.rotOutPx.load(std::memory_order_relaxed)),
         @"r40_rotBack": @(nmComp.rotBack.load(std::memory_order_relaxed)),
