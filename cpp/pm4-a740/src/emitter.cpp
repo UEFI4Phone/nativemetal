@@ -589,7 +589,7 @@ NmEmitStatus emit_mark(IbWriter &writer, uint32_t kind) {
     auto &m = t_marks;
     if (!m.cpu || m.count >= (kind == FR_MARK_DRAW ? FR_MARK_DRAWS : FR_MARK_MAX)) return NM_EMIT_OK;
     NmEmitStatus st = writer.ensure_budget(kind == FR_MARK_JOB ? 13u : 9u, 0u, 0u,
-                                           writer.in_pass() ? NM_IB_SEG_CONTAINS_RENDER_PASS : 0u);
+                                           writer.in_pass() ? uint32_t(NM_IB_SEG_CONTAINS_RENDER_PASS) : 0u);
     if (st != NM_EMIT_OK) return st;
     const uint32_t id = ++m.count, at = writer.word_count();
     m.cpu[FR_MARK_FIRST + id - 1u] = kind << 29 | (m.pass & 31u) << 24 | (m.draw & 255u) << 16 |

@@ -44,7 +44,7 @@ struct Trace {
         if(report.count>=FR_CAP)return nullptr; // prefix, always show total separately
         FrPass &p=report.pass[report.count++];
         p={};p.index=report.total;p.kind=uint16_t(kind);p.x=x;p.y=y;p.z=z;p.flags=uint16_t(flags);
-        p.begin=start<2048?uint16_t(start):FR_NONE;p.end=FR_NONE;
+        p.begin=start<2048?uint16_t(start):uint16_t(FR_NONE);p.end=FR_NONE;
         labels.lookup(va,p);return &p;
     }
     static void close(FrPass *p,uint32_t end){if(p && end<2048)p->end=uint16_t(end);}
