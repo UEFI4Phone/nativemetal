@@ -182,6 +182,7 @@ extern "C" BOOL nm_v2_host_test_install_inspected_reflection(id<MTLFunction> fn,
 extern "C" void nm_v2_host_test_hold_air_compiler_lock(id<MTLDevice> device, uint32_t holdUs, void (^acquired)(void));
 extern "C" uint64_t nm_v2_host_test_buffer_tracking_root_token(id<MTLBuffer> buf);
 extern "C" const void *nm_v2_host_test_shared_desc_arena_ptr(id<MTLDevice> device);
+extern "C" BOOL nm_v2_host_test_direct_csc_ready(id<MTLTexture> tex);
 extern "C" BOOL nm_v2_host_test_ycbcr_info(id<MTLTexture> tex, int *outOrigin, BOOL *outConverted);
 extern "C" BOOL nm_v2_host_test_texture_backing_info(id<MTLTexture> tex,
                                                      BOOL *outIsShadow,
@@ -6000,8 +6001,12 @@ static void test_iosurface_active_ro_then_rw_shadow_fallback(id<MTLDevice> dev) 
             id<MTLTexture> rgb = [dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0];
             int origin = 0;
             BOOL converted = NO;
-            assert(rgb && nm_v2_host_test_ycbcr_info(rgb, &origin, &converted));
-            assert(origin == 1 && converted);
+            if (yf == MTLPixelFormatInvalid) {
+                assert(rgb && nm_v2_host_test_direct_csc_ready(rgb));
+            } else {
+                assert(rgb && nm_v2_host_test_ycbcr_info(rgb, &origin, &converted));
+                assert(origin == 1 && converted);
+            }
 #else
             assert([dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0] == nil);
 #endif

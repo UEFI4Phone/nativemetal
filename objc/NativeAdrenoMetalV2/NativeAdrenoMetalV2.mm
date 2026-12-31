@@ -55423,6 +55423,13 @@ extern "C" const void *nm_v2_host_test_shared_desc_arena_ptr(id<MTLDevice> devic
     return ptr;
 }
 
+extern "C" BOOL nm_v2_host_test_direct_csc_ready(id<MTLTexture> tex) {
+    if (![tex isKindOfClass:[NMV2Texture class]]) return NO;
+    NMV2Texture *t = (NMV2Texture *)tex;
+    return t->_ycbcrCscFmt == NM_FMT_YCBCR_420V && t->_ycbcrCscValid &&
+           t->_iosurface && t->_ycbcrCscLastSeed == IOSurfaceGetSeed(t->_iosurface);
+}
+
 extern "C" BOOL nm_v2_host_test_ycbcr_info(id<MTLTexture> tex, int *outOrigin, BOOL *outConverted) {
     if (outOrigin) *outOrigin = nm_v2_ycbcr_pso_origin.load(std::memory_order_relaxed);
     if (outConverted) *outConverted = NO;
