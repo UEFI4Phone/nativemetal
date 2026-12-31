@@ -1,6 +1,6 @@
 # NativeMetal
 
-[中文](README.zh.md)
+[中文](README.zh.md), [website](https://uefi4phone.github.io/nativemetal/)
 
 A Metal driver for Adreno GPUs. NativeMetal brings native Metal to devices with a Qualcomm Adreno GPU. It compiles shaders straight to the GPU's own instructions, with fewer layers in between.
 
@@ -20,7 +20,7 @@ This is a shared project. The aim is one code base for many Adreno GPUs, and eve
 | Adreno 830, 829, 810 | We have seen that other projects ported them. Pull requests are welcome here |
 | Adreno 680, 650 | Very different hardware. Pull requests are welcome |
 
-The website is in [docs](docs). It has a page for each GPU: which Metal features it has, what is missing, and how it differs from the 840.
+The [website](https://uefi4phone.github.io/nativemetal/) has a page for each GPU: which Metal features it has, what is missing, and how it differs from the 840.
 
 ## Progress
 

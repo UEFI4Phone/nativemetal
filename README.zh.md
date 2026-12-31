@@ -1,6 +1,6 @@
 # NativeMetal
 
-[English](README.md)
+[English](README.md)，[网站](https://uefi4phone.github.io/nativemetal/)
 
 Adreno GPU 的 Metal 驱动。NativeMetal 让高通 Adreno GPU 的设备用上原生 Metal。它把着色器直接编译成 Adreno 的 GPU 指令，减少中间层。
 
@@ -20,7 +20,7 @@ Adreno GPU 的 Metal 驱动。NativeMetal 让高通 Adreno GPU 的设备用上�
 | Adreno 830、829、810 | 我们已经观察到其他项目已经移植，欢迎在这里提交 PR |
 | Adreno 680、650 | 差距较大，欢迎 PR |
 
-网站的源文件在 [docs](docs)，里面每个 GPU 有自己的一页：有哪些 Metal 功能、缺什么、和 840 差在哪。
+[网站](https://uefi4phone.github.io/nativemetal/)上每个 GPU 有自己的一页：有哪些 Metal 功能、缺什么、和 840 有哪些不同。
 
 ## 进度
 
