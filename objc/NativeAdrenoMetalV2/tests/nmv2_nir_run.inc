@@ -1,15 +1,17 @@
 // Runs one thread of a shader from the text NM_AIR_FLAG_CAPTURE_NIR returns, so that tests can compare what our
 // compiler made of a function with what the Mac's GPU computes. Values up to 32 bits, branches and loops; an
-// operation that is not here stops the test.
+// operation that is not here stops the test. To add one: its name in R40M_NIR_OPS and a case in step().
+// clang-format off: one operation in a line reads better.
 #include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#define R40M_NIR_OPS(X) X(mov) X(iadd) X(isub) X(imul) X(umul24) X(ineg) X(iabs) X(udiv) X(umul_high) X(ishl) X(ushr) X(ishr) X(iand) X(ior) X(ixor) \
+#define R40M_NIR_OPS(X) X(mov) X(iadd) X(isub) X(imul) X(umul24) X(imul24) X(ineg) X(iabs) X(udiv) X(umul_high) X(ishl) X(ushr) X(ishr) X(iand) X(ior) X(ixor) \
     X(inot) X(ubfe) X(ibfe) X(extract_u8) X(extract_i8) X(extract_u16) X(extract_i16) X(u2f) X(i2f) X(f2i) X(f2u) X(u2u) X(i2i) X(f2f) X(b2i) X(b2f) \
     X(fadd) X(fmul) X(ffma) X(fmad) X(fneg) X(fabs) X(fmax) X(fmin) X(fsat) X(frcp) X(ffloor) X(fround_even) X(fceil) X(bcsel) X(ine) X(ieq) X(ult) X(uge) X(ilt) X(ige) \
-    X(flt) X(fge) X(fneu) X(feq) X(imin) X(imax) X(umin) X(umax) X(uadd_sat) X(ufind_msb)
+    X(flt) X(fge) X(fneu) X(feq) X(imin) X(imax) X(umin) X(umax) X(uadd_sat) X(usub_sat) X(ufind_msb) \
+    X(ftrunc) X(imul_high) X(bit_count) X(bitfield_reverse) X(find_lsb) X(fsign) X(urol)
 struct R40mNir {
     typedef std::array<uint32_t, 4> Vec;
     struct Memory {
@@ -91,7 +93,7 @@ struct R40mNir {
 #define X(n) {#n, n##_},
             R40M_NIR_OPS(X)
 #undef X
-            {"umul24_relaxed", umul24_}, {"imul24", umul24_}, {"ubitfield_extract", ubfe_}, {"ibitfield_extract", ibfe_},
+            {"umul24_relaxed", umul24_}, {"ubitfield_extract", ubfe_}, {"ibitfield_extract", ibfe_},
             {"fmulz", fmul_}, {"ffmaz", ffma_}, {"u2f32", u2f_}, {"u2f16", u2f_}, {"i2f32", i2f_}, {"i2f16", i2f_}, {"f2i32", f2i_},
             {"f2u32", f2u_}, {"u2u32", u2u_}, {"u2u16", u2u_}, {"u2u8", u2u_}, {"i2i32", i2i_}, {"i2i16", i2i_}, {"i2i8", i2i_},
             {"f2f32", f2f_}, {"f2f16", f2f_}, {"f2f16_rtne", f2f_}, {"b2i32", b2i_}, {"b2i16", b2i_}, {"b2i8", b2i_}, {"b2f32", b2f_}, {"b2f16", b2f_},
@@ -326,6 +328,7 @@ struct R40mNir {
                 case isub_: r[c] = a - b; break;
                 case imul_: r[c] = a * b; break;
                 case umul24_: r[c] = (a & 0xffffffu) * (b & 0xffffffu); break;
+                case imul24_: r[c] = (uint32_t)((int32_t)(a << 8) >> 8) * (uint32_t)((int32_t)(b << 8) >> 8); break;
                 case ineg_: r[c] = 0u - a; break;
                 case iabs_: r[c] = ia < 0 ? 0u - (uint32_t)ia : (uint32_t)ia; break;
                 case udiv_: r[c] = b ? a / b : 0; break;
@@ -388,6 +391,14 @@ struct R40mNir {
                 case umax_: r[c] = std::max(a, b); break;
                 case uadd_sat_: r[c] = a + b < a ? ~0u : a + b; break;
                 case ufind_msb_: r[c] = a ? 31u - (uint32_t)__builtin_clz(a) : ~0u; break;
+                case usub_sat_: r[c] = a < b ? 0u : a - b; break;
+                case ftrunc_: r[c] = u(truncf(fa)); break;
+                case imul_high_: r[c] = (uint32_t)((uint64_t)((int64_t)(int32_t)a * (int32_t)b) >> 32); break;
+                case bit_count_: r[c] = (uint32_t)__builtin_popcount(a); break;
+                case bitfield_reverse_: r[c] = __builtin_bitreverse32(a); break;
+                case find_lsb_: r[c] = a ? (uint32_t)__builtin_ctz(a) : ~0u; break;
+                case fsign_: r[c] = u(fa > 0 ? 1.0f : fa < 0 ? -1.0f : 0.0f); break;
+                case urol_: r[c] = __builtin_rotateleft32(a, b & 31); break;
                 default: stop(i.line, "operation");
             }
         }

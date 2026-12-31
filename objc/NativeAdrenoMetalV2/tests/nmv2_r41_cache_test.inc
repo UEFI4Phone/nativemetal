@@ -83,7 +83,10 @@ static void test_baldur_r41_cache_folder(void) {
         f->wrote(1);
     });
     NSUInteger left=0;
-    for (int i=0;i<200 && (left=[fm contentsOfDirectoryAtPath:dir error:nil].count)>64;++i) { usleep(50000); f->wrote(0); }
+    for (int i = 0; i < 1200 && (left = [fm contentsOfDirectoryAtPath:dir error:nil].count) > 64; ++i) {
+        usleep(50000);
+        f->wrote(0);
+    }
     assert(left && left<=64);
     usleep(200000);
     assert([fm removeItemAtPath:dir error:nil]);

@@ -1,0 +1,102 @@
+# 任务表
+
+这里写的是接下来要做的 Metal 功能，按照顺序排列。开始之前请先看 [AGENTS.md](AGENTS.md)。
+
+- 一次只做一项，一项一个分支、一个 PR。
+- 请先看有没有人已经在做：`git ls-remote --heads origin`、`gh pr list`。如果有，请跳过，做下一项。
+- 每个功能现在的状态在 `tools/website/features.json`，网站上的网格也是从这里来的。这个文件里只写顺序和要求，不重复写状态。
+- “依据”里写的 Mesa 文件都在 `$NM_MESA_SRC/src/freedreno` 下面。
+
+## 已经有人在做，请不要重复
+
+重心坐标、顶点放大、分层渲染、SIMD 矩阵乘、读回等待、420v/420f 视频格式。这些代码已经写好，正在检查，还没有合并。
+
+它们修改了 `cpp/air-to-nir/src` 里的大部分文件和 `NativeAdrenoMetalV2.mm`。**合并之前，请只做第一组。** 第一组只增加测试，不会产生冲突。合并之后，这一节会删掉。
+
+## 第一组：核对着色器函数
+
+着色器函数能编译，不代表结果正确。这一组让每个函数在 Mac 的苹果 GPU 上和在我们的编译器里各算一遍，然后比较。结果可以完全自动判断，所以请先做这一组。
+
+做法：在 `objc/NativeAdrenoMetalV2/tests/compare/` 里增加 `.metal` 文件，写法参考里面已有的文件。整数必须完全相同；浮点数在第一行写允许的误差，例如 `// float: 1e-6`，最大 1e-3。
+
+| 编号 | 内容 | 说明 |
+| --- | --- | --- |
+| 1.1 | `metal_math`：三角、指数、对数、取整、`fmod`、`modf`、`frexp`、`ldexp`、`nextafter` 等 | 请特别检查 ±0、无穷大、NaN 和很小的数 |
+| 1.2 | `metal_integer`：`short`、`ushort`、`char`、`uchar` 的所有函数，`int` 和 `uint` 还没有核对的函数 | 有符号和无符号都要写 |
+| 1.3 | `metal_geometric`、`metal_matrix`、`metal_relational`、`metal_common` | `normalize` 请避开长度为 0 的向量 |
+| 1.4 | `metal_pack`，以及所有数值类型之间的转换、`as_type` | 超出范围的浮点数转整数没有规定结果，请不要比较 |
+| 1.5 | `long`、`ulong` 的运算 | 解释器目前最多 32 位，需要先扩展 |
+| 1.6 | `threadgroup` 内存、原子操作、`threadgroup_barrier` | 只比较和执行顺序无关的结果，例如总和 |
+| 1.7 | `quad_` 和 `simd_` 开头的函数 | 解释器目前一次只运行一个线程，需要先扩展。苹果和 Adreno 的 SIMD 宽度可能不同，请只比较和宽度无关的结果 |
+| 1.8 | 指针：通用地址空间、结构体、数组、`constant` 表 | |
+
+完成的标准：这一项里的每个函数都至少有一个 kernel，`python3 tools/run_objc_tests.py --only test_kernels` 通过。
+
+如果结果不同，请先判断是哪一边的问题。脚本会把编译器生成的中间代码存成 `.nir` 文件，并打印路径。
+
+- 中间代码正确，是解释器算错了：修改 `nmv2_nir_run.inc`。
+- 中间代码不正确，是编译器的问题：请把 kernel、输入、两边的结果和原因写进 PR，从 `compare/` 里去掉这一个 kernel。等上面一节的代码合并之后，再单独提交一个 PR 修复，并把 kernel 加回来。
+
+## 第二组：单独的小功能
+
+每一项都可以在一个 PR 里完成。完成的标准是 AGENTS.md 里的，加上这里写的“验收”。
+
+### 2.1 顶点格式 `floatRG11B10` 和 `floatRGB9E5`
+
+- 依据：`registers/adreno/a6xx_enums.xml` 的 `FMT6_11_11_10_FLOAT`、`FMT6_9_9_9_E5_FLOAT`。840 能把 RG11B10 当作顶点格式读取，不能读 RGB9E5，所以 RGB9E5 需要在着色器里解码。
+- 验收：RG11B10 检查写进命令的格式编号；RGB9E5 把解码做成一个 kernel，和苹果 GPU 比较，要包含指数为 0 和 31 的数。
+
+### 2.2 `bfloat` 向量
+
+- 现在单个数值能用，向量转换会编译失败（`tools/website/shaders/8_bfloat_vec.metal`）。
+- 验收：这个着色器能编译；`bfloat2/3/4` 和 `float` 之间的转换、加法、乘法都和苹果 GPU 比较。
+
+### 2.3 acquire/release 原子操作
+
+- 网站上是“暂未确定”，因为测试用的着色器还没有编译成功。请先写出正确的测试着色器，再看编译器是否保留了内存顺序。
+- 验收：检查中间代码里的屏障和 `memory_order` 对应。只比较总和不够，因为没有屏障时，结果也经常是对的。
+
+### 2.4 可编程采样位置
+
+- 依据：`vulkan/tu_pipeline.cc` 里 `sample_locations_enable` 相关的函数。请注意 840 是第 8 代，寄存器和第 7 代不同。
+- 验收：检查 2 倍和 4 倍采样时写进命令的每个坐标；不设置位置时，命令和以前完全相同；坐标超出范围时报告错误。
+
+### 2.5 深度测试之后的覆盖 `post_depth_coverage`
+
+- 依据：`registers/adreno/a6xx.xml` 的 `POSTDEPTHCOVERAGE`。现在着色器能编译，但是标记没有作用。
+- 验收：有标记的着色器会打开这一位，没有标记的不变。两种情况都要有测试。
+
+### 2.6 光栅顺序组
+
+- 依据：`registers/adreno/a6xx.xml` 的 `FLUSH_PER_OVERLAP_AND_OVERWRITE`，以及 `vulkan/tu_pipeline.cc` 对它的使用。
+- 验收：只有使用了 `raster_order_group` 的管线才会打开；下一个不使用的管线会恢复原来的值。
+
+### 2.7 可变光栅化率
+
+- 依据：Mesa 的 `fragment_density_map`，`vulkan/tu_cmd_buffer.cc`、`vulkan/tu_device.cc`。
+- 这一项比较大，请拆成两个 PR：先做 `MTLRasterizationRateMap` 对象和坐标换算，再做渲染命令。
+- 验收：坐标换算和 Mac 上同样参数的 `MTLRasterizationRateMap` 比较，每个查询函数都要比较。
+
+### 2.8 纹理视图池、颜色附件映射、着色器日志
+
+- 三项分开做。这三项主要是接口，硬件部分很少。
+- 验收：映射之后写进命令的附件顺序；池里的视图和直接创建的视图，描述符完全相同；日志超出缓冲区时不会写到外面。
+
+## 第三组：请先写设计
+
+下面的功能会影响很多地方。请先提交一个只有设计的 PR（`docs/design/功能名.md`），写清楚硬件怎样支持、需要改哪些文件、怎样验证、分成几个 PR。**得到同意之后再写代码。**
+
+- Tile 着色器和 imageblock，非正方形 tile 派发也包含在内
+- 在着色器里编码间接命令，包括间接命令里的曲面细分和屏障
+- 函数指针和动态库
+- 网格着色器
+- 光线追踪。840 有求交指令，见 `vulkan/tu_nir_lower_ray_query.cc`，加速结构的格式需要另外确认
+- Metal 4：参数表、命令分配器、命令队列、屏障、编译器、管线数据、计数器、张量
+
+## 请不要做
+
+- 修改对外报告的 GPU Family，或者把 `supports…` 改成 `YES`。这些需要先在真机上测试。
+- 稀疏纹理。这个需要修改内核，内核不在这个仓库。
+- MetalKit、Metal Performance Shaders、MetalFX。这些是系统框架，只能在真机上检查。
+- 修改频率、供电和温控。
+- 整理、改名或者重写已经能用的代码。

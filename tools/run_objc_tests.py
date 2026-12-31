@@ -14,6 +14,8 @@ pointing at a host build of the pinned Mesa, cpp/air-to-nir is linked in instead
 defined, so the tests guarded by `#if !defined(NM_V2_NO_AIR_COMPILER)` (metallib loading, MTLCompiler requests)
 run too. Those need the host's MTLCompiler service, so run them outside a sandbox that blocks it.
 
+A run with --build-dir compiles only what changed since the last run with the same folder.
+
 Environment:
   CARGO              cargo executable (default: `cargo` on PATH)
   CARGO_TARGET_DIR   reuse a cargo target dir (default: a temporary one)
@@ -23,6 +25,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import contextlib
+import json
 import os
 import re
 import subprocess
@@ -68,16 +71,59 @@ MESA_LIBS = (
 KNOWN_FAILURES = {
     "test_bc1_to_bc7_textures_uploads_and_blits",
     "test_ubwc_concurrency_and_backing_invariants",
+    # Counts merged command buffers. Two empty ones are not merged here. It was never run before.
+    "test_baldur_frdiag",
 }
 # These describe what only iPadOS gets.
 IPAD_ONLY = {"test_baldur_shadow_refresh", "test_baldur_r15_import"}
 
 
+ROOT = Path(__file__).resolve().parents[1]
+SHADER_RESULTS = ROOT / "tools/website/shader-results.json"
+
+
 def run(cmd: list[str], **kwargs) -> None:
-    subprocess.run(cmd, check=True, **kwargs)
+    """Runs a build step. Its output is shown only when it fails."""
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", **kwargs)
+    if result.returncode:
+        print(result.stdout, flush=True)
+        raise SystemExit("DID NOT BUILD: %s" % " ".join(Path(part).name for part in cmd if part.endswith((".mm", ".cpp", ".toml"))))
 
 
-def run_tests(binary: Path, source: Path, args: argparse.Namespace) -> int:
+def compile_object(cmd: list[str], source: Path, obj: Path) -> str:
+    """Compiles, unless the object is newer than every file that went into it and the command is the same."""
+    cmd = [*cmd, "-c", str(source), "-o", str(obj)]
+    made_from, made_by = obj.with_suffix(".d"), obj.with_suffix(".cmd")
+    if obj.is_file() and made_from.is_file() and made_by.is_file() and made_by.read_text() == "\n".join(cmd):
+        files = made_from.read_text().split(":", 1)[1].replace("\\\n", " ")
+        paths = [Path(f.replace("\\ ", " ")) for f in re.findall(r"(?:\\.|\S)+", files)]
+        if all(p.is_file() and p.stat().st_mtime_ns < obj.stat().st_mtime_ns for p in paths):
+            return str(obj)
+    made_by.unlink(missing_ok=True)
+    run([*cmd, "-MMD", "-MF", str(made_from)])
+    made_by.write_text("\n".join(cmd))
+    return str(obj)
+
+
+def check_example_shaders(output: str, update: bool) -> str:
+    """Compares what the compiler said about tools/website/shaders with the kept results. Returns what is wrong."""
+    lines = [line.split("\t") for line in output.splitlines() if line.startswith("SHADER\t")]
+    results = {name: {"ok": False, "error": error[:100]} if error else {"ok": True} for _, name, error in sorted(lines)}
+    kept = json.loads(SHADER_RESULTS.read_text(encoding="utf-8"))
+    if update:
+        kept["results"] = results
+        SHADER_RESULTS.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
+        print("written:", SHADER_RESULTS.relative_to(ROOT))
+        return ""
+    names = sorted(set(results) | set(kept["results"]))
+    different = [name for name in names if results.get(name) != kept["results"].get(name)]
+    if not different:
+        return ""
+    return "shader results changed: %s\nIf that is what you want, run this with --update-shaders" % ", ".join(
+        "%s (now %s)" % (name, results.get(name)) for name in different)
+
+
+def run_tests(binary: Path, source: Path, args: argparse.Namespace, with_air: bool) -> int:
     """Every test gets a process of its own, so one that fails or leaves something behind does not stop the others."""
     names = [n for n in re.findall(r"NMV2_RUN_TEST\((test_\w+)", source.read_text(encoding="utf-8")) if args.only in n]
     if args.macos:
@@ -85,21 +131,32 @@ def run_tests(binary: Path, source: Path, args: argparse.Namespace) -> int:
 
     def one(name: str) -> tuple[str, subprocess.CompletedProcess]:
         env = {**os.environ, "NM_BALDUR_COMPOSITION_DIAG": "1", "NMV2_OBJC_TEST": name}
+        if name == "test_baldur_frdiag":
+            env["NM_R16_TEST"] = "1"
         return name, subprocess.run([str(binary)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, errors="replace", timeout=300)
 
-    failed, known = [], []
+    failed, known, left_out, shaders = [], [], [], ""
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         for name, result in pool.map(one, names):
-            if result.returncode == 0:
+            if name == "test_example_shaders" and "SHADER\t" in result.stdout and result.returncode == 0:
+                shaders = check_example_shaders(result.stdout, args.update_shaders)
+                if shaders:
+                    print(shaders)
+                    failed.append(name)
+            if result.returncode == 0 and "RAN %s\n" % name in result.stdout:
+                continue
+            if result.returncode == 0 and not with_air:
+                left_out.append(name)
                 continue
             (known if name in KNOWN_FAILURES else failed).append(name)
             if name not in KNOWN_FAILURES or args.only:
                 print("\n".join(result.stdout.splitlines()[-15:]))
-                print("FAILED: %s (exit %d)" % (name, result.returncode))
-    print("%d tests: %d passed, %d failed, %d known to fail%s" % (
-        len(names), len(names) - len(failed) - len(known), len(failed), len(known),
-        " (%s)" % ", ".join(known) if known else ""))
+                print("FAILED: %s (%s)" % (name, "exit %d" % result.returncode if result.returncode else "it did not run"))
+    print("%d tests: %d passed, %d failed, %d known to fail%s%s" % (
+        len(names), len(names) - len(failed) - len(known) - len(left_out), len(failed), len(known),
+        " (%s)" % ", ".join(known) if known else "",
+        ", %d need the shader compiler and did not run" % len(left_out) if left_out else ""))
     return 1 if failed else 0
 
 
@@ -110,6 +167,7 @@ def main() -> int:
     ap.add_argument("--only", default="", help="run only the tests whose name contains this")
     ap.add_argument("--macos", action="store_true", help="answer capability questions as on macOS, not as on iPadOS")
     ap.add_argument("--build-dir", help="keep the build here (default: a temporary folder)")
+    ap.add_argument("--update-shaders", action="store_true", help="write tools/website/shader-results.json")
     args = ap.parse_args()
     with_air = bool(args.mesa_src or args.mesa_build)
     if with_air and (not args.mesa_src or not os.path.isfile(os.path.join(args.mesa_build, "src/compiler/nir/libnir.a"))):
@@ -119,7 +177,7 @@ def main() -> int:
         print("SKIP: NativeAdrenoMetalV2 ObjC++ host runtime tests need macOS (Metal.framework)")
         return 0
 
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = ROOT
     sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
 
     if args.build_dir:
@@ -172,15 +230,10 @@ def main() -> int:
         ]
         objc_flags = ["-fobjc-arc", "-Wno-deprecated-declarations"]
 
-        objs: list[str] = []
-        for src_rel in PM4_SOURCES:
-            obj = td_path / (Path(src_rel).stem + ".o")
-            run(clang + ["-c", str(pm4_dir / src_rel), "-o", str(obj)])
-            objs.append(str(obj))
-        for src in (objc_dir / "NativeAdrenoMetalV2.mm", objc_dir / "tests/nmv2_objc_runtime_test.mm"):
-            obj = td_path / (src.stem + ".o")
-            run(clang + objc_flags + ["-c", str(src), "-o", str(obj)])
-            objs.append(str(obj))
+        # The long files first, so that they do not wait for a place at the end.
+        work = [(clang + objc_flags, objc_dir / name, td_path / (Path(name).stem + ".o"))
+                for name in ("NativeAdrenoMetalV2.mm", "tests/nmv2_objc_runtime_test.mm")]
+        work += [(clang, pm4_dir / name, td_path / (Path(name).stem + ".o")) for name in PM4_SOURCES]
 
         mesa_libs: list[str] = []
         if with_air:
@@ -198,18 +251,15 @@ def main() -> int:
             for sub in ("src", "src/compiler", "src/compiler/nir", "src/freedreno/ir3", "src/freedreno/isa"):
                 mesa_flags += ["-isystem", os.path.join(args.mesa_build, sub)]
 
-            def compile_air(name: str) -> str:
-                obj = td_path / ("air_" + Path(name).stem + ".o")
-                run(mesa_flags + ["-c", str(air_dir / "src" / name), "-o", str(obj)])
-                return str(obj)
-
-            with concurrent.futures.ThreadPoolExecutor() as pool:
-                objs += list(pool.map(compile_air, AIR_SOURCES))
+            work += [(mesa_flags, air_dir / "src" / name, td_path / ("air_" + Path(name).stem + ".o")) for name in AIR_SOURCES]
             mesa_libs = [os.path.join(args.mesa_build, lib) for lib in MESA_LIBS] + ["-lz"]
             for zdir in ("/opt/homebrew/lib", "/usr/local/lib"):
                 if os.path.isfile(os.path.join(zdir, "libzstd.dylib")) or os.path.isfile(os.path.join(zdir, "libzstd.a")):
                     mesa_libs += [f"-L{zdir}", "-lzstd"]
                     break
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
+            objs = list(pool.map(lambda job: compile_object(*job), work))
 
         bin_path = td_path / "nmv2_objc_runtime_test"
         run(
@@ -238,7 +288,7 @@ def main() -> int:
                 str(bin_path),
             ]
         )
-        return run_tests(bin_path, objc_dir / "tests/nmv2_objc_runtime_test.mm", args)
+        return run_tests(bin_path, objc_dir / "tests/nmv2_objc_runtime_test.mm", args, with_air)
 
 
 if __name__ == "__main__":

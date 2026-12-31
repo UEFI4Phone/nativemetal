@@ -54,7 +54,7 @@
   },
   "4_imageblock_frag": {
    "ok": false,
-   "error": "unsupported AIR entry argument metadata for arg 2 (old) phase=AIR-entry kind=0 type=IB addrspace"
+   "error": "unsupported AIR entry argument metadata for arg 2 (old) phase=AIR-entry kind=0 type=IB addrspace=0 s"
   },
   "4_quad_permute": {
    "ok": true
@@ -79,7 +79,7 @@
   },
   "6_intersector": {
    "ok": false,
-   "error": "unsupported AIR entry argument metadata for arg 0 (a) phase=AIR-entry kind=0 type=acceleration_s"
+   "error": "unsupported AIR entry argument metadata for arg 0 (a) phase=AIR-entry kind=0 type=acceleration_struc"
   },
   "6_quad_ballot": {
    "ok": true
@@ -96,7 +96,7 @@
   },
   "7_bary": {
    "ok": false,
-   "error": "unsupported AIR entry argument metadata for arg 2 (b) phase=AIR-entry kind=0 type=float3 addrspa"
+   "error": "unsupported AIR entry argument metadata for arg 2 (b) phase=AIR-entry kind=0 type=float3 addrspace=0"
   },
   "7_block_read": {
    "ok": true
@@ -125,7 +125,7 @@
   },
   "8_mul_plain": {
    "ok": false,
-   "error": "unsupported AIR/LLVM intrinsic: air.simdgroup_matrix_8x8_multiply_accumulate.v64f32.v64f32.v64f3"
+   "error": "unsupported AIR/LLVM intrinsic: air.simdgroup_matrix_8x8_multiply_accumulate.v64f32.v64f32.v64f32.v6"
   }
  }
 }

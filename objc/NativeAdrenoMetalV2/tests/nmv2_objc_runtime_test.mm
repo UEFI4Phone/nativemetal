@@ -210,9 +210,13 @@ static bool nmv2_test_selected(const char *name) {
     const char *filter = getenv("NMV2_OBJC_TEST_FILTER");
     return filter == nullptr || filter[0] == '\0' || strstr(name, filter) != nullptr;
 }
-#define NMV2_RUN_TEST(fn, ...)                        \
-    do {                                              \
-        if (nmv2_test_selected(#fn)) fn(__VA_ARGS__); \
+// tools/run_objc_tests.py counts a test only after the line "RAN".
+#define NMV2_RUN_TEST(fn, ...)                                                                                         \
+    do {                                                                                                               \
+        if (nmv2_test_selected(#fn)) {                                                                                 \
+            fn(__VA_ARGS__);                                                                                           \
+            printf("RAN %s\n", #fn);                                                                                   \
+        }                                                                                                              \
     } while (0)
 
 // Host micro-benchmarks: `NMV2_OBJC_BENCH=1` makes the tests that have one print timings (median of
@@ -8942,8 +8946,13 @@ static void test_ubwc_companion_state_machine(id<MTLDevice> dev) {
             assert(pt9b != nil);
             BOOL noNn = NO;
             set_ivar_bytes(pt9b, "_nonNativeScanout", &noNn, sizeof(noNn));
-            run_single_pass(q, pt9b, MTLLoadActionClear);
+            // The driver puts the change off while the landscape texture is still on its way out. That is not a retry.
             uint8_t retries = 0;
+            for (int i = 0; i < 200 && retries == 0u; ++i) {
+                if (i != 0) usleep(5000);
+                run_single_pass(q, pt9b, MTLLoadActionClear);
+                assert(nm_v2_host_test_texture_ws_ubwc_candidate(pt9b, &retries) == YES);
+            }
             assert(nm_v2_host_test_texture_layout(pt9b) == NM_LAYOUT_LINEAR);
             assert(nm_v2_host_test_texture_ws_ubwc_candidate(pt9b, &retries) == YES && retries == 1u);
             run_single_pass(q, pt9b, MTLLoadActionClear);
@@ -10168,6 +10177,9 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
 #include "../NMCounterResolveMetallib.h"
 #include "../NMDepthResolveMetallib.h"
 #include "nmv2_r40m_features_test.inc"
+#if !defined(NM_V2_NO_AIR_COMPILER)
+#include "nmv2_compare_test.inc"
+#endif
 #include "nmv2_r41_cache_test.inc"
 
 #include "nmv2_binary_archive_tests.inc"
@@ -10266,6 +10278,8 @@ int main() {
         NMV2_RUN_TEST(test_baldur_r40m_counters, dev);
         NMV2_RUN_TEST(test_baldur_r40m_compute_stage_in, dev);
         NMV2_RUN_TEST(test_baldur_r40m_tessellation, dev);
+        NMV2_RUN_TEST(test_kernels_match_the_mac, dev);
+        NMV2_RUN_TEST(test_example_shaders, dev);
 #endif
         NMV2_RUN_TEST(test_baldur_r32_ubwc_choice, dev);
         NMV2_RUN_TEST(test_baldur_r24_route, dev);
