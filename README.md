@@ -1,6 +1,6 @@
 # NativeMetal for the Adreno 840
 
-[中文](README.zh.md) · [Progress](docs/progress.html)
+[中文](README.zh.md) · [Progress](docs/progress.html) · [Supported GPUs](docs/support.html)
 
 A native Metal driver for the Lenovo Legion Y700 Gen5 (TB323FU, Snapdragon SM8850P, Adreno 840) running iPadOS 27. It
 compiles Metal shaders straight to Adreno code and builds the GPU's command streams itself; there is no Vulkan layer.
@@ -15,6 +15,9 @@ Adreno 8xx code began in [mzakamin-hub/iceland-gpu-userland](https://github.com/
 [docs/progress.html](docs/progress.html) shows which Metal features and methods the driver has, and
 [docs/progress.json](docs/progress.json) has the same numbers as data. The driver reports the GPU families Apple1 to
 Apple3. It goes up only when the features of a family really work.
+
+Only the Adreno 840 is tried with this version. The 740 and 750 code from upstream is still here; all other models are
+refused. See [docs/support.html](docs/support.html).
 
 Biggest gaps: tile shaders and imageblocks in fragment shaders, raster order groups, mesh shaders, ray tracing, sparse
 textures, and all of Metal 4.

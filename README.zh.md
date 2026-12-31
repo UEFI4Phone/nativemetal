@@ -1,6 +1,6 @@
 # NativeMetal（Adreno 840）
 
-[English](README.md) · [进度](docs/progress.html)
+[English](README.md) · [进度](docs/progress.html) · [支持的 GPU](docs/support.html)
 
 联想拯救者 Y700 五代（TB323FU，骁龙 SM8850P，Adreno 840）运行 iPadOS 27 用的原生 Metal 驱动。它把 Metal
 着色器直接编译成 Adreno 代码，自己生成 GPU 命令，中间不经过 Vulkan。
@@ -14,6 +14,8 @@
 
 [docs/progress.html](docs/progress.html) 列出驱动已经有哪些 Metal 功能和接口，
 [docs/progress.json](docs/progress.json) 是同一份数据。驱动对应用报告 Apple1 到 Apple3，只有某一级的功能真正能用了才会往上报。
+
+这个版本只在 Adreno 840 上试过。上游的 740 和 750 代码还在，其他型号会直接拒绝，见 [docs/support.html](docs/support.html)。
 
 最大的缺口：tile 着色器和片段着色器里的 imageblock、光栅顺序组、网格着色器、光线追踪、稀疏纹理，以及整个 Metal 4。
 

@@ -1,0 +1,135 @@
+{
+ "chips": [
+  {
+   "name": "840",
+   "chip_id": "0x44050a01",
+   "generation": "8xx, gen 2",
+   "state": "works",
+   "note": "Lenovo Legion Y700 Gen5 (R41.3)",
+   "note_zh": "联想拯救者 Y700 五代（R41.3）",
+   "projects": [
+    "https://github.com/GuangYiDing/NativeMetal"
+   ]
+  },
+  {
+   "name": "750",
+   "chip_id": "0x43051401",
+   "generation": "7xx, gen 3",
+   "state": "code",
+   "note": "Code from upstream, not tried with our changes",
+   "note_zh": "上游的代码，带上我们的改动后没试过",
+   "projects": [
+    "https://github.com/UniXNU/NativeMetal"
+   ]
+  },
+  {
+   "name": "740",
+   "chip_id": "0x43050a01",
+   "generation": "7xx, gen 2",
+   "state": "code",
+   "note": "Code from upstream, not tried with our changes",
+   "note_zh": "上游的代码，带上我们的改动后没试过",
+   "projects": [
+    "https://github.com/UniXNU/NativeMetal"
+   ]
+  },
+  {
+   "name": "829",
+   "chip_id": "0x44030a20",
+   "generation": "8xx, gen 2",
+   "state": "refused",
+   "note": "Closest to the 840: same registers, fewer units, less tile memory",
+   "note_zh": "和 840 最接近：寄存器相同，单元更少，图块内存更小",
+   "projects": [
+    "https://github.com/Weverses/NativeMetal-A829",
+    "https://github.com/GuangYiDing/NativeMetal"
+   ]
+  },
+  {
+   "name": "830",
+   "chip_id": "0x44050001",
+   "generation": "8xx, gen 1",
+   "state": "refused",
+   "note": "Same register layout, other shader limits and cache sizes",
+   "note_zh": "寄存器布局相同，着色器上限和缓存大小不同",
+   "projects": [
+    "https://github.com/snwct/NativeMetal_SM8750",
+    "https://github.com/deanu/NativeMetal-A830"
+   ]
+  },
+  {
+   "name": "810",
+   "chip_id": "0x44010000",
+   "generation": "8xx, gen 1",
+   "state": "refused",
+   "note": "One unit, smaller tiles",
+   "note_zh": "只有一个单元，图块更小",
+   "projects": [
+    "https://github.com/IOS4Amethyst/NativeMetal"
+   ]
+  },
+  {
+   "name": "X2-85",
+   "chip_id": "0x44070031",
+   "generation": "8xx, gen 2",
+   "state": "refused",
+   "projects": []
+  },
+  {
+   "name": "X2-90",
+   "chip_id": "0x44070041",
+   "generation": "8xx, gen 2",
+   "state": "refused",
+   "projects": []
+  },
+  {
+   "name": "X1-85",
+   "chip_id": "0x43050c01",
+   "generation": "7xx, gen 2",
+   "state": "refused",
+   "note": "The other project uses another design (Turnip)",
+   "note_zh": "另一个项目用的是别的架构（Turnip）",
+   "projects": [
+    "https://github.com/iicto/TurnipMetal-X1E"
+   ]
+  },
+  {
+   "name": "725, 730",
+   "chip_id": "0x07030002, 0x07030001",
+   "generation": "7xx, gen 1",
+   "state": "refused",
+   "projects": []
+  },
+  {
+   "name": "680",
+   "chip_id": "",
+   "generation": "6xx",
+   "state": "refused",
+   "note": "Another generation, needs its own command code",
+   "note_zh": "另一代，需要单独的命令代码",
+   "projects": [
+    "https://github.com/lhf1a/NativeMetal-A680"
+   ]
+  },
+  {
+   "name": "650",
+   "chip_id": "0x06050002",
+   "generation": "6xx",
+   "state": "refused",
+   "note": "Another generation, needs its own command code",
+   "note_zh": "另一代，需要单独的命令代码",
+   "projects": [
+    "https://github.com/ye3912/NativeMetal-a650-ios16"
+   ]
+  }
+ ],
+ "shaders": {
+  "total": 39,
+  "compiled": {
+   "840": 32,
+   "750": 32,
+   "740": 32
+  },
+  "date": "2026-12-31"
+ }
+}

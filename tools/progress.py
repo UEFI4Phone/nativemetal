@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause-Patent
-"""Counts what the driver implements and writes progress.json and progress.html.
+"""Counts what the driver implements and writes progress.json, progress.html and support.html.
 
     python3 tools/progress.py [output folder, default docs] [--check]
 
@@ -11,6 +11,9 @@ Two counts, neither typed by hand:
   the script, so the page cannot keep a claim that the code no longer backs.
 * Metal methods. tools/progress/metal-api.json lists the instance methods of Metal's public protocols; the script
   finds each one in the Objective-C source and tells a written method from a placeholder.
+
+The page of supported GPUs comes from tools/progress/chips.json. The script asks the driver's own list which models it
+accepts and stops when chips.json says something else.
 
 --check writes nothing and fails when the files in the output folder are out of date.
 """
@@ -328,11 +331,76 @@ def feature_list(part):
                 both("Family", "级别"), both("Feature", "功能"), both("State", "状态"), both("Note", "说明"), "".join(rows)))
 
 
+CHIP_STATES = {
+    "works": ("Works", "能用", "tested"),
+    "code": ("Code, not tried by us", "有代码，我们没试过", "code"),
+    "refused": ("Refused", "拒绝运行", "missing"),
+}
+
+
+def accepted_chips():
+    """The driver's own rule: a set of exact chip numbers and the 840 family."""
+    text = (ROOT / "schema" / "rust" / "src" / "resource.rs").read_text(encoding="utf-8")
+    ids = {n: int(v.replace("_", ""), 16) for n, v in re.findall(r"const (ADRENO\d+_CHIP_\w+): u32 = 0x([0-9a-fA-F_]+);", text)}
+    rule = re.search(r"fn is_supported_adreno_chip\(chip_id: u32\) -> bool \{\s*(.*?)\s*\}", text, re.S).group(1)
+    family = re.search(r"fn is_adreno840_chip\(chip_id: u32\) -> bool \{\s*\(chip_id & (\w+)\) == (\w+)\s*\}", text)
+    exact, families = set(), []
+    for term in (t.strip() for t in rule.split("||")):
+        m = re.fullmatch(r"chip_id == (ADRENO\d+_CHIP_ID)", term)
+        if m:
+            exact.add(ids[m.group(1)])
+        elif term == "is_adreno840_chip(chip_id)" and family:
+            families.append(tuple(ids[x] for x in family.groups()))
+        else:
+            raise SystemExit("is_supported_adreno_chip has a rule that this script does not know: " + term)
+    return lambda chip: chip in exact or any(chip & mask == value for mask, value in families)
+
+
+def support_page(driver):
+    data = json.loads((DATA / "chips.json").read_text(encoding="utf-8"))
+    accepted = accepted_chips()
+    rows, count = [], {s: 0 for s in CHIP_STATES}
+    for c in data["chips"]:
+        for chip in filter(None, c["chip_id"].split(", ")):
+            if accepted(int(chip, 16)) != (c["state"] != "refused"):
+                raise SystemExit("chips.json and the driver disagree about Adreno %s (%s)" % (c["name"], chip))
+        en, zh, mark = CHIP_STATES[c["state"]]
+        count[c["state"]] += 1
+        links = "<br>".join('<a href="%s">%s</a>' % (u, u.split("github.com/")[1]) for u in c["projects"])
+        rows.append('<tr><th scope="row">Adreno %s</th><td class="id">%s</td><td>%s</td>'
+                    '<td class="s"><i class="c %s"></i>%s</td><td>%s</td><td>%s</td></tr>' % (
+                        c["name"], c["chip_id"].replace(", ", "<br>"), c["generation"], mark, both(en, zh),
+                        both(c["note"], c["note_zh"]) if "note" in c else "", links))
+    head = "".join('<th scope="col">%s</th>' % both(*h) for h in (
+        ("GPU", "GPU"), ("Chip number", "芯片编号"), ("Generation", "代"), ("This driver", "本驱动"), ("Note", "说明"),
+        ("Other projects", "其他项目")))
+    compiled = set(data["shaders"]["compiled"].values())
+    if len(compiled) != 1:
+        raise SystemExit("support.html says that all models build the same number of shaders")
+    values = {
+        "DRIVER": driver, "STYLE": style(), "TOTAL": data["shaders"]["total"], "COMPILED": compiled.pop(),
+        "LEGEND": '<ul class="legend">%s</ul>' % "".join(
+            '<li><i class="c %s"></i>%s <b>%d</b></li>' % (m, both(en, zh), count[s])
+            for s, (en, zh, m) in CHIP_STATES.items()),
+        "CHIPS": '<div class="scroll"><table class="chips"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (
+            head, "".join(rows)),
+    }
+    return fill("support.html", values)
+
+
+def style():
+    return (DATA / "style.css").read_text(encoding="utf-8")
+
+
+def fill(name, values):
+    template = (DATA / name).read_text(encoding="utf-8")
+    return re.sub(r"\{\{(\w+)\}\}", lambda k: str(values[k.group(1)]), template)
+
+
 def page(d):
     f, m = d["features"], d["methods"]
-    template = (DATA / "page.html").read_text(encoding="utf-8")
     values = {
-        "DRIVER": d["driver"], "DATE": d["date"], "SDK": m["sdk"],
+        "STYLE": style(), "DRIVER": d["driver"], "DATE": d["date"], "SDK": m["sdk"],
         "F_PCT": percent(f["implemented"], f["total"]), "F_N": f["implemented"], "F_T": f["total"],
         "F_TESTED": f["count"]["tested"],
         "M_PCT": percent(m["implemented"], m["total"]), "M_N": m["implemented"], "M_T": m["total"],
@@ -340,14 +408,15 @@ def page(d):
         "F_TABLE": draw_table(f, FEATURE_STATES, ("Family", "级别")),
         "M_TABLE": draw_table(m, METHOD_STATES, ("Protocol", "接口")), "F_LIST": feature_list(f),
     }
-    return re.sub(r"\{\{(\w+)\}\}", lambda k: str(values[k.group(1)]), template)
+    return fill("page.html", values)
 
 
 def main():
     args = [a for a in sys.argv[1:] if a != "--check"]
     out = Path(args[0]) if args else ROOT / "docs"
     d = collect()
-    files = {"progress.json": json.dumps(d, ensure_ascii=False, indent=1) + "\n", "progress.html": page(d)}
+    files = {"progress.json": json.dumps(d, ensure_ascii=False, indent=1) + "\n", "progress.html": page(d),
+             "support.html": support_page(d["driver"])}
     print("features %d/%d (%s), methods %d/%d (%s)" % (
         d["features"]["implemented"], d["features"]["total"], d["features"]["count"],
         d["methods"]["implemented"], d["methods"]["total"], d["methods"]["count"]))
