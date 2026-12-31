@@ -8,7 +8,7 @@
 #include <vector>
 #define R40M_NIR_OPS(X) X(mov) X(iadd) X(isub) X(imul) X(umul24) X(ineg) X(iabs) X(udiv) X(umul_high) X(ishl) X(ushr) X(ishr) X(iand) X(ior) X(ixor) \
     X(inot) X(ubfe) X(ibfe) X(extract_u8) X(extract_i8) X(extract_u16) X(extract_i16) X(u2f) X(i2f) X(f2i) X(f2u) X(u2u) X(i2i) X(f2f) X(b2i) X(b2f) \
-    X(fadd) X(fmul) X(ffma) X(fmad) X(fneg) X(fabs) X(fmax) X(fmin) X(fsat) X(frcp) X(ffloor) X(fceil) X(bcsel) X(ine) X(ieq) X(ult) X(uge) X(ilt) X(ige) \
+    X(fadd) X(fmul) X(ffma) X(fmad) X(fneg) X(fabs) X(fmax) X(fmin) X(fsat) X(frcp) X(ffloor) X(fround_even) X(fceil) X(bcsel) X(ine) X(ieq) X(ult) X(uge) X(ilt) X(ige) \
     X(flt) X(fge) X(fneu) X(feq) X(imin) X(imax) X(umin) X(umax) X(uadd_sat) X(ufind_msb)
 struct R40mNir {
     typedef std::array<uint32_t, 4> Vec;
@@ -369,6 +369,7 @@ struct R40mNir {
                     break;
                 }
                 case ffloor_: r[c] = u(floorf(fa)); break;
+                case fround_even_: r[c] = u(nearbyintf(fa)); break;
                 case fceil_: r[c] = u(ceilf(fa)); break;
                 case bcsel_: r[c] = a ? b : d; break;
                 case ine_: r[c] = a != b; break;

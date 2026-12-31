@@ -33,7 +33,7 @@ struct Params {
     uint counterclockwise;
     uint factorStep;      // MTLTessellationFactorStepFunction
     uint instanceStride;  // bytes
-    float scale, maxFactor;
+    float scale, maxFactor;  // the scale is one that a half can hold
     uint firstControlPoint;  // added to what the control point index buffer is read at
     uint headerAt, heapStart, heapEnd;  // bytes from the start of the buffer that also takes points and indices
 };
@@ -45,7 +45,7 @@ struct DrawArgs { uint indexCount, instanceCount, indexStart; int baseVertex; ui
 constant uint kBlock = 64;
 
 constant uint ONE = 0x10000, HALF = 0x8000;
-static uint fxp(float f) { return uint(f * 65536.0f + 0.5f); }
+static uint fxp(float f) { return uint(rint(f * 65536.0f)); }
 static uint fxpCeil(uint x) { return (x + 0xffff) & 0x7fff0000; }
 static uint dropTopBit(uint x) { return x ? x & ~(1u << (31 - clz(x))) : 0; }
 
@@ -107,13 +107,13 @@ struct Patch {
         if (mode == 0) f = float(1u << (32 - clz(uint(f) - 1)));  // the next power of two; clz(0) is 32
         return f;
     }
-    static bool divides(float f) {  // positive and a number, whatever fast math thinks
-        const uint b = as_type<uint>(f);
-        return b != 0 && b <= 0x7f800000;
+    // Factor and scale are positive and numbers. By their bits: fast math ignores NaN, and Adreno may read a half so
+    // small that it is denormal as zero.
+    bool divides(int i) const {
+        return as_type<uint>(scale) - 1 < 0x7f800000u && uint(as_type<ushort>(factors[i])) - 1 < 0x7c00u;
     }
     float factor(int i) const {  // with every factor at its minimum when `reduced`
-        const float f = float(factors[i]) * scale;
-        return reduced && divides(f) ? 1.0f : f;
+        return !divides(i) ? 0.0f : reduced ? 1.0f : float(factors[i]) * scale;
     }
     float edgeFactor(int i) const { return limit(factor(i), partition, maxFactor, 0); }
     Axis edge(int i) const {
@@ -130,15 +130,13 @@ struct Patch {
         float largest = 0;
         bool ones = partition != 3;
         for (int i = 0; i < edges; ++i) {
-            culled = culled || !divides(factor(i));
+            culled = culled || !divides(i);
             const float e = edgeFactor(i);
             largest = max(largest, e);
             ones = ones && fxp(e) == ONE;
         }
         if (culled) return;
         float u = factor(edges), v = quad ? factor(edges + 1) : 1.0f;
-        if (!divides(u)) u = 0;
-        if (!divides(v)) v = 0;
         if (quad) largest = max(largest, max(u, v));
         u = limit(u, partition, maxFactor, largest);
         v = quad ? limit(v, partition, maxFactor, largest) : 1.0f;

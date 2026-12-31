@@ -70,7 +70,7 @@ static constexpr NSUInteger kNmTessLeast = 32u << 20, kNmTessMost = 256u << 20;
 @public
     NMV2Buffer *_factors;
     NSUInteger _offset, _instanceStride;
-    float _scale;
+    float _scale;  // 0 until it is set, as on Apple's GPUs: a pipeline that uses the scale draws nothing then
     NMV2CmdSegment *_segment;  // the kernels of this pass
 }
 @end
@@ -209,7 +209,18 @@ static NMV2TessChunk *nm_v2_tess_room(NMV2CommandBuffer *cb, NSUInteger bytes, N
             if (!room || !heap) return nil;
             c->_buffers = @[room, heap];
         }
+#if defined(NM_V2_HOST_TEST)
+        // Model a nonzero prior allocation; mock BOs otherwise start zero-filled.
+        memset(c->_buffers[1].contents, 0xa5, 16u);
+#endif
         memset(c->_buffers[1].contents, 0, 16u);
+#if defined(NM_V2_HOST_TEST)
+        const uint32_t cleanHeap[4] = {};
+        if (memcmp(c->_buffers[1].contents, cleanHeap, sizeof(cleanHeap))) {
+            fprintf(stderr, "tessellation: stale shared heap before dispatch\n");
+            abort();
+        }
+#endif
         c->_heapStart = c->_buffers[0]->_length / 4u;
         if (c->_heapStart < bytes) return nil;
         NMV2_LOCK(cb) { [cb->_retainedObjects addObject:c]; }
@@ -255,6 +266,9 @@ static BOOL nm_v2_tess_before_pass(NMV2RenderCommandEncoder *enc, void (^work)(i
     const BOOL commands = cb->_hasGpuCommands, writes = cb->_curBatchHasGpuBufferWrite;
     exchange();
     cb->_inRenderPass = NO;
+#if defined(NM_V2_HOST_TEST)
+    if (cb->_inRenderPass) return NO; // prepass must not inherit the parent render scope
+#endif
     id<MTLComputeCommandEncoder> ce = [cb computeCommandEncoder];
     work(ce);
     [ce endEncoding];
@@ -313,7 +327,7 @@ static void nm_v2_draw_patches(NMV2RenderCommandEncoder *enc, const NMV2PatchDra
     p.controlPointIndexed = d.controlPointIndex != nil;
     p.patchIndexed = d.patchIndex != nil;
     p.instanceStride = (uint32_t)pass->_instanceStride;
-    p.scale = t->_scaled ? pass->_scale : 1.0f;
+    p.scale = t->_scaled ? (float)(__fp16)pass->_scale : 1.0f;  // Apple's GPUs keep the scale as a half
     NSUInteger controlPointOffset = d.controlPointIndexOffset;
     if (t->_indexType == MTLTessellationControlPointIndexTypeUInt16) {  // the shader reads words
         p.firstControlPoint = (uint32_t)(controlPointOffset >> 1) & 1u;
@@ -408,10 +422,7 @@ static void nm_v2_draw_patches(NMV2RenderCommandEncoder *enc, const NMV2PatchDra
 @end
 @implementation NMV2RenderCommandEncoder (NMTessellation)
 - (NMV2TessPass *)_tessPass {
-    if (!_tess) {
-        _tess = [[NMV2TessPass alloc] init];
-        _tess->_scale = 1.0f;
-    }
+    if (!_tess) _tess = [[NMV2TessPass alloc] init];
     return _tess;
 }
 - (void)setTessellationFactorBuffer:(id<MTLBuffer>)buffer offset:(NSUInteger)offset instanceStride:(NSUInteger)instanceStride {
@@ -491,3 +502,13 @@ static void nm_v2_draw_patches(NMV2RenderCommandEncoder *enc, const NMV2PatchDra
 }
 @end
 #pragma clang diagnostic pop
+
+#if defined(NM_V2_HOST_TEST)
+extern "C" bool nm_r41_tess_state(id<MTLRenderCommandEncoder> e, unsigned mask) {
+    NMV2RenderCommandEncoder *enc = (NMV2RenderCommandEncoder *)e;
+    if (!enc || !enc->_cmdBuf || !enc->_cmdBuf->_inRenderPass || !enc->_cmdBuf->_tessChunk) return false;
+    const uint32_t zero[4] = {};
+    return (enc->_vsDirtyVbSlotMask & enc->_vsDirtyBufMask & enc->_vsDirectUboDirtyBufMask & mask) == mask &&
+           memcmp(enc->_cmdBuf->_tessChunk->_buffers[1].contents, zero, sizeof(zero)) == 0;
+}
+#endif

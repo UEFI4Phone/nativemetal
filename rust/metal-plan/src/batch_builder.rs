@@ -5292,32 +5292,13 @@ impl CommandPlan {
                                 hoist_seen.clear();
                             }
                             hoist_targets.clear();
-                            let mut last_hoist: ((u64, u32, u16, u16), usize) = ((0, 0, 0, 0), 0);
+                            let mut hoist = HoistIndex::new(hoist_seen, hoist_targets);
                             let mut add_hoist = |tok: NmResourceToken, stg: u32, acc: u32| {
                                 let r_stg = if (acc & (ACCESS_READ | ACCESS_EXEC)) != 0 { stg } else { 0 };
                                 let w_stg = if (acc & ACCESS_WRITE) != 0 { stg } else { 0 };
-                                if r_stg == 0 && w_stg == 0 {
-                                    return;
+                                if r_stg != 0 || w_stg != 0 {
+                                    hoist.add(tok, r_stg, w_stg);
                                 }
-                                let key = (tok.id, tok.generation, tok.kind, tok.flags);
-                                if key.0 != 0 && last_hoist.0 == key {
-                                    let entry = &mut hoist_targets[last_hoist.1];
-                                    entry.1 |= r_stg;
-                                    entry.2 |= w_stg;
-                                    return;
-                                }
-                                let idx = if let Some(&i) = hoist_seen.get(&key) {
-                                    let entry = &mut hoist_targets[i];
-                                    entry.1 |= r_stg;
-                                    entry.2 |= w_stg;
-                                    i
-                                } else {
-                                    let i = hoist_targets.len();
-                                    hoist_seen.insert(key, i);
-                                    hoist_targets.push((tok, r_stg, w_stg));
-                                    i
-                                };
-                                last_hoist = (key, idx);
                             };
                             if ds_read_only_for_hazards {
                                 if let Some(ds) = &rp.depth_stencil_attachment {
@@ -9776,6 +9757,51 @@ fn has_pass_flag(flags: &[u8], pass_id: u32, bit: u8) -> bool {
     (flags.get(pass_id as usize).copied().unwrap_or(0) & bit) != 0
 }
 
+/// The distinct resources of a render pass with the stages that read and write them, in order of first use. The first
+/// token of each low id byte is found through a table without hashing; the others are in `seen`, as all were before.
+/// Adapted from UniXNU/NativeMetal pull request 149 (BSD-2-Clause-Patent); its change to the CPU write tracking in
+/// sync.rs is not taken.
+struct HoistIndex<'a> {
+    seen: &'a mut crate::FxHashMap<(u64, u32, u16, u16), usize>,
+    targets: &'a mut Vec<(NmResourceToken, u32, u32)>,
+    last: usize,
+    first: [u16; 256],
+}
+
+impl<'a> HoistIndex<'a> {
+    /// Both collections must be empty.
+    fn new(
+        seen: &'a mut crate::FxHashMap<(u64, u32, u16, u16), usize>,
+        targets: &'a mut Vec<(NmResourceToken, u32, u32)>,
+    ) -> Self {
+        debug_assert!(seen.is_empty() && targets.is_empty());
+        Self { seen, targets, last: 0, first: [u16::MAX; 256] }
+    }
+
+    #[inline]
+    fn add(&mut self, tok: NmResourceToken, r_stg: u32, w_stg: u32) {
+        let next = self.targets.len();
+        let slot = &mut self.first[(tok.id & 255) as usize];
+        let at = if next != 0 && self.targets[self.last].0 == tok {
+            self.last
+        } else if *slot != u16::MAX && self.targets[*slot as usize].0 == tok {
+            *slot as usize
+        } else if *slot == u16::MAX && next < u16::MAX as usize {
+            *slot = next as u16;
+            next
+        } else {
+            *self.seen.entry((tok.id, tok.generation, tok.kind, tok.flags)).or_insert(next)
+        };
+        if at == next {
+            self.targets.push((tok, r_stg, w_stg));
+        } else {
+            self.targets[at].1 |= r_stg;
+            self.targets[at].2 |= w_stg;
+        }
+        self.last = at;
+    }
+}
+
 /// Reusable scratch storage for `CommandPlan::prepare_inprocess_in_place_with_scratch` (R14-1A).
 /// Eliminates per-commit HashMap/BTreeMap/HazardTracker allocations across all processes.
 #[derive(Debug, Default)]
@@ -13639,5 +13665,119 @@ mod occlusion_query_tests {
             .iter()
             .any(|c| c.opcode == CommandOpcode::BlitClearTexture as u16));
         assert_eq!(f3.ubwc_flags_initialized, vec![t_odd.id]);
+    }
+
+    /// What the hoisting did before the table: one hash map in front of the list.
+    fn hoist_reference(uses: &[(NmResourceToken, u32, u32)]) -> Vec<(NmResourceToken, u32, u32)> {
+        let mut seen = std::collections::HashMap::new();
+        let mut out: Vec<(NmResourceToken, u32, u32)> = Vec::new();
+        for &(tok, r, w) in uses {
+            let at = *seen.entry((tok.id, tok.generation, tok.kind, tok.flags)).or_insert(out.len());
+            if at == out.len() {
+                out.push((tok, r, w));
+            } else {
+                out[at].1 |= r;
+                out[at].2 |= w;
+            }
+        }
+        out
+    }
+
+    fn hoist_uses(seed: u64, count: usize, ids: u64, spread: u64) -> Vec<(NmResourceToken, u32, u32)> {
+        let mut x = seed | 1;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let mut prev = None;
+        (0..count)
+            .map(|_| {
+                let v = next();
+                let mut tok = NmResourceToken {
+                    id: (v % ids) * spread,
+                    generation: ((v >> 32) % 3 == 0) as u32,
+                    kind: 1 + ((v >> 40) % 5 == 0) as u16,
+                    flags: ((v >> 48) % 7 == 0) as u16,
+                };
+                if v >> 62 == 0 {
+                    tok = prev.unwrap_or(tok);
+                }
+                prev = Some(tok);
+                (tok, (next() & 7) as u32, (next() & 3) as u32)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn hoist_index_matches_one_hash_map() {
+        let (mut seen, mut targets) = (Default::default(), Vec::new());
+        for seed in 1..=400u64 {
+            // Few and many resources; a spread of 256 puts every id into the same table entry.
+            for (ids, spread) in [(1, 1), (40, 1), (250, 1), (2000, 1), (300, 256), (90, 64)] {
+                let uses = hoist_uses(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15), 700, ids, spread);
+                let mut index = HoistIndex::new(&mut seen, &mut targets);
+                for &(tok, r, w) in &uses {
+                    index.add(tok, r, w);
+                }
+                assert_eq!(targets, hoist_reference(&uses), "seed {seed} ids {ids} spread {spread}");
+                seen.clear();
+                targets.clear();
+            }
+        }
+        // More resources than the table can name: 16-bit positions run out.
+        let uses: Vec<_> = (0..140_000u64)
+            .map(|i| (NmResourceToken { id: (i % 70_000) + 1, generation: 0, kind: 1, flags: 0 }, 1 << (i / 70_000), 0))
+            .collect();
+        let mut index = HoistIndex::new(&mut seen, &mut targets);
+        uses.iter().for_each(|&(tok, r, w)| index.add(tok, r, w));
+        assert_eq!(targets, hoist_reference(&uses));
+    }
+
+    /// cargo test --release -- --ignored --nocapture hoist_index_time
+    #[test]
+    #[ignore]
+    fn hoist_index_time() {
+        for ids in [12u64, 60, 200, 600] {
+            // As in a real pass: one generation per resource, most uses in runs of the same few resources.
+            let mut uses = hoist_uses(77, 4000, ids, 1);
+            uses.iter_mut().for_each(|u| u.0 = NmResourceToken { id: u.0.id * 37 + 5, generation: 1, kind: 1, flags: 0 });
+            let block = uses[..(ids as usize * 2).min(400)].to_vec();
+            uses.iter_mut().enumerate().for_each(|(i, u)| *u = block[i % block.len()]);
+            let (mut seen, mut targets): (crate::FxHashMap<_, usize>, Vec<_>) = (Default::default(), Vec::new());
+            let mut time = [u128::MAX; 2];
+            for _ in 0..300 {
+                let t = std::time::Instant::now();
+                let mut last = ((0, 0, 0, 0), 0usize);
+                for &(tok, r, w) in &uses {
+                    let key = (tok.id, tok.generation, tok.kind, tok.flags);
+                    let at = if key.0 != 0 && last.0 == key {
+                        last.1
+                    } else if let Some(&i) = seen.get(&key) {
+                        i
+                    } else {
+                        seen.insert(key, targets.len());
+                        targets.push((tok, 0, 0));
+                        targets.len() - 1
+                    };
+                    targets[at].1 |= r;
+                    targets[at].2 |= w;
+                    last = (key, at);
+                }
+                time[0] = time[0].min(t.elapsed().as_nanos());
+                std::hint::black_box(&targets);
+                seen.clear();
+                targets.clear();
+                let t = std::time::Instant::now();
+                let mut index = HoistIndex::new(&mut seen, &mut targets);
+                uses.iter().for_each(|&(tok, r, w)| index.add(tok, r, w));
+                time[1] = time[1].min(t.elapsed().as_nanos());
+                std::hint::black_box(&targets);
+                seen.clear();
+                targets.clear();
+            }
+            println!("{ids} resources, {} uses: hash map {} ns, table {} ns", uses.len(), time[0], time[1]);
+        }
     }
 }
