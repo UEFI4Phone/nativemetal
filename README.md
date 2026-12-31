@@ -1,66 +1,64 @@
-# NativeMetal for the Adreno 840
+# NativeMetal
 
-[中文](README.zh.md) · [Progress](docs/progress.html) · [Supported GPUs](docs/support.html)
+[中文](README.zh.md)
 
-A native Metal driver for the Lenovo Legion Y700 Gen5 (TB323FU, Snapdragon SM8850P, Adreno 840) running iPadOS 27. It
-compiles Metal shaders straight to Adreno code and builds the GPU's command streams itself; there is no Vulkan layer.
+A Metal driver for Adreno GPUs. It brings Metal to devices with a Qualcomm Adreno GPU: it compiles shaders straight to Adreno code and builds the GPU's commands itself, without Vulkan in between.
 
-This is a fork of [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal), which targets the Adreno 740 and 750. The
-Adreno 8xx code began in [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland).
+This is a shared project. The aim is one code base for many Adreno GPUs, and everyone who joins has a different device to try it on.
 
-## State
+## Supported GPUs
 
-`main` is R41.3, the version that runs on the tablet. The home screen, apps, Minecraft and Genshin Impact work there.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpus-en-dark.svg">
+  <img src="docs/images/gpus-en-light.svg" alt="Adreno 840 works; 750 and 740 are not tested yet; 830, 829 and 810 are ported by other projects; 680 and 650 are very different">
+</picture>
 
-[docs/progress.html](docs/progress.html) shows which Metal features and methods the driver has, and
-[docs/progress.json](docs/progress.json) has the same numbers as data. The driver reports the GPU families Apple1 to
-Apple3. It goes up only when the features of a family really work.
+| GPU | State |
+|---|---|
+| Adreno 840 | Works on the Lenovo Legion Y700 Gen5 with iPadOS 27.0.1 |
+| Adreno 750, 740 | Not tested on a device yet. Reports are welcome |
+| Adreno 830, 829, 810 | We have seen that other projects ported them. Pull requests are welcome here |
+| Adreno 680, 650 | Very different hardware. Pull requests are welcome |
 
-Only the Adreno 840 is tried with this version. The 740 and 750 code from upstream is still here; all other models are
-refused. See [docs/support.html](docs/support.html).
+The website is in [docs](docs). It has a page for each GPU: which Metal features it has, what is missing, and how it differs from the 840.
 
-Biggest gaps: tile shaders and imageblocks in fragment shaders, raster order groups, mesh shaders, ray tracing, sparse
-textures, and all of Metal 4.
+## Progress
+
+Metal features on the Adreno 840. Every square is one entry of Apple's feature table:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-en-dark.svg">
+  <img src="docs/images/progress-en-light.svg" alt="The features from Apple2 to Apple7 on the Adreno 840, one square each">
+</picture>
+
+The driver reports Apple1 to Apple3 to apps. It reports a higher family only once the features of that family work.
+
+The largest gaps: tile shaders, imageblocks in fragment shaders, raster order groups, mesh shaders, ray tracing, sparse textures, and all of Metal 4.
 
 ## How it works
 
-| Step | Folder |
-|---|---|
-| Metal objects and encoders | `objc/NativeAdrenoMetalV2` |
-| Shader compiler: Apple's AIR to NIR, then Mesa's ir3 | `cpp/air-to-nir` |
-| Planning of passes, barriers and resources | `rust/metal-plan` |
-| Command streams and descriptors | `cpp/pm4-a740` (the A840 paths are in here too) |
-| Submission to the kernel driver | `rust/backend-xnu-adreno` |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/design-en-dark.svg">
+  <img src="docs/images/design-en-light.svg" alt="The app calls the Metal objects; the shader compiler and the planner prepare the commands, which go to the kernel driver">
+</picture>
 
-## Tests
+The code that hands the commands to the kernel driver is in `rust/backend-xnu-adreno`. The folder for the commands is called `pm4-a740`, but it holds generation 8 as well.
 
-These run without the GPU, so a pass is not proof for the tablet:
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem, add a GPU, and write and submit code.
+
+These tests need no GPU, so passing them does not prove that a device is fine:
 
 ```sh
 python3 tools/run_cpp_tests.py
 python3 tools/run_objc_tests.py   # macOS only
 ```
 
-The finished driver also needs Mesa at the commit in `manifests/mesa_pin.json` and the UniXNU kernel driver. Neither is
-in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) describes the build.
+You need a recent Rust; we use 1.98. The complete driver also needs the version of Mesa in `manifests/mesa_pin.json` and the UniXNU kernel driver, which are not in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) explains how to build it.
 
-## Updating the progress page
+## Origin and licence
 
-```sh
-python3 tools/progress.py
-```
+This repository started from [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal), which is made for the Adreno 740 and 750. The first code for generation 8 came from [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland). Commits that take work from another project say so in a `Ported-from` line.
 
-The states are in `tools/progress/features.json`, each with its evidence: a piece of code, a test, the driver's own
-answer, or a small shader in `tools/progress/shaders`. The script looks the evidence up in the source and stops when it is
-gone. `tools/progress/shader-results.json` holds the compiler's results for those shaders, taken by hand on a Mac.
-
-## Changing the code
-
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rules, mostly about supporting several GPUs and system versions at once.
-
-## Licence
-
-BSD-2-Clause-Patent, see [LICENSE](LICENSE). Some files are MIT and say so.
-[cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) lists the projects that the Adreno 8xx code comes from. It was
-written for a sister project, so some paths in it are not in this repository. Commits name the pull request or project that
-a change was taken from in a `Ported-from` line.
+BSD-2-Clause-Patent, see [LICENSE](LICENSE). A few files are MIT and say so. [cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) lists where the generation 8 code comes from; it was written for a sister project, so some of its paths are not in this repository.

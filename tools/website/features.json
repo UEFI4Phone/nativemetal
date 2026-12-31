@@ -161,16 +161,28 @@
    "state": "code",
    "evidence": [
     "code:MSAA texture copies preserve exact sample counts"
-   ]
+   ],
+   "on": {
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "code:return \\(chipId == NM_ADRENO750_CHIP_ID \\|\\| nm_v2_is_adreno840\\(chipId\\)\\) \\? NO : YES;"
+     ],
+     "note": "One sample only: this GPU has multisampling switched off by default",
+     "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+    }
+   }
   },
   {
    "family": 2,
    "name": "Programmable sample positions",
    "zh": "可编程采样位置",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:areProgrammableSamplePositionsSupported=NO"
-   ]
+   ],
+   "note": "The GPU can do it",
+   "note_zh": "硬件支持"
   },
   {
    "family": 2,
@@ -310,7 +322,17 @@
    "state": "tested",
    "evidence": [
     "test:test_baldur_r40m_depth_resolve"
-   ]
+   ],
+   "on": {
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "code:return \\(chipId == NM_ADRENO750_CHIP_ID \\|\\| nm_v2_is_adreno840\\(chipId\\)\\) \\? NO : YES;"
+     ],
+     "note": "One sample only: this GPU has multisampling switched off by default",
+     "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+    }
+   }
   },
   {
    "family": 3,
@@ -367,7 +389,17 @@
    "state": "code",
    "evidence": [
     "answer:supportsCombinedMSAAStoreAndResolveAction=YES"
-   ]
+   ],
+   "on": {
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "code:return \\(chipId == NM_ADRENO750_CHIP_ID \\|\\| nm_v2_is_adreno840\\(chipId\\)\\) \\? NO : YES;"
+     ],
+     "note": "One sample only: this GPU has multisampling switched off by default",
+     "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+    }
+   }
   },
   {
    "family": 3,
@@ -507,7 +539,7 @@
    "family": 4,
    "name": "Tile shaders",
    "zh": "Tile 着色器",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsTileShaders=NO"
    ]
@@ -516,16 +548,18 @@
    "family": 4,
    "name": "Imageblock sample coverage control",
    "zh": "Imageblock 覆盖控制",
-   "state": "missing",
+   "state": "no-hardware",
    "evidence": [
     "answer:supportsImageBlocks=NO"
-   ]
+   ],
+   "note": "No matching register in Mesa",
+   "note_zh": "在 Mesa 里找不到对应的寄存器"
   },
   {
    "family": 4,
    "name": "Post-depth coverage",
    "zh": "深度测试后的覆盖",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "absent:post_depth_coverage"
    ],
@@ -546,7 +580,7 @@
    "family": 4,
    "name": "Raster order groups",
    "zh": "光栅顺序组",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsRasterOrderGroups=NO"
    ],
@@ -615,7 +649,7 @@
    "family": 5,
    "name": "Tessellation in indirect command buffers",
    "zh": "间接命令里的曲面细分",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsGFXIndirectCommandBuffers=NO"
    ]
@@ -649,13 +683,23 @@
     "test:test_baldur_r40m_depth_resolve"
    ],
    "note_zh": "分层目标除外",
-   "note": "Except layered targets"
+   "note": "Except layered targets",
+   "on": {
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "code:return \\(chipId == NM_ADRENO750_CHIP_ID \\|\\| nm_v2_is_adreno840\\(chipId\\)\\) \\? NO : YES;"
+     ],
+     "note": "One sample only: this GPU has multisampling switched off by default",
+     "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+    }
+   }
   },
   {
    "family": 5,
    "name": "Nonsquare tile dispatch",
    "zh": "非正方形 tile 派发",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsTileShaders=NO"
    ]
@@ -673,10 +717,12 @@
    "family": 5,
    "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
    "zh": "顶点格式 RGB9E5、RG11B10",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "absent:FloatRG11B10"
-   ]
+   ],
+   "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
+   "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
   },
   {
    "family": 6,
@@ -719,7 +765,7 @@
    "family": 6,
    "name": "Sparse textures",
    "zh": "稀疏纹理",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsSparseTextures=NO"
    ],
@@ -730,17 +776,19 @@
    "family": 6,
    "name": "Variable rasterization rate",
    "zh": "可变光栅化率",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsVariableRateRasterization=NO",
     "refused:6_rate_map"
-   ]
+   ],
+   "note": "The GPU can do it",
+   "note_zh": "硬件支持"
   },
   {
    "family": 6,
    "name": "Vertex amplification",
    "zh": "顶点放大",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsVertexAmplification=NO"
    ],
@@ -775,20 +823,24 @@
    "family": 6,
    "name": "Ray tracing in compute pipelines",
    "zh": "光线追踪（计算）",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsRaytracing=NO",
     "refused:6_intersector"
-   ]
+   ],
+   "note": "The GPU can do it",
+   "note_zh": "硬件支持"
   },
   {
    "family": 6,
    "name": "Ray tracing in render pipelines",
    "zh": "光线追踪（渲染）",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsRaytracingFromRender=NO"
-   ]
+   ],
+   "note": "The GPU can do it",
+   "note_zh": "硬件支持"
   },
   {
    "family": 6,
@@ -866,7 +918,7 @@
    "family": 6,
    "name": "Shader logging",
    "zh": "着色器日志",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "absent:newLogStateWithDescriptor"
    ]
@@ -893,7 +945,7 @@
    "family": 7,
    "name": "Layered rendering to multisample textures",
    "zh": "分层多重采样渲染",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsTexture2DMultisampleArray=NO"
    ]
@@ -943,7 +995,7 @@
    "family": 7,
    "name": "Barycentric coordinates",
    "zh": "重心坐标",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:areBarycentricCoordsSupported=NO",
     "refused:7_bary"
@@ -955,7 +1007,7 @@
    "family": 7,
    "name": "Mesh shading",
    "zh": "网格着色器",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMeshShaders=NO"
    ]
@@ -994,7 +1046,7 @@
    "family": 7,
    "name": "Argument tables",
    "zh": "参数表",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4CommandQueue=NO"
    ],
@@ -1005,7 +1057,7 @@
    "family": 7,
    "name": "Command allocators",
    "zh": "命令分配器",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4CommandAllocator=NO"
    ],
@@ -1016,7 +1068,7 @@
    "family": 7,
    "name": "Decoupled command queues and command buffers",
    "zh": "命令队列与命令缓冲分离",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4CommandQueue=NO"
    ],
@@ -1027,7 +1079,7 @@
    "family": 7,
    "name": "Texture view pools",
    "zh": "纹理视图池",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "absent:newTextureViewPool"
    ]
@@ -1036,7 +1088,7 @@
    "family": 7,
    "name": "Command barriers",
    "zh": "命令屏障",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4CommandQueue=NO"
    ],
@@ -1047,7 +1099,7 @@
    "family": 7,
    "name": "Dedicated compilation contexts",
    "zh": "独立编译环境",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4Compiler=NO"
    ],
@@ -1058,7 +1110,7 @@
    "family": 7,
    "name": "Pipeline dataset serialization",
    "zh": "管线数据导出",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4Compiler=NO"
    ],
@@ -1069,7 +1121,7 @@
    "family": 7,
    "name": "Flexible render pipeline state",
    "zh": "灵活渲染管线",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4Compiler=NO"
    ],
@@ -1080,7 +1132,7 @@
    "family": 7,
    "name": "Color attachment mapping",
    "zh": "颜色附件映射",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "absent:ColorAttachmentMap"
    ]
@@ -1089,7 +1141,7 @@
    "family": 7,
    "name": "Machine learning encoding",
    "zh": "机器学习编码",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4CommandQueue=NO"
    ],
@@ -1100,7 +1152,7 @@
    "family": 7,
    "name": "Tensors",
    "zh": "张量",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsTensors=NO"
    ],
@@ -1111,7 +1163,7 @@
    "family": 7,
    "name": "Performance counter heaps",
    "zh": "性能计数器堆",
-   "state": "missing",
+   "state": "unported",
    "evidence": [
     "answer:supportsMTL4Counters=NO"
    ],

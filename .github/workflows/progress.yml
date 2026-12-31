@@ -16,8 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: The progress page matches the source
-        run: python3 tools/progress.py --check
-      - name: No new special cases (CONTRIBUTING.md)
+      - name: The GPU table and the files made from it
+        run: python3 tools/gpus.py --check
+      - name: The website matches the source
+        run: python3 tools/website/build.py --check
+      - name: No new special cases, no very long new files
         run: python3 tools/check_rules.py
+      - name: Format of the changed lines
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: |
+          pip install --quiet clang-format==21.1.8
+          python3 tools/format.py "$BASE" --check

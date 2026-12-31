@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE_EN}}</title>
+<meta name="description" content="A Metal driver for Adreno GPUs">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer data-en="{{TITLE_EN}}" data-zh="{{TITLE_ZH}}"></script>
+<!-- Written by tools/website/build.py. Change the files in that folder, not this one. -->
+</head>
+<body>
+<header>
+  <a class="name" href="index.html"{{HOME}}>NativeMetal</a>
+  <nav>
+    <a href="index.html#gpus">GPU</a>
+    <a href="progress.html"{{PROGRESS}}><span lang="en">Progress</span><span lang="zh">进度</span></a>
+    <a href="contribute.html"{{CONTRIBUTE}}><span lang="en">Contribute</span><span lang="zh">参与开发</span></a>
+    <a href="{{REPOSITORY}}">GitHub</a>
+    <button id="language" type="button">中文</button>
+  </nav>
+</header>
+<main>
+{{BODY}}
+</main>
+<footer>
+  <a href="progress.json"><span lang="en">All numbers as JSON</span><span lang="zh">全部数据（JSON）</span></a>
+  <a href="{{REPOSITORY}}/blob/main/LICENSE">BSD-2-Clause-Patent</a>
+</footer>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

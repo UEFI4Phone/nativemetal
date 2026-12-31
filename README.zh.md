@@ -1,62 +1,64 @@
-# NativeMetal（Adreno 840）
+# NativeMetal
 
-[English](README.md) · [进度](docs/progress.html) · [支持的 GPU](docs/support.html)
+[English](README.md)
 
-联想拯救者 Y700 五代（TB323FU，骁龙 SM8850P，Adreno 840）运行 iPadOS 27 用的原生 Metal 驱动。它把 Metal
-着色器直接编译成 Adreno 代码，自己生成 GPU 命令，中间不经过 Vulkan。
+Adreno GPU 的 Metal 驱动。它让带高通 Adreno GPU 的设备用上 Metal：把着色器直接编译成 Adreno 指令，自己生成 GPU 命令，中间不经过 Vulkan。
 
-本仓库从 [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) 分出来，上游面向 Adreno 740 和 750。Adreno 8xx
-的代码最初来自 [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)。
+这是一个大家一起做的项目。目标是用一份代码支持多种 Adreno；每个人手里的设备不同，正好互相补上。
 
-## 状态
+## 支持的 GPU
 
-`main` 是 R41.3，也就是平板上正在用的版本。桌面、应用、Minecraft 和原神都能正常使用。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpus-zh-dark.svg">
+  <img src="docs/images/gpus-zh-light.svg" alt="Adreno 840 能用；750 和 740 暂时未实际测试；830、829、810 其他项目已移植；680 和 650 差距较大">
+</picture>
 
-[docs/progress.html](docs/progress.html) 列出驱动已经有哪些 Metal 功能和接口，
-[docs/progress.json](docs/progress.json) 是同一份数据。驱动对应用报告 Apple1 到 Apple3，只有某一级的功能真正能用了才会往上报。
-
-这个版本只在 Adreno 840 上试过。上游的 740 和 750 代码还在，其他型号会直接拒绝，见 [docs/support.html](docs/support.html)。
-
-最大的缺口：tile 着色器和片段着色器里的 imageblock、光栅顺序组、网格着色器、光线追踪、稀疏纹理，以及整个 Metal 4。
-
-## 结构
-
-| 步骤 | 目录 |
+| GPU | 现在的情况 |
 |---|---|
-| Metal 对象和编码器 | `objc/NativeAdrenoMetalV2` |
-| 着色器编译：苹果的 AIR 转 NIR，再交给 Mesa 的 ir3 | `cpp/air-to-nir` |
-| 渲染过程、屏障和资源的规划 | `rust/metal-plan` |
-| 命令流和描述符 | `cpp/pm4-a740`（A840 的部分也在这里） |
-| 提交给内核驱动 | `rust/backend-xnu-adreno` |
+| Adreno 840 | 能用。真机：联想拯救者 Y700 五代，iPadOS 27.0.1 |
+| Adreno 750、740 | 暂时未实际测试，欢迎反馈 |
+| Adreno 830、829、810 | 我们已经观察到其他项目已经移植，欢迎在这里提交 PR |
+| Adreno 680、650 | 差距较大，欢迎 PR |
 
-## 测试
+网站的源文件在 [docs](docs)，里面每个 GPU 有自己的一页：有哪些 Metal 功能、缺什么、和 840 差在哪。
 
-测试不经过 GPU，通过了也不代表平板上没问题：
+## 进度
+
+Adreno 840 上的 Metal 功能，一个方块是苹果功能表里的一项：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-zh-dark.svg">
+  <img src="docs/images/progress-zh-light.svg" alt="Adreno 840 上 Apple2 到 Apple7 的功能，一个方块一项">
+</picture>
+
+驱动对应用报告 Apple1 到 Apple3，某一级的功能真正能用了才往上报。
+
+现在最大的缺口：tile 着色器和片段着色器里的 imageblock、光栅顺序组、网格着色器、光线追踪、稀疏纹理，以及整个 Metal 4。
+
+## 它是怎么工作的
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/design-zh-dark.svg">
+  <img src="docs/images/design-zh-light.svg" alt="应用调用 Metal 对象，再经过着色器编译和计划，生成 GPU 命令，交给内核驱动">
+</picture>
+
+提交给内核驱动的代码在 `rust/backend-xnu-adreno`。命令部分的文件夹叫 `pm4-a740`，第 8 代的代码也在里面。
+
+## 参与开发
+
+[CONTRIBUTING.zh.md](CONTRIBUTING.zh.md) 讲怎么报告问题、怎么加一个 GPU、怎么写和提交代码。
+
+这些测试不需要 GPU，通过了也不代表真机上没问题：
 
 ```sh
 python3 tools/run_cpp_tests.py
-python3 tools/run_objc_tests.py   # 只能在 macOS 上运行
+python3 tools/run_objc_tests.py   # 只能在 macOS 上跑
 ```
 
-完整的驱动还需要 `manifests/mesa_pin.json` 里那个版本的 Mesa 和 UniXNU 内核驱动，这两样不在本仓库里。编译方法见上游的
-[文档](https://unixnu.com/drivers/native-metal)。
+需要较新的 Rust，我们用的是 1.98。完整的驱动还需要 `manifests/mesa_pin.json` 里那个版本的 Mesa，以及 UniXNU 内核驱动，这两样不在本仓库里。编译方法见上游的[文档](https://unixnu.com/drivers/native-metal)。
 
-## 更新进度页
+## 来源和许可证
 
-```sh
-python3 tools/progress.py
-```
+本仓库从 [UniXNU/NativeMetal](https://github.com/UniXNU/NativeMetal) 分出来，上游面向 Adreno 740 和 750。第 8 代的代码最初来自 [mzakamin-hub/iceland-gpu-userland](https://github.com/mzakamin-hub/iceland-gpu-userland)。取自其他项目的改动，提交说明里都有 `Ported-from`。
 
-各项状态写在 `tools/progress/features.json` 里，每项都带依据：一段代码、一个测试、驱动自己的回答，或者
-`tools/progress/shaders` 里的一个小着色器。脚本会去源码里核对，依据不在了就停下来。
-`tools/progress/shader-results.json` 是这些着色器的编译结果，在 Mac 上手动测得。
-
-## 改代码
-
-规则见 [CONTRIBUTING.zh.md](CONTRIBUTING.zh.md)，主要讲怎么同时支持不同的 GPU 和系统版本。
-
-## 许可证
-
-BSD-2-Clause-Patent，见 [LICENSE](LICENSE)。少数文件是 MIT，文件里有注明。
-[cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) 列出了 Adreno 8xx
-代码的来源；它原本是给另一个同类项目写的，所以里面有些路径不在本仓库。取自其他项目的改动，提交说明里都有 `Ported-from`。
+BSD-2-Clause-Patent，见 [LICENSE](LICENSE)。少数文件是 MIT，文件里有注明。[cpp/pm4-a740/NOTICE.opd2515](cpp/pm4-a740/NOTICE.opd2515) 列出了第 8 代代码的来源；它原本是给另一个同类项目写的，所以里面有些路径不在本仓库。

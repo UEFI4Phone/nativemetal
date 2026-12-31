@@ -1,773 +1,2371 @@
 {
  "driver": "R41.3",
  "date": "2026-12-31",
- "next": "R42",
- "features": {
-  "implemented": 66,
-  "total": 118,
-  "count": {
-   "tested": 17,
-   "code": 49,
-   "partial": 13,
-   "missing": 29,
-   "unknown": 10
+ "gpus": {
+  "840": {
+   "implemented": 66,
+   "total": 118,
+   "count": {
+    "tested": 17,
+    "code": 49,
+    "partial": 13,
+    "unported": 28,
+    "no-hardware": 1,
+    "unknown": 10
+   },
+   "groups": [
+    {
+     "name": "Apple2",
+     "items": [
+      {
+       "name": "MetalKit",
+       "zh": "MetalKit",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Metal Performance Shaders",
+       "zh": "Metal Performance Shaders",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Programmable blending",
+       "zh": "可编程混合",
+       "state": "code"
+      },
+      {
+       "name": "Separate depth and stencil attachments",
+       "zh": "独立的深度和模板附件",
+       "state": "code"
+      },
+      {
+       "name": "PVRTC pixel formats",
+       "zh": "PVRTC 格式",
+       "state": "code",
+       "note_zh": "CPU 解码，硬件不支持",
+       "note": "Decoded on the CPU, the GPU has no PVRTC"
+      },
+      {
+       "name": "EAC/ETC pixel formats",
+       "zh": "EAC/ETC 格式",
+       "state": "code"
+      },
+      {
+       "name": "ASTC pixel formats",
+       "zh": "ASTC 格式",
+       "state": "code"
+      },
+      {
+       "name": "Wide color pixel format",
+       "zh": "广色域格式",
+       "state": "code"
+      },
+      {
+       "name": "Depth-16 pixel format",
+       "zh": "16 位深度格式",
+       "state": "tested"
+      },
+      {
+       "name": "Linear textures",
+       "zh": "线性纹理",
+       "state": "tested"
+      },
+      {
+       "name": "Stencil texture views",
+       "zh": "模板纹理视图",
+       "state": "code"
+      },
+      {
+       "name": "Sampler maximum anisotropy",
+       "zh": "各向异性采样",
+       "state": "code"
+      },
+      {
+       "name": "Sampler LOD clamp",
+       "zh": "采样 LOD 范围",
+       "state": "code"
+      },
+      {
+       "name": "16-bit unsigned integer coordinates",
+       "zh": "16 位整数坐标",
+       "state": "code"
+      },
+      {
+       "name": "Memoryless render targets",
+       "zh": "不占内存的渲染目标",
+       "state": "partial",
+       "note_zh": "能创建，但仍占用内存；对外答不支持",
+       "note": "Can be created but still uses memory; reported as unsupported"
+      },
+      {
+       "name": "Dual-source blending",
+       "zh": "双源混合",
+       "state": "code"
+      },
+      {
+       "name": "MSAA blits",
+       "zh": "多重采样拷贝",
+       "state": "code"
+      },
+      {
+       "name": "Programmable sample positions",
+       "zh": "可编程采样位置",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Deferred store action",
+       "zh": "延后决定存储方式",
+       "state": "code"
+      },
+      {
+       "name": "Resource heaps",
+       "zh": "资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Function specialization",
+       "zh": "函数特化",
+       "state": "tested"
+      },
+      {
+       "name": "Extract, insert, and reverse bits",
+       "zh": "位提取、插入和反转",
+       "state": "code"
+      },
+      {
+       "name": "SIMD barrier",
+       "zh": "SIMD 屏障",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 1",
+       "zh": "参数缓冲 1 级",
+       "state": "tested"
+      },
+      {
+       "name": "Uniform type",
+       "zh": "uniform 类型",
+       "state": "unknown"
+      },
+      {
+       "name": "Texture swizzle",
+       "zh": "纹理通道重排",
+       "state": "code"
+      },
+      {
+       "name": "Placement heap",
+       "zh": "指定位置的资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Fast resource loading",
+       "zh": "快速资源加载",
+       "state": "unknown",
+       "note_zh": "驱动里没有专门代码，可能由系统框架处理",
+       "note": "No code in the driver; the system framework may handle it"
+      },
+      {
+       "name": "Depth sample compare bias and gradient",
+       "zh": "深度比较采样的偏移和梯度",
+       "state": "code"
+      },
+      {
+       "name": "Nonprivate depth stencil textures",
+       "zh": "CPU 可见的深度模板纹理",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 4,
+      "code": 20,
+      "partial": 1,
+      "unported": 1,
+      "no-hardware": 0,
+      "unknown": 4
+     },
+     "total": 30,
+     "implemented": 24
+    },
+    {
+     "name": "Apple3",
+     "items": [
+      {
+       "name": "Compressed volume texture formats",
+       "zh": "压缩的 3D 纹理",
+       "state": "partial",
+       "note_zh": "BC 有，ASTC 没单独查",
+       "note": "BC works, ASTC not checked"
+      },
+      {
+       "name": "Extended range pixel formats",
+       "zh": "扩展范围格式",
+       "state": "code"
+      },
+      {
+       "name": "MSAA depth resolve",
+       "zh": "多重采样深度合并",
+       "state": "tested"
+      },
+      {
+       "name": "Array of textures (read)",
+       "zh": "纹理数组读取",
+       "state": "code"
+      },
+      {
+       "name": "Array of samplers",
+       "zh": "采样器数组",
+       "state": "code"
+      },
+      {
+       "name": "MTLSamplerState support for comparison functions",
+       "zh": "采样器比较函数",
+       "state": "code"
+      },
+      {
+       "name": "Counting occlusion query",
+       "zh": "遮挡计数查询",
+       "state": "tested"
+      },
+      {
+       "name": "Base vertex/instance drawing",
+       "zh": "起始顶点和实例",
+       "state": "tested"
+      },
+      {
+       "name": "Combined MSAA store and resolve action",
+       "zh": "多重采样存储并合并",
+       "state": "code"
+      },
+      {
+       "name": "Memory barriers",
+       "zh": "内存屏障",
+       "state": "tested"
+      },
+      {
+       "name": "Indirect command buffer support for memory barriers (compute)",
+       "zh": "间接命令里的屏障（计算）",
+       "state": "partial",
+       "note_zh": "只有 CPU 编码的间接命令",
+       "note": "Only for commands encoded by the CPU"
+      },
+      {
+       "name": "Tessellation",
+       "zh": "曲面细分",
+       "state": "tested",
+       "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
+       "note": "Built from compute shaders; point sets match an Apple GPU"
+      },
+      {
+       "name": "Read/write buffers in functions",
+       "zh": "着色器读写缓冲",
+       "state": "code"
+      },
+      {
+       "name": "Indirect draw and dispatch arguments",
+       "zh": "间接绘制和派发",
+       "state": "code"
+      },
+      {
+       "name": "Indirect command buffers (rendering)",
+       "zh": "间接命令缓冲（渲染）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "Indirect command buffers (compute)",
+       "zh": "间接命令缓冲（计算）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "64-bit integer math",
+       "zh": "64 位整数运算",
+       "state": "code"
+      },
+      {
+       "name": "MetalFX spatial upscaling",
+       "zh": "MetalFX 空间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Binary archives",
+       "zh": "二进制归档",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 6,
+      "code": 8,
+      "partial": 4,
+      "unported": 0,
+      "no-hardware": 0,
+      "unknown": 1
+     },
+     "total": 19,
+     "implemented": 14
+    },
+    {
+     "name": "Apple4",
+     "items": [
+      {
+       "name": "Cube map texture arrays",
+       "zh": "立方体贴图数组",
+       "state": "code"
+      },
+      {
+       "name": "Read/write textures in functions",
+       "zh": "可读写纹理",
+       "state": "code"
+      },
+      {
+       "name": "Imageblocks",
+       "zh": "Imageblock",
+       "state": "partial",
+       "note_zh": "只有计算着色器里的显式单采样",
+       "note": "Compute only: explicit layout, one sample"
+      },
+      {
+       "name": "Tile shaders",
+       "zh": "Tile 着色器",
+       "state": "unported"
+      },
+      {
+       "name": "Imageblock sample coverage control",
+       "zh": "Imageblock 覆盖控制",
+       "state": "no-hardware",
+       "note": "No matching register in Mesa",
+       "note_zh": "在 Mesa 里找不到对应的寄存器"
+      },
+      {
+       "name": "Post-depth coverage",
+       "zh": "深度测试后的覆盖",
+       "state": "unported",
+       "note_zh": "着色器能编译，但标记不起作用",
+       "note": "The shader compiles, the attribute has no effect"
+      },
+      {
+       "name": "Quad-scoped permute operations",
+       "zh": "四像素组置换",
+       "state": "code"
+      },
+      {
+       "name": "Raster order groups",
+       "zh": "光栅顺序组",
+       "state": "unported",
+       "note_zh": "着色器能编译，但不保证顺序",
+       "note": "The shader compiles, the order is not guaranteed"
+      },
+      {
+       "name": "Nonuniform threadgroup size",
+       "zh": "不等分线程组",
+       "state": "tested"
+      },
+      {
+       "name": "Read/write cube map textures in functions",
+       "zh": "可读写立方体贴图",
+       "state": "code"
+      },
+      {
+       "name": "Dynamic stride for attribute buffers",
+       "zh": "顶点缓冲动态步长",
+       "state": "tested"
+      },
+      {
+       "name": "Relaxed math",
+       "zh": "宽松数学",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 1,
+      "unported": 3,
+      "no-hardware": 1,
+      "unknown": 0
+     },
+     "total": 12,
+     "implemented": 7
+    },
+    {
+     "name": "Apple5",
+     "items": [
+      {
+       "name": "Layered rendering",
+       "zh": "分层渲染",
+       "state": "partial",
+       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
+       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+      },
+      {
+       "name": "Indirect tessellation arguments",
+       "zh": "间接曲面细分",
+       "state": "tested"
+      },
+      {
+       "name": "Tessellation in indirect command buffers",
+       "zh": "间接命令里的曲面细分",
+       "state": "unported"
+      },
+      {
+       "name": "Multiple viewports",
+       "zh": "多视口",
+       "state": "code"
+      },
+      {
+       "name": "Stencil feedback",
+       "zh": "着色器写模板值",
+       "state": "code"
+      },
+      {
+       "name": "Stencil resolve",
+       "zh": "多重采样模板合并",
+       "state": "tested",
+       "note_zh": "分层目标除外",
+       "note": "Except layered targets"
+      },
+      {
+       "name": "Nonsquare tile dispatch",
+       "zh": "非正方形 tile 派发",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX frame interpolation",
+       "zh": "MetalFX 插帧",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
+       "zh": "顶点格式 RGB9E5、RG11B10",
+       "state": "unported",
+       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
+       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 2,
+      "partial": 1,
+      "unported": 3,
+      "no-hardware": 0,
+      "unknown": 1
+     },
+     "total": 9,
+     "implemented": 4
+    },
+    {
+     "name": "Apple6",
+     "items": [
+      {
+       "name": "Array of textures (write)",
+       "zh": "纹理数组写入",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 2",
+       "zh": "参数缓冲 2 级",
+       "state": "tested"
+      },
+      {
+       "name": "Quad-scoped ballot operation",
+       "zh": "四像素组投票",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped permute operations",
+       "zh": "SIMD 置换",
+       "state": "code"
+      },
+      {
+       "name": "Sparse textures",
+       "zh": "稀疏纹理",
+       "state": "unported",
+       "note_zh": "要改内核",
+       "note": "Needs kernel work"
+      },
+      {
+       "name": "Variable rasterization rate",
+       "zh": "可变光栅化率",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Vertex amplification",
+       "zh": "顶点放大",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Render dynamic libraries",
+       "zh": "动态库（渲染）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Compute dynamic libraries",
+       "zh": "动态库（计算）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Ray tracing in compute pipelines",
+       "zh": "光线追踪（计算）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Ray tracing in render pipelines",
+       "zh": "光线追踪（渲染）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Texture atomics",
+       "zh": "纹理原子操作",
+       "state": "code"
+      },
+      {
+       "name": "Function pointers in compute pipelines",
+       "zh": "函数指针（计算）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "Function pointers in render pipelines",
+       "zh": "函数指针（渲染）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
+       "zh": "bfloat",
+       "state": "partial",
+       "note_zh": "单个数值能用，向量转换编译失败",
+       "note": "Scalars work, vector conversions do not compile"
+      },
+      {
+       "name": "Global built-ins and bindings",
+       "zh": "全局内建变量和绑定",
+       "state": "unknown",
+       "note_zh": "编译器能读一部分，没测过",
+       "note": "The compiler reads some of it, not tested"
+      },
+      {
+       "name": "Memory coherence for textures and buffers in shaders",
+       "zh": "一致性内存",
+       "state": "code"
+      },
+      {
+       "name": "Per-pipeline shader validation",
+       "zh": "逐管线着色器验证",
+       "state": "unknown"
+      },
+      {
+       "name": "Shader logging",
+       "zh": "着色器日志",
+       "state": "unported"
+      },
+      {
+       "name": "Residency sets",
+       "zh": "驻留集",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 5,
+      "unported": 6,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 20,
+     "implemented": 7
+    },
+    {
+     "name": "Apple7",
+     "items": [
+      {
+       "name": "Border color",
+       "zh": "采样边框颜色",
+       "state": "code"
+      },
+      {
+       "name": "Layered rendering to multisample textures",
+       "zh": "分层多重采样渲染",
+       "state": "unported"
+      },
+      {
+       "name": "Quad-scoped reduction operations",
+       "zh": "四像素组归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped reduction operations",
+       "zh": "SIMD 归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped matrix multiply operations",
+       "zh": "SIMD 矩阵乘",
+       "state": "partial",
+       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
+       "note": "x*y and accumulating from zero are refused; being changed in R42"
+      },
+      {
+       "name": "Primitive ID",
+       "zh": "图元编号",
+       "state": "code"
+      },
+      {
+       "name": "Barycentric coordinates",
+       "zh": "重心坐标",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Mesh shading",
+       "zh": "网格着色器",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX temporal upscaling",
+       "zh": "MetalFX 时间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Floating-point atomics",
+       "zh": "浮点原子操作",
+       "state": "tested",
+       "note_zh": "用循环实现，较慢",
+       "note": "Built from a loop, slower"
+      },
+      {
+       "name": "Fragment visibility count accumulation",
+       "zh": "可见像素数累加",
+       "state": "code"
+      },
+      {
+       "name": "Argument tables",
+       "zh": "参数表",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Command allocators",
+       "zh": "命令分配器",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Decoupled command queues and command buffers",
+       "zh": "命令队列与命令缓冲分离",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Texture view pools",
+       "zh": "纹理视图池",
+       "state": "unported"
+      },
+      {
+       "name": "Command barriers",
+       "zh": "命令屏障",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Dedicated compilation contexts",
+       "zh": "独立编译环境",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Pipeline dataset serialization",
+       "zh": "管线数据导出",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Flexible render pipeline state",
+       "zh": "灵活渲染管线",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Color attachment mapping",
+       "zh": "颜色附件映射",
+       "state": "unported"
+      },
+      {
+       "name": "Machine learning encoding",
+       "zh": "机器学习编码",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Tensors",
+       "zh": "张量",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Performance counter heaps",
+       "zh": "性能计数器堆",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Acquire and release memory ordering atomics",
+       "zh": "acquire/release 原子操作",
+       "state": "unknown",
+       "note_zh": "测试着色器没编译成",
+       "note": "The test shader could not be built"
+      },
+      {
+       "name": "2 x 1 and 1 x 2 block texture reads",
+       "zh": "2×1 和 1×2 块读取",
+       "state": "code"
+      },
+      {
+       "name": "Clamp to edge behavior for texture reads",
+       "zh": "读取时夹到边缘",
+       "state": "code"
+      },
+      {
+       "name": "Integer coordinate offsets for texture reads and atomics",
+       "zh": "读取时的整数偏移",
+       "state": "code"
+      },
+      {
+       "name": "Generic address space",
+       "zh": "通用地址空间",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 1,
+      "code": 9,
+      "partial": 1,
+      "unported": 15,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 28,
+     "implemented": 10
+    }
+   ]
   },
-  "groups": [
-   {
-    "name": "Apple2",
-    "items": [
-     {
-      "name": "MetalKit",
-      "zh": "MetalKit",
-      "state": "unknown",
-      "note_zh": "系统框架，没单独查",
-      "note": "Apple framework, not checked on its own"
-     },
-     {
-      "name": "Metal Performance Shaders",
-      "zh": "Metal Performance Shaders",
-      "state": "unknown",
-      "note_zh": "系统框架，没单独查",
-      "note": "Apple framework, not checked on its own"
-     },
-     {
-      "name": "Programmable blending",
-      "zh": "可编程混合",
-      "state": "code"
-     },
-     {
-      "name": "Separate depth and stencil attachments",
-      "zh": "独立的深度和模板附件",
-      "state": "code"
-     },
-     {
-      "name": "PVRTC pixel formats",
-      "zh": "PVRTC 格式",
-      "state": "code",
-      "note_zh": "CPU 解码，硬件不支持",
-      "note": "Decoded on the CPU, the GPU has no PVRTC"
-     },
-     {
-      "name": "EAC/ETC pixel formats",
-      "zh": "EAC/ETC 格式",
-      "state": "code"
-     },
-     {
-      "name": "ASTC pixel formats",
-      "zh": "ASTC 格式",
-      "state": "code"
-     },
-     {
-      "name": "Wide color pixel format",
-      "zh": "广色域格式",
-      "state": "code"
-     },
-     {
-      "name": "Depth-16 pixel format",
-      "zh": "16 位深度格式",
-      "state": "tested"
-     },
-     {
-      "name": "Linear textures",
-      "zh": "线性纹理",
-      "state": "tested"
-     },
-     {
-      "name": "Stencil texture views",
-      "zh": "模板纹理视图",
-      "state": "code"
-     },
-     {
-      "name": "Sampler maximum anisotropy",
-      "zh": "各向异性采样",
-      "state": "code"
-     },
-     {
-      "name": "Sampler LOD clamp",
-      "zh": "采样 LOD 范围",
-      "state": "code"
-     },
-     {
-      "name": "16-bit unsigned integer coordinates",
-      "zh": "16 位整数坐标",
-      "state": "code"
-     },
-     {
-      "name": "Memoryless render targets",
-      "zh": "不占内存的渲染目标",
-      "state": "partial",
-      "note_zh": "能创建，但仍占用内存；对外答不支持",
-      "note": "Can be created but still uses memory; reported as unsupported"
-     },
-     {
-      "name": "Dual-source blending",
-      "zh": "双源混合",
-      "state": "code"
-     },
-     {
-      "name": "MSAA blits",
-      "zh": "多重采样拷贝",
-      "state": "code"
-     },
-     {
-      "name": "Programmable sample positions",
-      "zh": "可编程采样位置",
-      "state": "missing"
-     },
-     {
-      "name": "Deferred store action",
-      "zh": "延后决定存储方式",
-      "state": "code"
-     },
-     {
-      "name": "Resource heaps",
-      "zh": "资源堆",
-      "state": "code"
-     },
-     {
-      "name": "Function specialization",
-      "zh": "函数特化",
-      "state": "tested"
-     },
-     {
-      "name": "Extract, insert, and reverse bits",
-      "zh": "位提取、插入和反转",
-      "state": "code"
-     },
-     {
-      "name": "SIMD barrier",
-      "zh": "SIMD 屏障",
-      "state": "code"
-     },
-     {
-      "name": "Argument buffers tier 1",
-      "zh": "参数缓冲 1 级",
-      "state": "tested"
-     },
-     {
-      "name": "Uniform type",
-      "zh": "uniform 类型",
-      "state": "unknown"
-     },
-     {
-      "name": "Texture swizzle",
-      "zh": "纹理通道重排",
-      "state": "code"
-     },
-     {
-      "name": "Placement heap",
-      "zh": "指定位置的资源堆",
-      "state": "code"
-     },
-     {
-      "name": "Fast resource loading",
-      "zh": "快速资源加载",
-      "state": "unknown",
-      "note_zh": "驱动里没有专门代码，可能由系统框架处理",
-      "note": "No code in the driver; the system framework may handle it"
-     },
-     {
-      "name": "Depth sample compare bias and gradient",
-      "zh": "深度比较采样的偏移和梯度",
-      "state": "code"
-     },
-     {
-      "name": "Nonprivate depth stencil textures",
-      "zh": "CPU 可见的深度模板纹理",
-      "state": "code"
-     }
-    ],
-    "count": {
-     "tested": 4,
-     "code": 20,
-     "partial": 1,
-     "missing": 1,
-     "unknown": 4
-    },
-    "total": 30,
-    "implemented": 24
+  "750": {
+   "implemented": 66,
+   "total": 118,
+   "count": {
+    "tested": 17,
+    "code": 49,
+    "partial": 13,
+    "unported": 28,
+    "no-hardware": 1,
+    "unknown": 10
    },
-   {
-    "name": "Apple3",
-    "items": [
-     {
-      "name": "Compressed volume texture formats",
-      "zh": "压缩的 3D 纹理",
-      "state": "partial",
-      "note_zh": "BC 有，ASTC 没单独查",
-      "note": "BC works, ASTC not checked"
+   "groups": [
+    {
+     "name": "Apple2",
+     "items": [
+      {
+       "name": "MetalKit",
+       "zh": "MetalKit",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Metal Performance Shaders",
+       "zh": "Metal Performance Shaders",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Programmable blending",
+       "zh": "可编程混合",
+       "state": "code"
+      },
+      {
+       "name": "Separate depth and stencil attachments",
+       "zh": "独立的深度和模板附件",
+       "state": "code"
+      },
+      {
+       "name": "PVRTC pixel formats",
+       "zh": "PVRTC 格式",
+       "state": "code",
+       "note_zh": "CPU 解码，硬件不支持",
+       "note": "Decoded on the CPU, the GPU has no PVRTC"
+      },
+      {
+       "name": "EAC/ETC pixel formats",
+       "zh": "EAC/ETC 格式",
+       "state": "code"
+      },
+      {
+       "name": "ASTC pixel formats",
+       "zh": "ASTC 格式",
+       "state": "code"
+      },
+      {
+       "name": "Wide color pixel format",
+       "zh": "广色域格式",
+       "state": "code"
+      },
+      {
+       "name": "Depth-16 pixel format",
+       "zh": "16 位深度格式",
+       "state": "tested"
+      },
+      {
+       "name": "Linear textures",
+       "zh": "线性纹理",
+       "state": "tested"
+      },
+      {
+       "name": "Stencil texture views",
+       "zh": "模板纹理视图",
+       "state": "code"
+      },
+      {
+       "name": "Sampler maximum anisotropy",
+       "zh": "各向异性采样",
+       "state": "code"
+      },
+      {
+       "name": "Sampler LOD clamp",
+       "zh": "采样 LOD 范围",
+       "state": "code"
+      },
+      {
+       "name": "16-bit unsigned integer coordinates",
+       "zh": "16 位整数坐标",
+       "state": "code"
+      },
+      {
+       "name": "Memoryless render targets",
+       "zh": "不占内存的渲染目标",
+       "state": "partial",
+       "note_zh": "能创建，但仍占用内存；对外答不支持",
+       "note": "Can be created but still uses memory; reported as unsupported"
+      },
+      {
+       "name": "Dual-source blending",
+       "zh": "双源混合",
+       "state": "code"
+      },
+      {
+       "name": "MSAA blits",
+       "zh": "多重采样拷贝",
+       "state": "code"
+      },
+      {
+       "name": "Programmable sample positions",
+       "zh": "可编程采样位置",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Deferred store action",
+       "zh": "延后决定存储方式",
+       "state": "code"
+      },
+      {
+       "name": "Resource heaps",
+       "zh": "资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Function specialization",
+       "zh": "函数特化",
+       "state": "tested"
+      },
+      {
+       "name": "Extract, insert, and reverse bits",
+       "zh": "位提取、插入和反转",
+       "state": "code"
+      },
+      {
+       "name": "SIMD barrier",
+       "zh": "SIMD 屏障",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 1",
+       "zh": "参数缓冲 1 级",
+       "state": "tested"
+      },
+      {
+       "name": "Uniform type",
+       "zh": "uniform 类型",
+       "state": "unknown"
+      },
+      {
+       "name": "Texture swizzle",
+       "zh": "纹理通道重排",
+       "state": "code"
+      },
+      {
+       "name": "Placement heap",
+       "zh": "指定位置的资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Fast resource loading",
+       "zh": "快速资源加载",
+       "state": "unknown",
+       "note_zh": "驱动里没有专门代码，可能由系统框架处理",
+       "note": "No code in the driver; the system framework may handle it"
+      },
+      {
+       "name": "Depth sample compare bias and gradient",
+       "zh": "深度比较采样的偏移和梯度",
+       "state": "code"
+      },
+      {
+       "name": "Nonprivate depth stencil textures",
+       "zh": "CPU 可见的深度模板纹理",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 4,
+      "code": 20,
+      "partial": 1,
+      "unported": 1,
+      "no-hardware": 0,
+      "unknown": 4
      },
-     {
-      "name": "Extended range pixel formats",
-      "zh": "扩展范围格式",
-      "state": "code"
-     },
-     {
-      "name": "MSAA depth resolve",
-      "zh": "多重采样深度合并",
-      "state": "tested"
-     },
-     {
-      "name": "Array of textures (read)",
-      "zh": "纹理数组读取",
-      "state": "code"
-     },
-     {
-      "name": "Array of samplers",
-      "zh": "采样器数组",
-      "state": "code"
-     },
-     {
-      "name": "MTLSamplerState support for comparison functions",
-      "zh": "采样器比较函数",
-      "state": "code"
-     },
-     {
-      "name": "Counting occlusion query",
-      "zh": "遮挡计数查询",
-      "state": "tested"
-     },
-     {
-      "name": "Base vertex/instance drawing",
-      "zh": "起始顶点和实例",
-      "state": "tested"
-     },
-     {
-      "name": "Combined MSAA store and resolve action",
-      "zh": "多重采样存储并合并",
-      "state": "code"
-     },
-     {
-      "name": "Memory barriers",
-      "zh": "内存屏障",
-      "state": "tested"
-     },
-     {
-      "name": "Indirect command buffer support for memory barriers (compute)",
-      "zh": "间接命令里的屏障（计算）",
-      "state": "partial",
-      "note_zh": "只有 CPU 编码的间接命令",
-      "note": "Only for commands encoded by the CPU"
-     },
-     {
-      "name": "Tessellation",
-      "zh": "曲面细分",
-      "state": "tested",
-      "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
-      "note": "Built from compute shaders; point sets match an Apple GPU"
-     },
-     {
-      "name": "Read/write buffers in functions",
-      "zh": "着色器读写缓冲",
-      "state": "code"
-     },
-     {
-      "name": "Indirect draw and dispatch arguments",
-      "zh": "间接绘制和派发",
-      "state": "code"
-     },
-     {
-      "name": "Indirect command buffers (rendering)",
-      "zh": "间接命令缓冲（渲染）",
-      "state": "partial",
-      "note_zh": "CPU 编码能用，着色器里编码不行",
-      "note": "Encoding on the CPU works, encoding in a shader does not"
-     },
-     {
-      "name": "Indirect command buffers (compute)",
-      "zh": "间接命令缓冲（计算）",
-      "state": "partial",
-      "note_zh": "CPU 编码能用，着色器里编码不行",
-      "note": "Encoding on the CPU works, encoding in a shader does not"
-     },
-     {
-      "name": "64-bit integer math",
-      "zh": "64 位整数运算",
-      "state": "code"
-     },
-     {
-      "name": "MetalFX spatial upscaling",
-      "zh": "MetalFX 空间放大",
-      "state": "unknown",
-      "note_zh": "系统框架，没单独查",
-      "note": "Apple framework, not checked on its own"
-     },
-     {
-      "name": "Binary archives",
-      "zh": "二进制归档",
-      "state": "tested"
-     }
-    ],
-    "count": {
-     "tested": 6,
-     "code": 8,
-     "partial": 4,
-     "missing": 0,
-     "unknown": 1
+     "total": 30,
+     "implemented": 24
     },
-    "total": 19,
-    "implemented": 14
+    {
+     "name": "Apple3",
+     "items": [
+      {
+       "name": "Compressed volume texture formats",
+       "zh": "压缩的 3D 纹理",
+       "state": "partial",
+       "note_zh": "BC 有，ASTC 没单独查",
+       "note": "BC works, ASTC not checked"
+      },
+      {
+       "name": "Extended range pixel formats",
+       "zh": "扩展范围格式",
+       "state": "code"
+      },
+      {
+       "name": "MSAA depth resolve",
+       "zh": "多重采样深度合并",
+       "state": "tested"
+      },
+      {
+       "name": "Array of textures (read)",
+       "zh": "纹理数组读取",
+       "state": "code"
+      },
+      {
+       "name": "Array of samplers",
+       "zh": "采样器数组",
+       "state": "code"
+      },
+      {
+       "name": "MTLSamplerState support for comparison functions",
+       "zh": "采样器比较函数",
+       "state": "code"
+      },
+      {
+       "name": "Counting occlusion query",
+       "zh": "遮挡计数查询",
+       "state": "tested"
+      },
+      {
+       "name": "Base vertex/instance drawing",
+       "zh": "起始顶点和实例",
+       "state": "tested"
+      },
+      {
+       "name": "Combined MSAA store and resolve action",
+       "zh": "多重采样存储并合并",
+       "state": "code"
+      },
+      {
+       "name": "Memory barriers",
+       "zh": "内存屏障",
+       "state": "tested"
+      },
+      {
+       "name": "Indirect command buffer support for memory barriers (compute)",
+       "zh": "间接命令里的屏障（计算）",
+       "state": "partial",
+       "note_zh": "只有 CPU 编码的间接命令",
+       "note": "Only for commands encoded by the CPU"
+      },
+      {
+       "name": "Tessellation",
+       "zh": "曲面细分",
+       "state": "tested",
+       "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
+       "note": "Built from compute shaders; point sets match an Apple GPU"
+      },
+      {
+       "name": "Read/write buffers in functions",
+       "zh": "着色器读写缓冲",
+       "state": "code"
+      },
+      {
+       "name": "Indirect draw and dispatch arguments",
+       "zh": "间接绘制和派发",
+       "state": "code"
+      },
+      {
+       "name": "Indirect command buffers (rendering)",
+       "zh": "间接命令缓冲（渲染）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "Indirect command buffers (compute)",
+       "zh": "间接命令缓冲（计算）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "64-bit integer math",
+       "zh": "64 位整数运算",
+       "state": "code"
+      },
+      {
+       "name": "MetalFX spatial upscaling",
+       "zh": "MetalFX 空间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Binary archives",
+       "zh": "二进制归档",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 6,
+      "code": 8,
+      "partial": 4,
+      "unported": 0,
+      "no-hardware": 0,
+      "unknown": 1
+     },
+     "total": 19,
+     "implemented": 14
+    },
+    {
+     "name": "Apple4",
+     "items": [
+      {
+       "name": "Cube map texture arrays",
+       "zh": "立方体贴图数组",
+       "state": "code"
+      },
+      {
+       "name": "Read/write textures in functions",
+       "zh": "可读写纹理",
+       "state": "code"
+      },
+      {
+       "name": "Imageblocks",
+       "zh": "Imageblock",
+       "state": "partial",
+       "note_zh": "只有计算着色器里的显式单采样",
+       "note": "Compute only: explicit layout, one sample"
+      },
+      {
+       "name": "Tile shaders",
+       "zh": "Tile 着色器",
+       "state": "unported"
+      },
+      {
+       "name": "Imageblock sample coverage control",
+       "zh": "Imageblock 覆盖控制",
+       "state": "no-hardware",
+       "note": "No matching register in Mesa",
+       "note_zh": "在 Mesa 里找不到对应的寄存器"
+      },
+      {
+       "name": "Post-depth coverage",
+       "zh": "深度测试后的覆盖",
+       "state": "unported",
+       "note_zh": "着色器能编译，但标记不起作用",
+       "note": "The shader compiles, the attribute has no effect"
+      },
+      {
+       "name": "Quad-scoped permute operations",
+       "zh": "四像素组置换",
+       "state": "code"
+      },
+      {
+       "name": "Raster order groups",
+       "zh": "光栅顺序组",
+       "state": "unported",
+       "note_zh": "着色器能编译，但不保证顺序",
+       "note": "The shader compiles, the order is not guaranteed"
+      },
+      {
+       "name": "Nonuniform threadgroup size",
+       "zh": "不等分线程组",
+       "state": "tested"
+      },
+      {
+       "name": "Read/write cube map textures in functions",
+       "zh": "可读写立方体贴图",
+       "state": "code"
+      },
+      {
+       "name": "Dynamic stride for attribute buffers",
+       "zh": "顶点缓冲动态步长",
+       "state": "tested"
+      },
+      {
+       "name": "Relaxed math",
+       "zh": "宽松数学",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 1,
+      "unported": 3,
+      "no-hardware": 1,
+      "unknown": 0
+     },
+     "total": 12,
+     "implemented": 7
+    },
+    {
+     "name": "Apple5",
+     "items": [
+      {
+       "name": "Layered rendering",
+       "zh": "分层渲染",
+       "state": "partial",
+       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
+       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+      },
+      {
+       "name": "Indirect tessellation arguments",
+       "zh": "间接曲面细分",
+       "state": "tested"
+      },
+      {
+       "name": "Tessellation in indirect command buffers",
+       "zh": "间接命令里的曲面细分",
+       "state": "unported"
+      },
+      {
+       "name": "Multiple viewports",
+       "zh": "多视口",
+       "state": "code"
+      },
+      {
+       "name": "Stencil feedback",
+       "zh": "着色器写模板值",
+       "state": "code"
+      },
+      {
+       "name": "Stencil resolve",
+       "zh": "多重采样模板合并",
+       "state": "tested",
+       "note_zh": "分层目标除外",
+       "note": "Except layered targets"
+      },
+      {
+       "name": "Nonsquare tile dispatch",
+       "zh": "非正方形 tile 派发",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX frame interpolation",
+       "zh": "MetalFX 插帧",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
+       "zh": "顶点格式 RGB9E5、RG11B10",
+       "state": "unported",
+       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
+       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 2,
+      "partial": 1,
+      "unported": 3,
+      "no-hardware": 0,
+      "unknown": 1
+     },
+     "total": 9,
+     "implemented": 4
+    },
+    {
+     "name": "Apple6",
+     "items": [
+      {
+       "name": "Array of textures (write)",
+       "zh": "纹理数组写入",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 2",
+       "zh": "参数缓冲 2 级",
+       "state": "tested"
+      },
+      {
+       "name": "Quad-scoped ballot operation",
+       "zh": "四像素组投票",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped permute operations",
+       "zh": "SIMD 置换",
+       "state": "code"
+      },
+      {
+       "name": "Sparse textures",
+       "zh": "稀疏纹理",
+       "state": "unported",
+       "note_zh": "要改内核",
+       "note": "Needs kernel work"
+      },
+      {
+       "name": "Variable rasterization rate",
+       "zh": "可变光栅化率",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Vertex amplification",
+       "zh": "顶点放大",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Render dynamic libraries",
+       "zh": "动态库（渲染）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Compute dynamic libraries",
+       "zh": "动态库（计算）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Ray tracing in compute pipelines",
+       "zh": "光线追踪（计算）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Ray tracing in render pipelines",
+       "zh": "光线追踪（渲染）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Texture atomics",
+       "zh": "纹理原子操作",
+       "state": "code"
+      },
+      {
+       "name": "Function pointers in compute pipelines",
+       "zh": "函数指针（计算）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "Function pointers in render pipelines",
+       "zh": "函数指针（渲染）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
+       "zh": "bfloat",
+       "state": "partial",
+       "note_zh": "单个数值能用，向量转换编译失败",
+       "note": "Scalars work, vector conversions do not compile"
+      },
+      {
+       "name": "Global built-ins and bindings",
+       "zh": "全局内建变量和绑定",
+       "state": "unknown",
+       "note_zh": "编译器能读一部分，没测过",
+       "note": "The compiler reads some of it, not tested"
+      },
+      {
+       "name": "Memory coherence for textures and buffers in shaders",
+       "zh": "一致性内存",
+       "state": "code"
+      },
+      {
+       "name": "Per-pipeline shader validation",
+       "zh": "逐管线着色器验证",
+       "state": "unknown"
+      },
+      {
+       "name": "Shader logging",
+       "zh": "着色器日志",
+       "state": "unported"
+      },
+      {
+       "name": "Residency sets",
+       "zh": "驻留集",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 5,
+      "unported": 6,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 20,
+     "implemented": 7
+    },
+    {
+     "name": "Apple7",
+     "items": [
+      {
+       "name": "Border color",
+       "zh": "采样边框颜色",
+       "state": "code"
+      },
+      {
+       "name": "Layered rendering to multisample textures",
+       "zh": "分层多重采样渲染",
+       "state": "unported"
+      },
+      {
+       "name": "Quad-scoped reduction operations",
+       "zh": "四像素组归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped reduction operations",
+       "zh": "SIMD 归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped matrix multiply operations",
+       "zh": "SIMD 矩阵乘",
+       "state": "partial",
+       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
+       "note": "x*y and accumulating from zero are refused; being changed in R42"
+      },
+      {
+       "name": "Primitive ID",
+       "zh": "图元编号",
+       "state": "code"
+      },
+      {
+       "name": "Barycentric coordinates",
+       "zh": "重心坐标",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Mesh shading",
+       "zh": "网格着色器",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX temporal upscaling",
+       "zh": "MetalFX 时间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Floating-point atomics",
+       "zh": "浮点原子操作",
+       "state": "tested",
+       "note_zh": "用循环实现，较慢",
+       "note": "Built from a loop, slower"
+      },
+      {
+       "name": "Fragment visibility count accumulation",
+       "zh": "可见像素数累加",
+       "state": "code"
+      },
+      {
+       "name": "Argument tables",
+       "zh": "参数表",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Command allocators",
+       "zh": "命令分配器",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Decoupled command queues and command buffers",
+       "zh": "命令队列与命令缓冲分离",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Texture view pools",
+       "zh": "纹理视图池",
+       "state": "unported"
+      },
+      {
+       "name": "Command barriers",
+       "zh": "命令屏障",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Dedicated compilation contexts",
+       "zh": "独立编译环境",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Pipeline dataset serialization",
+       "zh": "管线数据导出",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Flexible render pipeline state",
+       "zh": "灵活渲染管线",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Color attachment mapping",
+       "zh": "颜色附件映射",
+       "state": "unported"
+      },
+      {
+       "name": "Machine learning encoding",
+       "zh": "机器学习编码",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Tensors",
+       "zh": "张量",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Performance counter heaps",
+       "zh": "性能计数器堆",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Acquire and release memory ordering atomics",
+       "zh": "acquire/release 原子操作",
+       "state": "unknown",
+       "note_zh": "测试着色器没编译成",
+       "note": "The test shader could not be built"
+      },
+      {
+       "name": "2 x 1 and 1 x 2 block texture reads",
+       "zh": "2×1 和 1×2 块读取",
+       "state": "code"
+      },
+      {
+       "name": "Clamp to edge behavior for texture reads",
+       "zh": "读取时夹到边缘",
+       "state": "code"
+      },
+      {
+       "name": "Integer coordinate offsets for texture reads and atomics",
+       "zh": "读取时的整数偏移",
+       "state": "code"
+      },
+      {
+       "name": "Generic address space",
+       "zh": "通用地址空间",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 1,
+      "code": 9,
+      "partial": 1,
+      "unported": 15,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 28,
+     "implemented": 10
+    }
+   ]
+  },
+  "740": {
+   "implemented": 62,
+   "total": 118,
+   "count": {
+    "tested": 15,
+    "code": 47,
+    "partial": 17,
+    "unported": 28,
+    "no-hardware": 1,
+    "unknown": 10
    },
-   {
-    "name": "Apple4",
-    "items": [
-     {
-      "name": "Cube map texture arrays",
-      "zh": "立方体贴图数组",
-      "state": "code"
+   "groups": [
+    {
+     "name": "Apple2",
+     "items": [
+      {
+       "name": "MetalKit",
+       "zh": "MetalKit",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Metal Performance Shaders",
+       "zh": "Metal Performance Shaders",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Programmable blending",
+       "zh": "可编程混合",
+       "state": "code"
+      },
+      {
+       "name": "Separate depth and stencil attachments",
+       "zh": "独立的深度和模板附件",
+       "state": "code"
+      },
+      {
+       "name": "PVRTC pixel formats",
+       "zh": "PVRTC 格式",
+       "state": "code",
+       "note_zh": "CPU 解码，硬件不支持",
+       "note": "Decoded on the CPU, the GPU has no PVRTC"
+      },
+      {
+       "name": "EAC/ETC pixel formats",
+       "zh": "EAC/ETC 格式",
+       "state": "code"
+      },
+      {
+       "name": "ASTC pixel formats",
+       "zh": "ASTC 格式",
+       "state": "code"
+      },
+      {
+       "name": "Wide color pixel format",
+       "zh": "广色域格式",
+       "state": "code"
+      },
+      {
+       "name": "Depth-16 pixel format",
+       "zh": "16 位深度格式",
+       "state": "tested"
+      },
+      {
+       "name": "Linear textures",
+       "zh": "线性纹理",
+       "state": "tested"
+      },
+      {
+       "name": "Stencil texture views",
+       "zh": "模板纹理视图",
+       "state": "code"
+      },
+      {
+       "name": "Sampler maximum anisotropy",
+       "zh": "各向异性采样",
+       "state": "code"
+      },
+      {
+       "name": "Sampler LOD clamp",
+       "zh": "采样 LOD 范围",
+       "state": "code"
+      },
+      {
+       "name": "16-bit unsigned integer coordinates",
+       "zh": "16 位整数坐标",
+       "state": "code"
+      },
+      {
+       "name": "Memoryless render targets",
+       "zh": "不占内存的渲染目标",
+       "state": "partial",
+       "note_zh": "能创建，但仍占用内存；对外答不支持",
+       "note": "Can be created but still uses memory; reported as unsupported"
+      },
+      {
+       "name": "Dual-source blending",
+       "zh": "双源混合",
+       "state": "code"
+      },
+      {
+       "name": "MSAA blits",
+       "zh": "多重采样拷贝",
+       "state": "partial",
+       "note": "One sample only: this GPU has multisampling switched off by default",
+       "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+      },
+      {
+       "name": "Programmable sample positions",
+       "zh": "可编程采样位置",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Deferred store action",
+       "zh": "延后决定存储方式",
+       "state": "code"
+      },
+      {
+       "name": "Resource heaps",
+       "zh": "资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Function specialization",
+       "zh": "函数特化",
+       "state": "tested"
+      },
+      {
+       "name": "Extract, insert, and reverse bits",
+       "zh": "位提取、插入和反转",
+       "state": "code"
+      },
+      {
+       "name": "SIMD barrier",
+       "zh": "SIMD 屏障",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 1",
+       "zh": "参数缓冲 1 级",
+       "state": "tested"
+      },
+      {
+       "name": "Uniform type",
+       "zh": "uniform 类型",
+       "state": "unknown"
+      },
+      {
+       "name": "Texture swizzle",
+       "zh": "纹理通道重排",
+       "state": "code"
+      },
+      {
+       "name": "Placement heap",
+       "zh": "指定位置的资源堆",
+       "state": "code"
+      },
+      {
+       "name": "Fast resource loading",
+       "zh": "快速资源加载",
+       "state": "unknown",
+       "note_zh": "驱动里没有专门代码，可能由系统框架处理",
+       "note": "No code in the driver; the system framework may handle it"
+      },
+      {
+       "name": "Depth sample compare bias and gradient",
+       "zh": "深度比较采样的偏移和梯度",
+       "state": "code"
+      },
+      {
+       "name": "Nonprivate depth stencil textures",
+       "zh": "CPU 可见的深度模板纹理",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 4,
+      "code": 19,
+      "partial": 2,
+      "unported": 1,
+      "no-hardware": 0,
+      "unknown": 4
      },
-     {
-      "name": "Read/write textures in functions",
-      "zh": "可读写纹理",
-      "state": "code"
-     },
-     {
-      "name": "Imageblocks",
-      "zh": "Imageblock",
-      "state": "partial",
-      "note_zh": "只有计算着色器里的显式单采样",
-      "note": "Compute only: explicit layout, one sample"
-     },
-     {
-      "name": "Tile shaders",
-      "zh": "Tile 着色器",
-      "state": "missing"
-     },
-     {
-      "name": "Imageblock sample coverage control",
-      "zh": "Imageblock 覆盖控制",
-      "state": "missing"
-     },
-     {
-      "name": "Post-depth coverage",
-      "zh": "深度测试后的覆盖",
-      "state": "missing",
-      "note_zh": "着色器能编译，但标记不起作用",
-      "note": "The shader compiles, the attribute has no effect"
-     },
-     {
-      "name": "Quad-scoped permute operations",
-      "zh": "四像素组置换",
-      "state": "code"
-     },
-     {
-      "name": "Raster order groups",
-      "zh": "光栅顺序组",
-      "state": "missing",
-      "note_zh": "着色器能编译，但不保证顺序",
-      "note": "The shader compiles, the order is not guaranteed"
-     },
-     {
-      "name": "Nonuniform threadgroup size",
-      "zh": "不等分线程组",
-      "state": "tested"
-     },
-     {
-      "name": "Read/write cube map textures in functions",
-      "zh": "可读写立方体贴图",
-      "state": "code"
-     },
-     {
-      "name": "Dynamic stride for attribute buffers",
-      "zh": "顶点缓冲动态步长",
-      "state": "tested"
-     },
-     {
-      "name": "Relaxed math",
-      "zh": "宽松数学",
-      "state": "code"
-     }
-    ],
-    "count": {
-     "tested": 2,
-     "code": 5,
-     "partial": 1,
-     "missing": 4,
-     "unknown": 0
+     "total": 30,
+     "implemented": 23
     },
-    "total": 12,
-    "implemented": 7
-   },
-   {
-    "name": "Apple5",
-    "items": [
-     {
-      "name": "Layered rendering",
-      "zh": "分层渲染",
-      "state": "partial",
-      "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
-      "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+    {
+     "name": "Apple3",
+     "items": [
+      {
+       "name": "Compressed volume texture formats",
+       "zh": "压缩的 3D 纹理",
+       "state": "partial",
+       "note_zh": "BC 有，ASTC 没单独查",
+       "note": "BC works, ASTC not checked"
+      },
+      {
+       "name": "Extended range pixel formats",
+       "zh": "扩展范围格式",
+       "state": "code"
+      },
+      {
+       "name": "MSAA depth resolve",
+       "zh": "多重采样深度合并",
+       "state": "partial",
+       "note": "One sample only: this GPU has multisampling switched off by default",
+       "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+      },
+      {
+       "name": "Array of textures (read)",
+       "zh": "纹理数组读取",
+       "state": "code"
+      },
+      {
+       "name": "Array of samplers",
+       "zh": "采样器数组",
+       "state": "code"
+      },
+      {
+       "name": "MTLSamplerState support for comparison functions",
+       "zh": "采样器比较函数",
+       "state": "code"
+      },
+      {
+       "name": "Counting occlusion query",
+       "zh": "遮挡计数查询",
+       "state": "tested"
+      },
+      {
+       "name": "Base vertex/instance drawing",
+       "zh": "起始顶点和实例",
+       "state": "tested"
+      },
+      {
+       "name": "Combined MSAA store and resolve action",
+       "zh": "多重采样存储并合并",
+       "state": "partial",
+       "note": "One sample only: this GPU has multisampling switched off by default",
+       "note_zh": "只有一个采样：这个型号默认关闭多重采样"
+      },
+      {
+       "name": "Memory barriers",
+       "zh": "内存屏障",
+       "state": "tested"
+      },
+      {
+       "name": "Indirect command buffer support for memory barriers (compute)",
+       "zh": "间接命令里的屏障（计算）",
+       "state": "partial",
+       "note_zh": "只有 CPU 编码的间接命令",
+       "note": "Only for commands encoded by the CPU"
+      },
+      {
+       "name": "Tessellation",
+       "zh": "曲面细分",
+       "state": "tested",
+       "note_zh": "用计算着色器实现，点集和 Apple GPU 一致",
+       "note": "Built from compute shaders; point sets match an Apple GPU"
+      },
+      {
+       "name": "Read/write buffers in functions",
+       "zh": "着色器读写缓冲",
+       "state": "code"
+      },
+      {
+       "name": "Indirect draw and dispatch arguments",
+       "zh": "间接绘制和派发",
+       "state": "code"
+      },
+      {
+       "name": "Indirect command buffers (rendering)",
+       "zh": "间接命令缓冲（渲染）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "Indirect command buffers (compute)",
+       "zh": "间接命令缓冲（计算）",
+       "state": "partial",
+       "note_zh": "CPU 编码能用，着色器里编码不行",
+       "note": "Encoding on the CPU works, encoding in a shader does not"
+      },
+      {
+       "name": "64-bit integer math",
+       "zh": "64 位整数运算",
+       "state": "code"
+      },
+      {
+       "name": "MetalFX spatial upscaling",
+       "zh": "MetalFX 空间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Binary archives",
+       "zh": "二进制归档",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 5,
+      "code": 7,
+      "partial": 6,
+      "unported": 0,
+      "no-hardware": 0,
+      "unknown": 1
      },
-     {
-      "name": "Indirect tessellation arguments",
-      "zh": "间接曲面细分",
-      "state": "tested"
-     },
-     {
-      "name": "Tessellation in indirect command buffers",
-      "zh": "间接命令里的曲面细分",
-      "state": "missing"
-     },
-     {
-      "name": "Multiple viewports",
-      "zh": "多视口",
-      "state": "code"
-     },
-     {
-      "name": "Stencil feedback",
-      "zh": "着色器写模板值",
-      "state": "code"
-     },
-     {
-      "name": "Stencil resolve",
-      "zh": "多重采样模板合并",
-      "state": "tested",
-      "note_zh": "分层目标除外",
-      "note": "Except layered targets"
-     },
-     {
-      "name": "Nonsquare tile dispatch",
-      "zh": "非正方形 tile 派发",
-      "state": "missing"
-     },
-     {
-      "name": "MetalFX frame interpolation",
-      "zh": "MetalFX 插帧",
-      "state": "unknown",
-      "note_zh": "系统框架，没单独查",
-      "note": "Apple framework, not checked on its own"
-     },
-     {
-      "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
-      "zh": "顶点格式 RGB9E5、RG11B10",
-      "state": "missing"
-     }
-    ],
-    "count": {
-     "tested": 2,
-     "code": 2,
-     "partial": 1,
-     "missing": 3,
-     "unknown": 1
+     "total": 19,
+     "implemented": 12
     },
-    "total": 9,
-    "implemented": 4
-   },
-   {
-    "name": "Apple6",
-    "items": [
-     {
-      "name": "Array of textures (write)",
-      "zh": "纹理数组写入",
-      "state": "code"
+    {
+     "name": "Apple4",
+     "items": [
+      {
+       "name": "Cube map texture arrays",
+       "zh": "立方体贴图数组",
+       "state": "code"
+      },
+      {
+       "name": "Read/write textures in functions",
+       "zh": "可读写纹理",
+       "state": "code"
+      },
+      {
+       "name": "Imageblocks",
+       "zh": "Imageblock",
+       "state": "partial",
+       "note_zh": "只有计算着色器里的显式单采样",
+       "note": "Compute only: explicit layout, one sample"
+      },
+      {
+       "name": "Tile shaders",
+       "zh": "Tile 着色器",
+       "state": "unported"
+      },
+      {
+       "name": "Imageblock sample coverage control",
+       "zh": "Imageblock 覆盖控制",
+       "state": "no-hardware",
+       "note": "No matching register in Mesa",
+       "note_zh": "在 Mesa 里找不到对应的寄存器"
+      },
+      {
+       "name": "Post-depth coverage",
+       "zh": "深度测试后的覆盖",
+       "state": "unported",
+       "note_zh": "着色器能编译，但标记不起作用",
+       "note": "The shader compiles, the attribute has no effect"
+      },
+      {
+       "name": "Quad-scoped permute operations",
+       "zh": "四像素组置换",
+       "state": "code"
+      },
+      {
+       "name": "Raster order groups",
+       "zh": "光栅顺序组",
+       "state": "unported",
+       "note_zh": "着色器能编译，但不保证顺序",
+       "note": "The shader compiles, the order is not guaranteed"
+      },
+      {
+       "name": "Nonuniform threadgroup size",
+       "zh": "不等分线程组",
+       "state": "tested"
+      },
+      {
+       "name": "Read/write cube map textures in functions",
+       "zh": "可读写立方体贴图",
+       "state": "code"
+      },
+      {
+       "name": "Dynamic stride for attribute buffers",
+       "zh": "顶点缓冲动态步长",
+       "state": "tested"
+      },
+      {
+       "name": "Relaxed math",
+       "zh": "宽松数学",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 1,
+      "unported": 3,
+      "no-hardware": 1,
+      "unknown": 0
      },
-     {
-      "name": "Argument buffers tier 2",
-      "zh": "参数缓冲 2 级",
-      "state": "tested"
-     },
-     {
-      "name": "Quad-scoped ballot operation",
-      "zh": "四像素组投票",
-      "state": "code"
-     },
-     {
-      "name": "SIMD-scoped permute operations",
-      "zh": "SIMD 置换",
-      "state": "code"
-     },
-     {
-      "name": "Sparse textures",
-      "zh": "稀疏纹理",
-      "state": "missing",
-      "note_zh": "要改内核",
-      "note": "Needs kernel work"
-     },
-     {
-      "name": "Variable rasterization rate",
-      "zh": "可变光栅化率",
-      "state": "missing"
-     },
-     {
-      "name": "Vertex amplification",
-      "zh": "顶点放大",
-      "state": "missing",
-      "note_zh": "已合入开发中的 R42",
-      "note": "Merged into R42, in development"
-     },
-     {
-      "name": "Render dynamic libraries",
-      "zh": "动态库（渲染）",
-      "state": "partial",
-      "note_zh": "创建管线时链接，对外答不支持",
-      "note": "Linked when the pipeline is made; reported as unsupported"
-     },
-     {
-      "name": "Compute dynamic libraries",
-      "zh": "动态库（计算）",
-      "state": "partial",
-      "note_zh": "创建管线时链接，对外答不支持",
-      "note": "Linked when the pipeline is made; reported as unsupported"
-     },
-     {
-      "name": "Ray tracing in compute pipelines",
-      "zh": "光线追踪（计算）",
-      "state": "missing"
-     },
-     {
-      "name": "Ray tracing in render pipelines",
-      "zh": "光线追踪（渲染）",
-      "state": "missing"
-     },
-     {
-      "name": "Texture atomics",
-      "zh": "纹理原子操作",
-      "state": "code"
-     },
-     {
-      "name": "Function pointers in compute pipelines",
-      "zh": "函数指针（计算）",
-      "state": "partial",
-      "note_zh": "有代码，对外答不支持",
-      "note": "Code exists; reported as unsupported"
-     },
-     {
-      "name": "Function pointers in render pipelines",
-      "zh": "函数指针（渲染）",
-      "state": "partial",
-      "note_zh": "有代码，对外答不支持",
-      "note": "Code exists; reported as unsupported"
-     },
-     {
-      "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
-      "zh": "bfloat",
-      "state": "partial",
-      "note_zh": "单个数值能用，向量转换编译失败",
-      "note": "Scalars work, vector conversions do not compile"
-     },
-     {
-      "name": "Global built-ins and bindings",
-      "zh": "全局内建变量和绑定",
-      "state": "unknown",
-      "note_zh": "编译器能读一部分，没测过",
-      "note": "The compiler reads some of it, not tested"
-     },
-     {
-      "name": "Memory coherence for textures and buffers in shaders",
-      "zh": "一致性内存",
-      "state": "code"
-     },
-     {
-      "name": "Per-pipeline shader validation",
-      "zh": "逐管线着色器验证",
-      "state": "unknown"
-     },
-     {
-      "name": "Shader logging",
-      "zh": "着色器日志",
-      "state": "missing"
-     },
-     {
-      "name": "Residency sets",
-      "zh": "驻留集",
-      "state": "tested"
-     }
-    ],
-    "count": {
-     "tested": 2,
-     "code": 5,
-     "partial": 5,
-     "missing": 6,
-     "unknown": 2
+     "total": 12,
+     "implemented": 7
     },
-    "total": 20,
-    "implemented": 7
-   },
-   {
-    "name": "Apple7",
-    "items": [
-     {
-      "name": "Border color",
-      "zh": "采样边框颜色",
-      "state": "code"
+    {
+     "name": "Apple5",
+     "items": [
+      {
+       "name": "Layered rendering",
+       "zh": "分层渲染",
+       "state": "partial",
+       "note_zh": "用图块内存渲染时只写回第 0 层，R42 改",
+       "note": "Only layer 0 is stored when rendering through tile memory; changed in R42"
+      },
+      {
+       "name": "Indirect tessellation arguments",
+       "zh": "间接曲面细分",
+       "state": "tested"
+      },
+      {
+       "name": "Tessellation in indirect command buffers",
+       "zh": "间接命令里的曲面细分",
+       "state": "unported"
+      },
+      {
+       "name": "Multiple viewports",
+       "zh": "多视口",
+       "state": "code"
+      },
+      {
+       "name": "Stencil feedback",
+       "zh": "着色器写模板值",
+       "state": "code"
+      },
+      {
+       "name": "Stencil resolve",
+       "zh": "多重采样模板合并",
+       "state": "partial",
+       "note_zh": "只有一个采样：这个型号默认关闭多重采样",
+       "note": "One sample only: this GPU has multisampling switched off by default"
+      },
+      {
+       "name": "Nonsquare tile dispatch",
+       "zh": "非正方形 tile 派发",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX frame interpolation",
+       "zh": "MetalFX 插帧",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
+       "zh": "顶点格式 RGB9E5、RG11B10",
+       "state": "unported",
+       "note": "The GPU reads RG11B10 as a vertex format, but not RGB9E5; a shader has to decode that one",
+       "note_zh": "硬件能直接读 RG11B10；RGB9E5 要在着色器里解码"
+      }
+     ],
+     "count": {
+      "tested": 1,
+      "code": 2,
+      "partial": 2,
+      "unported": 3,
+      "no-hardware": 0,
+      "unknown": 1
      },
-     {
-      "name": "Layered rendering to multisample textures",
-      "zh": "分层多重采样渲染",
-      "state": "missing"
-     },
-     {
-      "name": "Quad-scoped reduction operations",
-      "zh": "四像素组归约",
-      "state": "code"
-     },
-     {
-      "name": "SIMD-scoped reduction operations",
-      "zh": "SIMD 归约",
-      "state": "code"
-     },
-     {
-      "name": "SIMD-scoped matrix multiply operations",
-      "zh": "SIMD 矩阵乘",
-      "state": "partial",
-      "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
-      "note": "x*y and accumulating from zero are refused; being changed in R42"
-     },
-     {
-      "name": "Primitive ID",
-      "zh": "图元编号",
-      "state": "code"
-     },
-     {
-      "name": "Barycentric coordinates",
-      "zh": "重心坐标",
-      "state": "missing",
-      "note_zh": "已合入开发中的 R42",
-      "note": "Merged into R42, in development"
-     },
-     {
-      "name": "Mesh shading",
-      "zh": "网格着色器",
-      "state": "missing"
-     },
-     {
-      "name": "MetalFX temporal upscaling",
-      "zh": "MetalFX 时间放大",
-      "state": "unknown",
-      "note_zh": "系统框架，没单独查",
-      "note": "Apple framework, not checked on its own"
-     },
-     {
-      "name": "Floating-point atomics",
-      "zh": "浮点原子操作",
-      "state": "tested",
-      "note_zh": "用循环实现，较慢",
-      "note": "Built from a loop, slower"
-     },
-     {
-      "name": "Fragment visibility count accumulation",
-      "zh": "可见像素数累加",
-      "state": "code"
-     },
-     {
-      "name": "Argument tables",
-      "zh": "参数表",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Command allocators",
-      "zh": "命令分配器",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Decoupled command queues and command buffers",
-      "zh": "命令队列与命令缓冲分离",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Texture view pools",
-      "zh": "纹理视图池",
-      "state": "missing"
-     },
-     {
-      "name": "Command barriers",
-      "zh": "命令屏障",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Dedicated compilation contexts",
-      "zh": "独立编译环境",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Pipeline dataset serialization",
-      "zh": "管线数据导出",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Flexible render pipeline state",
-      "zh": "灵活渲染管线",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Color attachment mapping",
-      "zh": "颜色附件映射",
-      "state": "missing"
-     },
-     {
-      "name": "Machine learning encoding",
-      "zh": "机器学习编码",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Tensors",
-      "zh": "张量",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Performance counter heaps",
-      "zh": "性能计数器堆",
-      "state": "missing",
-      "note_zh": "Metal 4",
-      "note": "Metal 4"
-     },
-     {
-      "name": "Acquire and release memory ordering atomics",
-      "zh": "acquire/release 原子操作",
-      "state": "unknown",
-      "note_zh": "测试着色器没编译成",
-      "note": "The test shader could not be built"
-     },
-     {
-      "name": "2 x 1 and 1 x 2 block texture reads",
-      "zh": "2×1 和 1×2 块读取",
-      "state": "code"
-     },
-     {
-      "name": "Clamp to edge behavior for texture reads",
-      "zh": "读取时夹到边缘",
-      "state": "code"
-     },
-     {
-      "name": "Integer coordinate offsets for texture reads and atomics",
-      "zh": "读取时的整数偏移",
-      "state": "code"
-     },
-     {
-      "name": "Generic address space",
-      "zh": "通用地址空间",
-      "state": "code"
-     }
-    ],
-    "count": {
-     "tested": 1,
-     "code": 9,
-     "partial": 1,
-     "missing": 15,
-     "unknown": 2
+     "total": 9,
+     "implemented": 3
     },
-    "total": 28,
-    "implemented": 10
-   }
-  ]
+    {
+     "name": "Apple6",
+     "items": [
+      {
+       "name": "Array of textures (write)",
+       "zh": "纹理数组写入",
+       "state": "code"
+      },
+      {
+       "name": "Argument buffers tier 2",
+       "zh": "参数缓冲 2 级",
+       "state": "tested"
+      },
+      {
+       "name": "Quad-scoped ballot operation",
+       "zh": "四像素组投票",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped permute operations",
+       "zh": "SIMD 置换",
+       "state": "code"
+      },
+      {
+       "name": "Sparse textures",
+       "zh": "稀疏纹理",
+       "state": "unported",
+       "note_zh": "要改内核",
+       "note": "Needs kernel work"
+      },
+      {
+       "name": "Variable rasterization rate",
+       "zh": "可变光栅化率",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Vertex amplification",
+       "zh": "顶点放大",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Render dynamic libraries",
+       "zh": "动态库（渲染）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Compute dynamic libraries",
+       "zh": "动态库（计算）",
+       "state": "partial",
+       "note_zh": "创建管线时链接，对外答不支持",
+       "note": "Linked when the pipeline is made; reported as unsupported"
+      },
+      {
+       "name": "Ray tracing in compute pipelines",
+       "zh": "光线追踪（计算）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Ray tracing in render pipelines",
+       "zh": "光线追踪（渲染）",
+       "state": "unported",
+       "note": "The GPU can do it",
+       "note_zh": "硬件支持"
+      },
+      {
+       "name": "Texture atomics",
+       "zh": "纹理原子操作",
+       "state": "code"
+      },
+      {
+       "name": "Function pointers in compute pipelines",
+       "zh": "函数指针（计算）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "Function pointers in render pipelines",
+       "zh": "函数指针（渲染）",
+       "state": "partial",
+       "note_zh": "有代码，对外答不支持",
+       "note": "Code exists; reported as unsupported"
+      },
+      {
+       "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
+       "zh": "bfloat",
+       "state": "partial",
+       "note_zh": "单个数值能用，向量转换编译失败",
+       "note": "Scalars work, vector conversions do not compile"
+      },
+      {
+       "name": "Global built-ins and bindings",
+       "zh": "全局内建变量和绑定",
+       "state": "unknown",
+       "note_zh": "编译器能读一部分，没测过",
+       "note": "The compiler reads some of it, not tested"
+      },
+      {
+       "name": "Memory coherence for textures and buffers in shaders",
+       "zh": "一致性内存",
+       "state": "code"
+      },
+      {
+       "name": "Per-pipeline shader validation",
+       "zh": "逐管线着色器验证",
+       "state": "unknown"
+      },
+      {
+       "name": "Shader logging",
+       "zh": "着色器日志",
+       "state": "unported"
+      },
+      {
+       "name": "Residency sets",
+       "zh": "驻留集",
+       "state": "tested"
+      }
+     ],
+     "count": {
+      "tested": 2,
+      "code": 5,
+      "partial": 5,
+      "unported": 6,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 20,
+     "implemented": 7
+    },
+    {
+     "name": "Apple7",
+     "items": [
+      {
+       "name": "Border color",
+       "zh": "采样边框颜色",
+       "state": "code"
+      },
+      {
+       "name": "Layered rendering to multisample textures",
+       "zh": "分层多重采样渲染",
+       "state": "unported"
+      },
+      {
+       "name": "Quad-scoped reduction operations",
+       "zh": "四像素组归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped reduction operations",
+       "zh": "SIMD 归约",
+       "state": "code"
+      },
+      {
+       "name": "SIMD-scoped matrix multiply operations",
+       "zh": "SIMD 矩阵乘",
+       "state": "partial",
+       "note_zh": "x*y 和从零累加会被拒绝，R42 在改",
+       "note": "x*y and accumulating from zero are refused; being changed in R42"
+      },
+      {
+       "name": "Primitive ID",
+       "zh": "图元编号",
+       "state": "code"
+      },
+      {
+       "name": "Barycentric coordinates",
+       "zh": "重心坐标",
+       "state": "unported",
+       "note_zh": "已合入开发中的 R42",
+       "note": "Merged into R42, in development"
+      },
+      {
+       "name": "Mesh shading",
+       "zh": "网格着色器",
+       "state": "unported"
+      },
+      {
+       "name": "MetalFX temporal upscaling",
+       "zh": "MetalFX 时间放大",
+       "state": "unknown",
+       "note_zh": "系统框架，没单独查",
+       "note": "Apple framework, not checked on its own"
+      },
+      {
+       "name": "Floating-point atomics",
+       "zh": "浮点原子操作",
+       "state": "tested",
+       "note_zh": "用循环实现，较慢",
+       "note": "Built from a loop, slower"
+      },
+      {
+       "name": "Fragment visibility count accumulation",
+       "zh": "可见像素数累加",
+       "state": "code"
+      },
+      {
+       "name": "Argument tables",
+       "zh": "参数表",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Command allocators",
+       "zh": "命令分配器",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Decoupled command queues and command buffers",
+       "zh": "命令队列与命令缓冲分离",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Texture view pools",
+       "zh": "纹理视图池",
+       "state": "unported"
+      },
+      {
+       "name": "Command barriers",
+       "zh": "命令屏障",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Dedicated compilation contexts",
+       "zh": "独立编译环境",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Pipeline dataset serialization",
+       "zh": "管线数据导出",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Flexible render pipeline state",
+       "zh": "灵活渲染管线",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Color attachment mapping",
+       "zh": "颜色附件映射",
+       "state": "unported"
+      },
+      {
+       "name": "Machine learning encoding",
+       "zh": "机器学习编码",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Tensors",
+       "zh": "张量",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Performance counter heaps",
+       "zh": "性能计数器堆",
+       "state": "unported",
+       "note_zh": "Metal 4",
+       "note": "Metal 4"
+      },
+      {
+       "name": "Acquire and release memory ordering atomics",
+       "zh": "acquire/release 原子操作",
+       "state": "unknown",
+       "note_zh": "测试着色器没编译成",
+       "note": "The test shader could not be built"
+      },
+      {
+       "name": "2 x 1 and 1 x 2 block texture reads",
+       "zh": "2×1 和 1×2 块读取",
+       "state": "code"
+      },
+      {
+       "name": "Clamp to edge behavior for texture reads",
+       "zh": "读取时夹到边缘",
+       "state": "code"
+      },
+      {
+       "name": "Integer coordinate offsets for texture reads and atomics",
+       "zh": "读取时的整数偏移",
+       "state": "code"
+      },
+      {
+       "name": "Generic address space",
+       "zh": "通用地址空间",
+       "state": "code"
+      }
+     ],
+     "count": {
+      "tested": 1,
+      "code": 9,
+      "partial": 1,
+      "unported": 15,
+      "no-hardware": 0,
+      "unknown": 2
+     },
+     "total": 28,
+     "implemented": 10
+    }
+   ]
+  }
  },
  "methods": {
   "implemented": 578,
@@ -775,7 +2373,7 @@
   "count": {
    "code": 578,
    "partial": 63,
-   "missing": 483
+   "unported": 483
   },
   "groups": [
    {
@@ -783,29 +2381,29 @@
     "items": [
      {
       "name": "dataType",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "blockFactors",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "buffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "bufferOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "planeType",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 5
+     "unported": 5
     },
     "total": 5,
     "implemented": 0
@@ -815,113 +2413,113 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setPurgeableState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "makeAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "isAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOwnerWithIdentity:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "cpuCacheMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "storageMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "hazardTrackingMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resourceOptions",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heap",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "replaceSliceOrigin:sliceDimensions:withBytes:strides:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:plane:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "gpuResourceID",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "buffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "bufferOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "strides",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dimensions",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dataType",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "usage",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "auxiliaryPlanes",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 26
+     "unported": 26
     },
     "total": 26,
     "implemented": 0
@@ -1025,7 +2623,7 @@
     "count": {
      "code": 20,
      "partial": 3,
-     "missing": 0
+     "unported": 0
     },
     "total": 23,
     "implemented": 20
@@ -1239,13 +2837,13 @@
      },
      {
       "name": "minLOD",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 51,
      "partial": 0,
-     "missing": 1
+     "unported": 1
     },
     "total": 52,
     "implemented": 51
@@ -1309,7 +2907,7 @@
     "count": {
      "code": 13,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 13,
     "implemented": 13
@@ -1377,7 +2975,7 @@
     "count": {
      "code": 13,
      "partial": 1,
-     "missing": 0
+     "unported": 0
     },
     "total": 14,
     "implemented": 13
@@ -1393,7 +2991,7 @@
     "count": {
      "code": 1,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 1,
     "implemented": 1
@@ -1413,7 +3011,7 @@
     "count": {
      "code": 2,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 2,
     "implemented": 2
@@ -1441,7 +3039,7 @@
     "count": {
      "code": 4,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 4,
     "implemented": 4
@@ -1451,21 +3049,21 @@
     "items": [
      {
       "name": "waitUntilCompleted",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "compiler",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "status",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 3
+     "unported": 3
     },
     "total": 3,
     "implemented": 0
@@ -1475,101 +3073,101 @@
     "items": [
      {
       "name": "newLibraryWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newDynamicLibrary:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newDynamicLibraryWithURL:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newBinaryFunctionWithDescriptor:compilerTaskOptions:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newLibraryWithDescriptor:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newDynamicLibrary:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newDynamicLibraryWithURL:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newMachineLearningPipelineStateWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newMachineLearningPipelineStateWithDescriptor:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pipelineDataSetSerializer",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 23
+     "unported": 23
     },
     "total": 23,
     "implemented": 0
@@ -1579,33 +3177,33 @@
     "items": [
      {
       "name": "resolveCounterRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "invalidateCounterRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "count",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "type",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 6
+     "unported": 6
     },
     "total": 6,
     "implemented": 0
@@ -1615,7 +3213,7 @@
     "items": [
      {
       "name": "newLogStateWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newCommandQueue",
@@ -1667,11 +3265,11 @@
      },
      {
       "name": "newSharedTextureWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newSharedTextureWithHandle:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newSamplerStateWithDescriptor:",
@@ -1779,19 +3377,19 @@
      },
      {
       "name": "newRenderPipelineStateWithTileDescriptor:options:reflection:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithTileDescriptor:options:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithMeshDescriptor:options:reflection:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithMeshDescriptor:options:completionHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "getDefaultSamplePositions:count:",
@@ -1807,7 +3405,7 @@
      },
      {
       "name": "newRasterizationRateMapWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newIndirectCommandBufferWithDescriptor:maxCommandCount:options:",
@@ -1827,23 +3425,23 @@
      },
      {
       "name": "newIOHandleWithURL:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newIOCommandQueueWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newIOHandleWithURL:compressionMethod:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newIOFileHandleWithURL:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newIOFileHandleWithURL:compressionMethod:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "sparseTileSizeWithTextureType:pixelFormat:sampleCount:",
@@ -1851,15 +3449,15 @@
      },
      {
       "name": "convertSparsePixelRegions:toTileRegions:withTileSize:alignmentMode:numRegions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "convertSparseTileRegions:toPixelRegions:withTileSize:numRegions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "sparseTileSizeInBytesForSparsePageSize:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "sparseTileSizeWithTextureType:pixelFormat:sampleCount:sparsePageSize:",
@@ -1899,23 +3497,23 @@
      },
      {
       "name": "accelerationStructureSizesWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newAccelerationStructureWithSize:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newAccelerationStructureWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapAccelerationStructureSizeAndAlignWithSize:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapAccelerationStructureSizeAndAlignWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newResidencySetWithDescriptor:error:",
@@ -1923,19 +3521,19 @@
      },
      {
       "name": "tensorSizeAndAlignWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newTensorWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newTensorWithDescriptor:attachments:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "functionHandleWithFunction:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newCommandAllocator",
@@ -1943,7 +3541,7 @@
      },
      {
       "name": "newCommandAllocatorWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newMTL4CommandQueue",
@@ -1951,43 +3549,43 @@
      },
      {
       "name": "newMTL4CommandQueueWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newCommandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newArgumentTableWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newTextureViewPoolWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newCompilerWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newArchiveWithURL:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newPipelineDataSetSerializerWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newBufferWithLength:options:placementSparsePageSize:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newCounterHeapWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "sizeOfCounterHeapEntry:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "queryTimestampFrequency",
@@ -1995,7 +3593,7 @@
      },
      {
       "name": "functionHandleWithBinaryFunction:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "name",
@@ -2007,7 +3605,7 @@
      },
      {
       "name": "architecture",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "maxThreadsPerThreadgroup",
@@ -2095,7 +3693,7 @@
      },
      {
       "name": "sparseTileSizeInBytes",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "maxBufferLength",
@@ -2139,13 +3737,13 @@
      },
      {
       "name": "maximumConcurrentCompilationTaskCount",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 90,
      "partial": 2,
-     "missing": 40
+     "unported": 40
     },
     "total": 132,
     "implemented": 90
@@ -2169,7 +3767,7 @@
     "count": {
      "code": 3,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 3,
     "implemented": 3
@@ -2179,65 +3777,65 @@
     "items": [
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateTextureMappings:mode:regions:mipLevels:slices:numRegions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateTextureMapping:mode:region:mipLevel:slice:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateTextureMapping:mode:indirectBuffer:indirectBufferOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "moveTextureMappingsFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 14
+     "unported": 14
     },
     "total": 14,
     "implemented": 0
@@ -2251,7 +3849,7 @@
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
@@ -2335,11 +3933,11 @@
      },
      {
       "name": "getTextureAccessCounters:region:mipLevel:slice:resetCounters:countersBuffer:countersBufferOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resetTextureAccessCounters:region:mipLevel:slice:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeContentsForGPUAccess:",
@@ -2379,17 +3977,17 @@
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 24,
      "partial": 6,
-     "missing": 5
+     "unported": 5
     },
     "total": 35,
     "implemented": 24
@@ -2475,15 +4073,15 @@
      },
      {
       "name": "resourceStateCommandEncoderWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "accelerationStructureCommandEncoder",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "accelerationStructureCommandEncoderWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
@@ -2557,7 +4155,7 @@
     "count": {
      "code": 34,
      "partial": 2,
-     "missing": 3
+     "unported": 3
     },
     "total": 39,
     "implemented": 34
@@ -2571,7 +4169,7 @@
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
@@ -2643,15 +4241,15 @@
      },
      {
       "name": "setIntersectionFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setIntersectionFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setAccelerationStructure:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTexture:atIndex:",
@@ -2757,7 +4355,7 @@
     "count": {
      "code": 40,
      "partial": 3,
-     "missing": 4
+     "unported": 4
     },
     "total": 47,
     "implemented": 40
@@ -2813,7 +4411,7 @@
     "count": {
      "code": 10,
      "partial": 1,
-     "missing": 0
+     "unported": 0
     },
     "total": 11,
     "implemented": 10
@@ -2837,7 +4435,7 @@
     "count": {
      "code": 3,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 3,
     "implemented": 3
@@ -2883,7 +4481,7 @@
      },
      {
       "name": "recommendedPersistentThreadgroupsPerGridForThreadsPerThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
@@ -2933,7 +4531,7 @@
     "count": {
      "code": 17,
      "partial": 3,
-     "missing": 1
+     "unported": 1
     },
     "total": 21,
     "implemented": 17
@@ -2947,7 +4545,7 @@
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
@@ -3043,15 +4641,15 @@
      },
      {
       "name": "setVertexIntersectionFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVertexIntersectionFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVertexAccelerationStructure:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setViewport:",
@@ -3147,15 +4745,15 @@
      },
      {
       "name": "setFragmentIntersectionFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFragmentIntersectionFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFragmentAccelerationStructure:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setBlendColorRed:green:blue:alpha:",
@@ -3203,99 +4801,99 @@
      },
      {
       "name": "setObjectBytes:length:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectBuffer:offset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectBufferOffset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectBuffers:offsets:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectTexture:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectTextures:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectSamplerState:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectSamplerStates:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectThreadgroupMemoryLength:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshBytes:length:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshBuffer:offset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshBufferOffset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshBuffers:offsets:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshTexture:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshTextures:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshSamplerState:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshSamplerStates:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshSamplerState:lodMinClamp:lodMaxClamp:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setMeshSamplerStates:lodMinClamps:lodMaxClamps:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:",
@@ -3407,23 +5005,23 @@
      },
      {
       "name": "setTileVisibleFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTileVisibleFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTileIntersectionFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTileIntersectionFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTileAccelerationStructure:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreadsPerTile:",
@@ -3483,11 +5081,11 @@
      },
      {
       "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setColorAttachmentMap:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "tileWidth",
@@ -3501,7 +5099,7 @@
     "count": {
      "code": 82,
      "partial": 19,
-     "missing": 38
+     "unported": 38
     },
     "total": 139,
     "implemented": 82
@@ -3529,7 +5127,7 @@
     "count": {
      "code": 4,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 4,
     "implemented": 4
@@ -3543,19 +5141,19 @@
      },
      {
       "name": "setPurgeableState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "makeAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "isAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOwnerWithIdentity:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
@@ -3587,11 +5185,11 @@
      },
      {
       "name": "heap",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFunction:atIndex:",
@@ -3609,7 +5207,7 @@
     "count": {
      "code": 11,
      "partial": 0,
-     "missing": 6
+     "unported": 6
     },
     "total": 17,
     "implemented": 11
@@ -3623,11 +5221,11 @@
      },
      {
       "name": "functionHandleWithName:stage:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "functionHandleWithBinaryFunction:stage:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithBinaryFunctions:error:",
@@ -3687,23 +5285,23 @@
      },
      {
       "name": "maxTotalThreadsPerObjectThreadgroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "maxTotalThreadsPerMeshThreadgroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "objectThreadExecutionWidth",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "meshThreadExecutionWidth",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "maxTotalThreadgroupsPerMeshGrid",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "gpuResourceID",
@@ -3729,7 +5327,7 @@
     "count": {
      "code": 15,
      "partial": 5,
-     "missing": 7
+     "unported": 7
     },
     "total": 27,
     "implemented": 15
@@ -3743,7 +5341,7 @@
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
@@ -3801,7 +5399,7 @@
     "count": {
      "code": 11,
      "partial": 3,
-     "missing": 1
+     "unported": 1
     },
     "total": 15,
     "implemented": 11
@@ -3825,7 +5423,7 @@
     "count": {
      "code": 3,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 3,
     "implemented": 3
@@ -3835,73 +5433,73 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setPurgeableState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "makeAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "isAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOwnerWithIdentity:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "cpuCacheMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "storageMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "hazardTrackingMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resourceOptions",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heap",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "size",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "gpuResourceID",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 16
+     "unported": 16
     },
     "total": 16,
     "implemented": 0
@@ -4001,7 +5599,7 @@
     "count": {
      "code": 18,
      "partial": 4,
-     "missing": 0
+     "unported": 0
     },
     "total": 22,
     "implemented": 18
@@ -4125,7 +5723,7 @@
     "count": {
      "code": 28,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 28,
     "implemented": 28
@@ -4135,57 +5733,57 @@
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBuffer",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 12
+     "unported": 12
     },
     "total": 12,
     "implemented": 0
@@ -4195,221 +5793,221 @@
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setColorAttachmentMap:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setRenderPipelineState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setViewport:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setViewports:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVertexAmplificationCount:viewMappings:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setCullMode:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setDepthClipMode:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setDepthBias:slopeScale:clamp:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setDepthTestMinBound:maxBound:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setScissorRect:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setScissorRects:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTriangleFillMode:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setBlendColorRed:green:blue:alpha:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setDepthStencilState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setStencilReferenceValue:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setStencilFrontReferenceValue:backReferenceValue:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVisibilityResultMode:offset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setColorStoreAction:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setDepthStoreAction:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setStencilStoreAction:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawPrimitives:indirectBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "executeCommandsInBuffer:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "executeCommandsInBuffer:indirectBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setObjectThreadgroupMemoryLength:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreadgroups:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreads:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "drawMeshThreadgroupsWithIndirectBuffer:threadsPerObjectThreadgroup:threadsPerMeshThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreadsPerTile:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setThreadgroupMemoryLength:offset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setArgumentTable:atStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFrontFacingWinding:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeTimestampWithGranularity:afterStage:intoHeap:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "tileWidth",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "tileHeight",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 53
+     "unported": 53
     },
     "total": 53,
     "implemented": 0
@@ -4419,73 +6017,73 @@
     "items": [
      {
       "name": "beginCommandBufferWithAllocator:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "beginCommandBufferWithAllocator:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "endCommandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "renderCommandEncoderWithDescriptor:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "renderCommandEncoderWithDescriptor:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "computeCommandEncoder",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "machineLearningCommandEncoder",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useResidencySet:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useResidencySets:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeTimestampIntoHeap:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 16
+     "unported": 16
     },
     "total": 16,
     "implemented": 0
@@ -4509,7 +6107,7 @@
     "count": {
      "code": 3,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 3,
     "implemented": 3
@@ -4553,7 +6151,7 @@
     "count": {
      "code": 8,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 8,
     "implemented": 8
@@ -4563,21 +6161,21 @@
     "items": [
      {
       "name": "error",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "GPUStartTime",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "GPUEndTime",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 3
+     "unported": 3
     },
     "total": 3,
     "implemented": 0
@@ -4587,73 +6185,73 @@
     "items": [
      {
       "name": "commit:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commit:count:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "signalEvent:value:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForEvent:value:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "signalDrawable:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForDrawable:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "addResidencySet:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "addResidencySets:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "removeResidencySet:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "removeResidencySets:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateTextureMappings:heap:operations:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyTextureMappingsFromTexture:toTexture:operations:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateBufferMappings:heap:operations:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyBufferMappingsFromBuffer:toBuffer:operations:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 16
+     "unported": 16
     },
     "total": 16,
     "implemented": 0
@@ -4753,7 +6351,7 @@
     "count": {
      "code": 17,
      "partial": 5,
-     "missing": 0
+     "unported": 0
     },
     "total": 22,
     "implemented": 17
@@ -4809,7 +6407,7 @@
     "count": {
      "code": 10,
      "partial": 1,
-     "missing": 0
+     "unported": 0
     },
     "total": 11,
     "implemented": 10
@@ -4897,7 +6495,7 @@
     "count": {
      "code": 18,
      "partial": 1,
-     "missing": 0
+     "unported": 0
     },
     "total": 19,
     "implemented": 18
@@ -4907,97 +6505,97 @@
     "items": [
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterQueueStages:beforeStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "buildAccelerationStructure:descriptor:scratchBuffer:scratchBufferOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:scratchBufferOffset:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyAccelerationStructure:toAccelerationStructure:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeCompactedAccelerationStructureSize:toBuffer:offset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeCompactedAccelerationStructureSize:toBuffer:offset:sizeDataType:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyAndCompactAccelerationStructure:toAccelerationStructure:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useResource:usage:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useResources:count:usage:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useHeap:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "useHeaps:count:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 22
+     "unported": 22
     },
     "total": 22,
     "implemented": 0
@@ -5007,49 +6605,49 @@
     "items": [
      {
       "name": "copyParameterDataToBuffer:offset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "physicalSizeForLayer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "mapScreenToPhysicalCoordinates:forLayer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "mapPhysicalToScreenCoordinates:forLayer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "screenSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "physicalGranularity",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "layerCount",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "parameterBufferSizeAndAlign",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 10
+     "unported": 10
     },
     "total": 10,
     "implemented": 0
@@ -5081,7 +6679,7 @@
     "count": {
      "code": 5,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 5,
     "implemented": 5
@@ -5091,13 +6689,13 @@
     "items": [
      {
       "name": "addLogHandler:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 1
+     "unported": 1
     },
     "total": 1,
     "implemented": 0
@@ -5149,7 +6747,7 @@
     "count": {
      "code": 6,
      "partial": 4,
-     "missing": 0
+     "unported": 0
     },
     "total": 10,
     "implemented": 6
@@ -5159,109 +6757,109 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setPurgeableState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "makeAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "isAliasable",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOwnerWithIdentity:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "cpuCacheMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "storageMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "hazardTrackingMode",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resourceOptions",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heap",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "heapOffset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setBuffer:offset:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setBuffers:offsets:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFunction:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setFunctions:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOpaqueTriangleIntersectionFunctionWithSignature:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOpaqueTriangleIntersectionFunctionWithSignature:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOpaqueCurveIntersectionFunctionWithSignature:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setOpaqueCurveIntersectionFunctionWithSignature:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVisibleFunctionTable:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setVisibleFunctionTables:withBufferRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "gpuResourceID",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 25
+     "unported": 25
     },
     "total": 25,
     "implemented": 0
@@ -5271,29 +6869,29 @@
     "items": [
      {
       "name": "enqueueBarrier",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBufferWithUnretainedReferences",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 5
+     "unported": 5
     },
     "total": 5,
     "implemented": 0
@@ -5303,13 +6901,13 @@
     "items": [
      {
       "name": "buffer",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 1
+     "unported": 1
     },
     "total": 1,
     "implemented": 0
@@ -5319,13 +6917,13 @@
     "items": [
      {
       "name": "newScratchBufferWithMinimumSize:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 1
+     "unported": 1
     },
     "total": 1,
     "implemented": 0
@@ -5335,17 +6933,17 @@
     "items": [
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 2
+     "unported": 2
     },
     "total": 2,
     "implemented": 0
@@ -5355,81 +6953,81 @@
     "items": [
      {
       "name": "addCompletedHandler:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "loadBytes:size:sourceHandle:sourceHandleOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "loadBuffer:offset:size:sourceHandle:sourceHandleOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "loadTexture:slice:level:size:sourceBytesPerRow:sourceBytesPerImage:destinationOrigin:sourceHandle:sourceHandleOffset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyStatusToBuffer:offset:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commit",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitUntilCompleted",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "tryCancel",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "addBarrier",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "enqueue",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForEvent:value:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "signalEvent:value:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "status",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "error",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 18
+     "unported": 18
     },
     "total": 18,
     "implemented": 0
@@ -5497,7 +7095,7 @@
     "count": {
      "code": 14,
      "partial": 0,
-     "missing": 0
+     "unported": 0
     },
     "total": 14,
     "implemented": 14
@@ -5507,41 +7105,41 @@
     "items": [
      {
       "name": "copyResourceViewsFromPool:sourceRange:destinationIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "baseResourceID",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resourceViewCount",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTextureView:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTextureView:descriptor:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTextureViewFromBuffer:descriptor:offset:bytesPerRow:atIndex:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 8
+     "unported": 8
     },
     "total": 8,
     "implemented": 0
@@ -5551,37 +7149,37 @@
     "items": [
      {
       "name": "setAddress:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setAddress:attributeStride:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setResource:atBufferIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setTexture:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setSamplerState:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 7
+     "unported": 7
     },
     "total": 7,
     "implemented": 0
@@ -5591,17 +7189,17 @@
     "items": [
      {
       "name": "name",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "functionType",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 2
+     "unported": 2
     },
     "total": 2,
     "implemented": 0
@@ -5611,25 +7209,25 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "reset",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 4
+     "unported": 4
     },
     "total": 4,
     "implemented": 0
@@ -5639,205 +7237,205 @@
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "stages",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setComputePipelineState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setThreadgroupMemoryLength:atIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setImageblockWidth:height:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreads:threadsPerThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreadgroups:threadsPerThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchThreadsWithIndirectBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "executeCommandsInBuffer:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "executeCommandsInBuffer:indirectBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTexture:toTexture:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "generateMipmapsForTexture:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "fillBuffer:range:value:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeContentsForGPUAccess:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeContentsForGPUAccess:slice:level:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeContentsForCPUAccess:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeContentsForCPUAccess:slice:level:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "resetCommandsInBuffer:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "optimizeIndirectCommandBuffer:withRange:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setArgumentTable:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "buildAccelerationStructure:descriptor:scratchBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "refitAccelerationStructure:descriptor:destination:scratchBuffer:options:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyAccelerationStructure:toAccelerationStructure:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeCompactedAccelerationStructureSize:toBuffer:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "copyAndCompactAccelerationStructure:toAccelerationStructure:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "writeTimestampWithGranularity:intoHeap:atIndex:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 49
+     "unported": 49
     },
     "total": 49,
     "implemented": 0
@@ -5847,69 +7445,69 @@
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "popDebugGroup",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "endEncoding",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "commandBuffer",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setPipelineState:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setArgumentTable:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "dispatchNetworkWithIntermediatesHeap:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 15
+     "unported": 15
     },
     "total": 15,
     "implemented": 0
@@ -5919,29 +7517,29 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "device",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "reflection",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "intermediatesHeapSize",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 5
+     "unported": 5
     },
     "total": 5,
     "implemented": 0
@@ -5951,17 +7549,17 @@
     "items": [
      {
       "name": "serializeAsArchiveAndFlushToURL:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "serializeAsPipelinesScriptWithError:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 2
+     "unported": 2
     },
     "total": 2,
     "implemented": 0
@@ -5971,37 +7569,37 @@
     "items": [
      {
       "name": "newComputePipelineStateWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "newBinaryFunctionWithDescriptor:error:",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "label",
-      "state": "missing"
+      "state": "unported"
      },
      {
       "name": "setLabel:",
-      "state": "missing"
+      "state": "unported"
      }
     ],
     "count": {
      "code": 0,
      "partial": 0,
-     "missing": 7
+     "unported": 7
     },
     "total": 7,
     "implemented": 0
