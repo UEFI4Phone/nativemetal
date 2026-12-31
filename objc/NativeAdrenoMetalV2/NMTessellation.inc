@@ -214,6 +214,13 @@ static NMV2TessChunk *nm_v2_tess_room(NMV2CommandBuffer *cb, NSUInteger bytes, N
         memset(c->_buffers[1].contents, 0xa5, 16u);
 #endif
         memset(c->_buffers[1].contents, 0, 16u);
+#if defined(NM_V2_HOST_TEST)
+        const uint32_t cleanHeap[4] = {};
+        if (memcmp(c->_buffers[1].contents, cleanHeap, sizeof(cleanHeap))) {
+            fprintf(stderr, "tessellation: stale shared heap before dispatch\n");
+            abort();
+        }
+#endif
         c->_heapStart = c->_buffers[0]->_length / 4u;
         if (c->_heapStart < bytes) return nil;
         NMV2_LOCK(cb) { [cb->_retainedObjects addObject:c]; }
