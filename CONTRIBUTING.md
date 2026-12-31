@@ -1,76 +1,118 @@
-# Rules for the code
+# Contributing
 
 [中文](CONTRIBUTING.zh.md)
 
-One code base has to run on several GPUs and system versions. The main rule: **a change for one version must not affect the
-others.**
+Most of us own one device, but the code has to run on every Adreno. So the rules here look after two things: a change must not break a GPU that you do not have, and someone new must be able to read the code and dare to change it.
 
-`python3 tools/check_rules.py` checks the rules marked ✔. It runs on every push.
+## Reporting a problem
 
-## GPU models
+Pick a form under [Issues](https://github.com/UEFI4Phone/nativemetal/issues/new/choose). Three things help most: the GPU, the system version, and the log from when it went wrong. Steps that show the problem every time are worth more than a long description.
 
-1. **Do not ask "is this an 840".** ✔ If the commands differ, ask for the generation. If a number differs, look the number
-   up.
+If you have a 740 or a 750, tell us when it works, too. This version has not run on either of them yet.
 
-   ```cpp
-   // No: the next model makes this line wrong
-   const uint32_t tileMemory = isA840 ? 0xfcc000u : 0x2f4000u;
+## Adding a GPU
 
-   // Yes: the number belongs to the model, the code stays the same
-   const uint32_t tileMemory = nm_tile_memory_usable(chipId);
-   ```
+1. Fill in its values in `schema/gpus.json`, taken from Mesa's `freedreno_devices.py`, and run `python3 tools/gpus.py`.
+2. Let the driver accept it: `is_supported_adreno_chip` in `schema/rust/src/resource.rs` and `nm_air_compiler_create` in `cpp/air-to-nir/src/air_to_nir_cabi.cpp`.
+3. Run `python3 tools/run_cpp_tests.py --update-streams`. `gpu-streams.txt` should gain the lines of the new GPU, and no line of another GPU should change.
+4. Run the desktop and an app that uses Metal on a real device. If that worked, set `state` to `works` and add the device and system version to `devices`. If you could not try it, use `untested`.
 
-2. **Model numbers and their values have one home.** ✔ It is `schema/resource_contract.schema` with its C and Rust files.
-   Take the values from Mesa's `freedreno_devices.py` and say so.
-3. **An unknown model is an error.** Never treat it as a 740: a wrong guess can hang the GPU.
-4. **On by default only after a test.** A new model starts behind a test switch. It is turned on once someone has run it on
-   the device; update `tools/progress/chips.json` in the same change.
-5. **When one model changes, the commands for all others stay the same to the byte.** Show it with a test.
+The kernel driver has to support the GPU as well. It is part of UniXNU, not of this repository.
 
-About 370 older lines still ask for a model. That number may only go down.
+If the code comes from a project that already has the port, keep its authors' commits or name the source in yours (see "Pull requests").
 
-## System versions
+## One code base, many GPUs
 
-1. **Ask whether something is there, not which version is running.** Use `respondsToSelector:`, or check whether `dlsym`
-   returned null.
-2. **If it is not there, take the normal path.** Do not crash and do not pretend that it worked.
-3. Use `TARGET_OS_*` only where the code would not compile, such as for headers that only macOS has.
-4. **Code that relies on addresses or layouts inside the system must compare the full build number** (such as `24A446`) and
-   do nothing when it differs. ✔ A new one needs a reason.
+GPUs differ in three ways, and each way has its own form in the code. Decide which one you have before you start.
 
-## Special cases for a device or an app
+**A different value**, such as the size of tile memory, an alignment, or the number of registers. The value goes into `schema/gpus.json` and the code reads it from the table.
 
-1. Code for the Y700 goes into files with `Baldur` in the name or behind an `NM_BALDUR_*` switch, not into shared code.
-2. **No special treatment by app name.** ✔ When a game has a problem, find the cause in the driver. Today's exceptions are
-   the system's own home screen, icon and snapshot services, and Genshin Impact, which gets tiled rendering by its name. That
-   last one should go once tiled rendering is the default for all games.
-3. Every switch says what its default is and when it can be removed.
+```cpp
+// Wrong: an 829 would get the size of the 740, which is more tile memory than it has
+const uint32_t memory = is_a840 ? 0xfcc000u : is_a750 ? 0x2ac000u : 0x2f4000u;
 
-## Stored data and interfaces
+// Right: this line stays as it is when a GPU is added
+const uint32_t memory = gpu->tile_memory;
+```
 
-1. When the compiled result or a file format changes, raise its version: `NM_AIR_CACHE_FORMAT_VERSION` for the shader cache,
-   `kFormatVersion` for the pipeline cache, `kNmbaFormatVersion` for binary archives. Otherwise an update reads old data.
-2. Files contain the chip number, and the reader compares it. When it differs, build the data again without an error.
-3. Structures that C++, Rust and Objective-C share are defined only in `schema/`. Run `python3 tools/verify_schemas.py`
-   after a change.
+**A different command format**, such as the register layout of generation 7 and generation 8. Ask for the generation, not for the model. Write one function per generation and choose in one place:
 
-## When something counts as supported
+```cpp
+switch (gpu->generation) {
+    case 7: return write_resolve_a7xx(writer, area);
+    case 8: return write_resolve_a8xx(writer, area);
+}
+return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+```
 
-1. `supports...` answers `YES` only when the feature works. An empty function, a black picture or a skipped draw is not
-   support.
-2. Every feature gets a test and an entry in `tools/progress/features.json`. Passing on a Mac is not the same as passing on
-   the tablet; keep the two apart.
+**A fault of one model** that needs a workaround. Add a field to the table and name it after what to do, not after who needs it: `flush_before_resolve`, not `is_a829`. Next to it, write what went wrong, on which device, and when the field can go. The next GPU with the same fault only switches it on.
 
-## Commits
+Three more rules hold for every change:
 
-1. `main` holds only versions confirmed on the device. Work happens in branches, one subject each.
-2. Code from another project gets a `Ported-from:` line with its address, author and licence. Do not copy code from GPL
-   projects.
-3. No personal folder paths, accounts or serial numbers. ✔
-4. Before a push:
+- **Refuse an unknown GPU. Never treat it as a 740.** `nm_gpu_info()` returns `NULL` for a GPU it does not know, and creating the device has to fail then. Going on with another model's values hangs the GPU, and that is hard to trace.
+- **A change for one GPU leaves the commands of the others alone.** `tools/run_cpp_tests.py` builds the same scenes for every GPU, compares the commands with the last ones, and names each GPU and test that differs. If you meant to change a shared part, update the file with `--update-streams` and explain why every GPU should change.
+- **If it did not run on a device, say so.** The tests on a computer show that the commands are the same as before. They do not show that the picture is right.
 
-   ```sh
-   python3 tools/check_rules.py && python3 tools/progress.py && python3 tools/run_cpp_tests.py && python3 tools/run_objc_tests.py
-   ```
+More than three hundred lines of old code still ask for the model. There is no need to hunt them down; when you change a function, convert the ones in it. `tools/check_rules.py` counts them, and the number may only go down.
 
-If a new special case is really needed, run `python3 tools/check_rules.py --update` and give the reason in the commit.
+## Different system versions
+
+Any system update can change a private interface, so ask whether something is there, not which version is running:
+
+```objc
+// Wrong: the method may exist in an earlier version, or be gone in the next
+if (@available(iOS 27.0, *)) [drawable presentAfterMinimumDuration:seconds];
+
+// Right
+if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [drawable presentAfterMinimumDuration:seconds];
+```
+
+- Look private functions up with `dlsym`, and take the public way when one is missing. Run both ways.
+- Code that reads or writes the system's own structures by offset runs only on the exact build it was checked against (such as `24A446`) and does nothing on others. Write such code only when there is no other way.
+- Use `TARGET_OS_*` only for what would not compile otherwise.
+- If a feature is not finished, answer that it is missing: `supports…` returns `NO`, and creating the object returns `nil` with an error that says why. An empty function that reports success ends as a black screen, and nobody can tell where it came from.
+
+## Writing the code
+
+**A name says what the thing does.** Keep version numbers, dates and code names out of it. `nm_r16_event` appears 68 times in our code, and nobody could guess from the name that it writes the diagnostic log.
+
+**A comment gives the reason.** Say why it is done this way and what happens if it is changed. Do not repeat what the code already says, and leave its history to the commit message. This one is from our own code:
+
+```cpp
+// Wrong
+// v228: Non-overlapping unaligned buffer copies execute directly on Adreno 750 A2D
+// (FMT6_8_UINT) with ZERO batch split and ZERO synchronous GPU fence drain!
+
+// Right
+// The 2D engine can copy single bytes. Only overlapping ranges need the CPU.
+```
+
+**One statement per line, one function per screen.** Split a function at around sixty lines and give each step a name.
+
+**A new feature gets its own file.** `NativeAdrenoMetalV2.mm` has fifty-seven thousand lines; do not add features to it. Tessellation shows how: it lives in `NMTessellation.inc`. A new file stays under 1500 lines.
+
+**Report an error where it happens.** No "just in case" fallbacks: swallowing the error, returning 0 or skipping the draw turns an error that is easy to find into one that is not.
+
+**A switch has an end date.** The code already reads more than four hundred environment variables. For a new one, write down the default, why it exists, and when it goes. If it was for finding one bug, delete it when the bug is found.
+
+**Whoever submits AI-written code answers for it.** Read every line first and be able to say why it is there. The usual faults: null checks and fallbacks everywhere, a second copy of a function that exists, comments that read the code aloud, and "verified" on something that never ran. Such a pull request is sent back.
+
+A tool takes care of the format: four spaces, 120 columns. `python3 tools/format.py` touches only the lines you changed. Code and comments are in English; pull requests and issues can be in English or Chinese.
+
+## Pull requests
+
+- One pull request does one thing. Renaming, moving and formatting go into separate commits from a change in behaviour, or nobody can review it.
+- Describe three things: how it was, what you changed, and what you ran on which device and system. If you did not run it, say so.
+- When you use someone else's code, add a `Ported-from:` line to the commit message with the address, the author and the licence. GPL code cannot go in.
+- When you change a format that is stored on disk, raise its version, or an update will read old data: `NM_AIR_CACHE_FORMAT_VERSION` for shaders, `kFormatVersion` for pipelines, `kNmbaFormatVersion` for binary archives.
+- When the state of a feature changes, change `tools/website/features.json` with it. A script checks the numbers on the website against the source, and fails when they do not match.
+
+Before you push:
+
+```sh
+python3 tools/format.py
+python3 tools/check_rules.py
+python3 tools/website/build.py
+python3 tools/run_cpp_tests.py
+python3 tools/run_objc_tests.py   # macOS only
+```

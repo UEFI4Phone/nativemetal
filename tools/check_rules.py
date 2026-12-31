@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 """Checks the rules of CONTRIBUTING.md that a script can check.
 
-    python3 tools/check_rules.py            fails when a file has more special cases than tools/rules.json allows
+    python3 tools/check_rules.py            fails when a file breaks a rule more often than tools/rules.json allows
     python3 tools/check_rules.py --update   writes today's numbers
 
-The driver has many old special cases for a GPU model, a program or an exact system build. The numbers may only go down;
-a new one needs --update, so that it shows up in the review.
+The old code has many special cases for a GPU model, a program or an exact system build, and some very long files. The
+numbers may only go down; a new case needs --update, so that it shows up in the review.
 """
 import json
 import re
@@ -18,21 +18,22 @@ LIMITS = ROOT / "tools" / "rules.json"
 FOLDERS = ["cpp/air-to-nir", "cpp/compiler-shim", "cpp/pm4-a740", "objc", "rust", "schema"]
 SUFFIXES = {".c", ".cpp", ".h", ".hpp", ".inc", ".mm", ".rs"}
 # The places that define the models.
-HOME = {"schema/rust/src/resource.rs", "schema/include/native_metal/resource_contract.h",
+HOME = {"schema/rust/src/gpus.rs", "schema/include/native_metal/gpus.h", "schema/rust/src/resource.rs", "schema/include/native_metal/resource_contract.h",
         "cpp/air-to-nir/include/air_to_nir/air_to_nir_cabi.h"}
 RULES = {
-    "model": ("asks for one GPU model; ask for the generation or the value instead",
+    "model": ("asks for one GPU model; take the value from schema/gpus.json or ask for the generation",
               re.compile(r"\bis_a\d{3}\b|is_adreno\d{3}|IS_ADRENO\d{3}|ADRENO_?\d{3}_CHIP_ID|NM_AIR_CHIP_ADRENO_\d{3}"
                          r"|\b0x(?:43|44)0[0-9a-fA-F]{5}(?![0-9a-fA-F])")),
     "program": ("treats a program by its name", re.compile(r"\bgetprogname\s*\(|\bprocessName\b")),
     "system build": ("asks for an exact system build", re.compile(r'"2[0-9][A-Z][0-9]{2,5}[a-z]?"')),
 }
 UPSTREAM = {"tools/generate_rd_manifest.py"}  # has a default path from upstream, kept as it is
+MAX_LINES = 1500
 HOME_PATH = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/")
 
 
 def count():
-    found = {name: {} for name in RULES}
+    found = {name: {} for name in (*RULES, "long file")}
     for folder in FOLDERS:
         for path in sorted((ROOT / folder).rglob("*")):
             name = path.relative_to(ROOT).as_posix()
@@ -40,7 +41,10 @@ def count():
                 continue
             if any(part in ("tests", "third_party", "target", "build", "harness-host") for part in path.parts):
                 continue
-            text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+            text = path.read_text(encoding="utf-8")
+            if text.count("\n") > MAX_LINES:
+                found["long file"][name] = 1
+            text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
             for line in text.split("\n"):
                 code = line.split("//")[0]
                 for rule, (_, pattern) in RULES.items():
@@ -61,7 +65,9 @@ def main():
     for rule, files in found.items():
         for name, n in files.items():
             allowed = limits[rule].get(name, 0)
-            if n > allowed:
+            if n > allowed and rule == "long file":
+                wrong.append("%s: longer than %d lines, split it" % (name, MAX_LINES))
+            elif n > allowed:
                 wrong.append("%s: %d lines, %d allowed: %s" % (name, n, allowed, RULES[rule][0]))
     for path in list((ROOT / "docs").glob("*")) + list((ROOT / "tools").rglob("*.*")) + list(ROOT.glob("*.md")):
         if path.is_file() and path.suffix in (".md", ".html", ".json", ".py", ".sh", ".mk", ".patch"):

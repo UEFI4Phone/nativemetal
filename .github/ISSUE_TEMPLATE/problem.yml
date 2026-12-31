@@ -1,0 +1,37 @@
+name: Report a problem / 报告问题
+description: Something looks wrong, is slow, or crashes / 画面不对、变慢或者崩溃
+body:
+  - type: dropdown
+    id: gpu
+    attributes:
+      label: GPU
+      options: ["Adreno 840", "Adreno 750", "Adreno 740", "Other / 其他"]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Device, system and driver version / 设备、系统和驱动版本
+      placeholder: Lenovo Legion Y700 Gen5, iPadOS 27.0.1 (24A446), R41.3
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what should happen / 现在是什么样，应该是什么样
+      description: A screenshot helps. / 最好附一张截图。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / 怎么重现
+      description: Does it happen every time? Did it work in an earlier version? / 每次都会出现吗？以前的版本正常吗？
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / 日志
+      description: From the moment it went wrong. Remove personal data first. / 出错那一刻的日志，请先删掉个人信息。
+      render: text

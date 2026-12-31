@@ -1,0 +1,30 @@
+name: Report a device / 反馈设备
+description: It runs on your device, or it does not / 在你的设备上能不能用
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and GPU / 设备和 GPU
+      placeholder: Adreno 750, device name
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: System and driver version / 系统和驱动版本
+      placeholder: iPadOS 27.0.1 (24A446), commit or release
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works / 哪些能用
+      options:
+        - label: The desktop shows up / 桌面能显示
+        - label: An app that uses Metal runs / 用 Metal 的应用能跑
+        - label: Video plays / 视频能播放
+        - label: It still works after locking and unlocking / 锁屏再解锁后正常
+  - type: textarea
+    id: notes
+    attributes:
+      label: What does not work, with a log if you have one / 哪些不行，有日志请附上

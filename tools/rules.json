@@ -1,4 +1,24 @@
 {
+ "long file": {
+  "cpp/air-to-nir/src/air_to_nir.cpp": 1,
+  "cpp/air-to-nir/src/air_to_nir_cabi.cpp": 1,
+  "cpp/air-to-nir/src/bitcode_reader.cpp": 1,
+  "cpp/air-to-nir/src/ir3_pipeline.cpp": 1,
+  "cpp/pm4-a740/src/descriptors_a740.cpp": 1,
+  "cpp/pm4-a740/src/emitter.cpp": 1,
+  "cpp/pm4-a740/src/gmem_a740.cpp": 1,
+  "cpp/pm4-a740/src/ib_writer.cpp": 1,
+  "cpp/pm4-a740/src/sysmem_3d.cpp": 1,
+  "objc/NativeAdrenoMetalV2/NMTessellateMetallib.h": 1,
+  "objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm": 1,
+  "rust/backend-xnu-adreno/src/lib.rs": 1,
+  "rust/backend-xnu-adreno/src/transport.rs": 1,
+  "rust/metal-plan/src/batch_builder.rs": 1,
+  "rust/metal-plan/src/layout.rs": 1,
+  "rust/metal-plan/src/lib.rs": 1,
+  "rust/metal-plan/src/resource.rs": 1,
+  "rust/native-metal-v2-ffi/src/lib.rs": 1
+ },
  "model": {
   "cpp/air-to-nir/src/air_cache.cpp": 1,
   "cpp/air-to-nir/src/air_to_nir_cabi.cpp": 12,

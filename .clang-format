@@ -1,0 +1,16 @@
+# Close to how most of the code is written. tools/format.py applies it to changed lines only.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+IndentCaseLabels: true
+SortIncludes: Never
+ReflowComments: false
+SpacesBeforeTrailingComments: 2
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+PenaltyReturnTypeOnItsOwnLine: 200
+ObjCBlockIndentWidth: 4
+ObjCSpaceAfterProperty: true
