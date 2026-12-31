@@ -182,6 +182,7 @@ extern "C" BOOL nm_v2_host_test_install_inspected_reflection(id<MTLFunction> fn,
 extern "C" void nm_v2_host_test_hold_air_compiler_lock(id<MTLDevice> device, uint32_t holdUs, void (^acquired)(void));
 extern "C" uint64_t nm_v2_host_test_buffer_tracking_root_token(id<MTLBuffer> buf);
 extern "C" const void *nm_v2_host_test_shared_desc_arena_ptr(id<MTLDevice> device);
+extern "C" BOOL nm_v2_host_test_direct_csc_ready(id<MTLTexture> tex);
 extern "C" BOOL nm_v2_host_test_ycbcr_info(id<MTLTexture> tex, int *outOrigin, BOOL *outConverted);
 extern "C" BOOL nm_v2_host_test_texture_backing_info(id<MTLTexture> tex,
                                                      BOOL *outIsShadow,
@@ -389,7 +390,10 @@ static void test_device_capability_answers(id<MTLDevice> dev) {
     // QuartzCore takes the bufferless client-storage path when this says YES; it is not implemented.
     NMV2_CAP_CHECK(!getBool("supportsBufferlessClientStorageTexture"));
     const char *const unsupported[] = {
-        "supportsTessellation", "supportsIndirectTessellation", "supportsGFXIndirectCommandBuffers",
+#if defined(NM_V2_NO_AIR_COMPILER)
+        "supportsTessellation", "supportsIndirectTessellation",
+#endif
+        "supportsGFXIndirectCommandBuffers",
         "supportsCMPIndirectCommandBuffers", "supportsRaytracing", "supportsMeshShaders", "supportsSparseTextures",
         "supportsSparseHeaps", "supportsPlacementSparse", "supportsRasterOrderGroups",
         "areProgrammableSamplePositionsSupported",
@@ -401,6 +405,9 @@ static void test_device_capability_answers(id<MTLDevice> dev) {
         }
     }
 
+#if !defined(NM_V2_NO_AIR_COMPILER)
+    NMV2_CAP_CHECK(getBool("supportsTessellation") && getBool("supportsIndirectTessellation"));
+#endif
     NMV2_CAP_CHECK([dev queryTimestampFrequency] == 1000000000ULL);
     NMV2_CAP_CHECK(getBool("supportsBinaryArchives"));
     NMV2_CAP_CHECK(getBool("supportsArgumentBuffers"));
@@ -5989,7 +5996,21 @@ static void test_iosurface_active_ro_then_rw_shadow_fallback(id<MTLDevice> dev) 
                                                                                             height:yh
                                                                                          mipmapped:NO];
             yDesc.usage = MTLTextureUsageShaderRead;
+#if !defined(NM_V2_NO_AIR_COMPILER)
+            // This build contains the R24 CSC kernel. Demand a converted
+            // texture, not merely a non-nil handle to the raw luma plane.
+            id<MTLTexture> rgb = [dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0];
+            int origin = 0;
+            BOOL converted = NO;
+            if (yf == MTLPixelFormatInvalid) {
+                assert(rgb && nm_v2_host_test_direct_csc_ready(rgb));
+            } else {
+                assert(rgb && nm_v2_host_test_ycbcr_info(rgb, &origin, &converted));
+                assert(origin == 1 && converted);
+            }
+#else
             assert([dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0] == nil);
+#endif
             yDesc.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget;
             assert([dev newTextureWithDescriptor:yDesc iosurface:ySurf plane:0] == nil);
             yDesc.usage = MTLTextureUsageShaderRead | MTLTextureUsageShaderWrite;

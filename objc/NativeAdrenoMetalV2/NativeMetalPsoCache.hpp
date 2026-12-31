@@ -27,7 +27,7 @@
 namespace nm::pso_cache {
 
 constexpr uint32_t kMagic = 0x50534D4Eu; // "NMSP" LE
-constexpr uint32_t kFormatVersion = 2u; // 1 holds binning words packed for A740 on every chip
+constexpr uint32_t kFormatVersion = 3u; // 1 holds binning words packed for A740 on every chip; the key has the AIR's hash, so 3 goes with AIR cache v14
 constexpr uint32_t kMaxSdsWords = 512u;
 constexpr size_t kMaxFileBytes = 256u * 1024u;
 constexpr uint16_t kRelocUnused = 0xFFFFu;
