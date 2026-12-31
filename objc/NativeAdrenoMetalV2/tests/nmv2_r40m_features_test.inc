@@ -1330,6 +1330,7 @@ static R40mTessPoints r40m_tess_points(id<MTLBuffer> rec) {
     }
     return out;
 }
+extern "C" bool nm_r41_tess_state(id<MTLRenderCommandEncoder> e, unsigned mask);
 static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
     const uint32_t prev = nm_v2_host_test_set_chip_id(dev, 0x44050a01u);
     assert(((BOOL (*)(id, SEL))objc_msgSend)(dev, sel_registerName("supportsTessellation")));
@@ -1406,6 +1407,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         NSUInteger n, instances, start, base, controlPoints, step, stride, mode, maxFactor, factorOffset, indexOffset, divisor;
         float scale;
         bool ccw = false, checkOrientation = false;
+        int scaleCase = 0; // 1=ignore non-unit value, 2=enabled but never set, 3=round half, 4=even tie
     };
     const auto pipeline = [&](int s, const Draw &d, BOOL icb) -> id<MTLRenderPipelineState> {
         MTLRenderPipelineDescriptor *p = [MTLRenderPipelineDescriptor new];
@@ -1415,7 +1417,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         p.maxTessellationFactor = d.maxFactor;
         p.tessellationPartitionMode = (MTLTessellationPartitionMode)d.mode;
         p.tessellationFactorStepFunction = (MTLTessellationFactorStepFunction)d.step;
-        p.tessellationFactorScaleEnabled = d.scale != 1.0f;
+        p.tessellationFactorScaleEnabled = d.scaleCase ? d.scaleCase != 1 : d.scale != 1.0f;
         p.tessellationOutputWindingOrder = d.ccw ? MTLWindingCounterClockwise : MTLWindingClockwise;
         p.tessellationControlPointIndexType = !d.controlPointIndexed ? MTLTessellationControlPointIndexTypeNone
                                               : d.wide ? MTLTessellationControlPointIndexTypeUInt32 : MTLTessellationControlPointIndexTypeUInt16;
@@ -1440,7 +1442,7 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         id<MTLBuffer> pi = d.patchIndexed ? pib[(size_t)s] : nil, ci = d.wide ? c32[(size_t)s] : c16[(size_t)s];
         const NSUInteger po = d.patchIndexed ? 4 : 0;
         [e setTessellationFactorBuffer:factors offset:d.factorOffset instanceStride:d.stride];
-        [e setTessellationFactorScale:d.scale];
+        if (d.scaleCase != 2) [e setTessellationFactorScale:d.scale];
         if (d.controlPointIndexed && indirect) {
             [e drawIndexedPatches:d.controlPoints patchIndexBuffer:pi patchIndexBufferOffset:po controlPointIndexBuffer:ci
                 controlPointIndexBufferOffset:d.indexOffset indirectBuffer:args indirectBufferOffset:4];
@@ -1465,12 +1467,16 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
             assert(macKernels[k.first]);
         }
     }
-    const auto run = [&](std::vector<Draw> draws, int how, uint32_t heapBytes) {
+    const auto runCase = [&](std::vector<Draw> draws, int how, uint32_t heapBytes) {
         ++cases;
         if (how == Icb) for (Draw &d : draws) d.scale = 1.0f;  // Metal does not allow others
         const size_t words = 6, count = 40 * 4;
         std::vector<_Float16> h(count * words * 2 + 64);
         for (auto &x : h) x = R(0, 40) == 0 ? (_Float16)R(-1, 0) : (_Float16)(1 + R(0, 80) / 16.0f);
+        if (draws[0].scaleCase == 4) {
+            const _Float16 tie[] = {39.09375f, 12.6171875f, 28.078125f, 13.921875f, 1, 38.15625f};
+            memcpy(h.data(), tie, sizeof(tie));
+        }
         std::array<id<MTLBuffer>, 2> fb = pair(h.data(), h.size() * 2);
         id<MTLBuffer> sameFactors = fb[1];
         if (heapBytes) {  // what the smallest factors would give
@@ -1553,6 +1559,12 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
             vs.sysvals["load_vertex_id"] = {};
             vs.text = r40m_nir(sim.cc, bytes, draws[i].quad ? "vq" : "vt", nm_v2_host_test_fetch_constants(ours[i]));
             index = sim.draw(list[i], vs);
+            if (draws[i].scaleCase) {
+                const auto &x = draws[i];
+                float want = x.scaleCase == 1 ? 1.f : x.scaleCase == 2 ? 0.f : float((_Float16)x.scale);
+                assert(sim.params[i][12] == R40mNir::u(want));
+                assert(index.empty() == (x.scaleCase == 2));
+            }
             if (draws[i].checkOrientation) {
                 // Comparing unordered points misses reversal, as does comparing two
                 // implementations compiled from the very same MSL. Inspect signed
@@ -1630,6 +1642,10 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
             for (const auto &x : b) if (!a.count(x.first) && shown++ < 6) fprintf(stderr, "   Mac  %g %g %08x %08x %08x %08x\n", R40mNir::f(x.first[0]), R40mNir::f(x.first[1]), x.first[2], x.first[3], x.first[4], x.first[5]);
         }
     };
+    // Retire temporary buffers between independent frames, as in the actual UI.
+    const auto run = [&](std::vector<Draw> ds, int how, uint32_t capacity) {
+        @autoreleasepool { runCase(std::move(ds), how, capacity); }
+    };
     const auto random = [&] {
         Draw d{};
         d.quad = R(0, 1), d.patchIndexed = R(0, 1), d.controlPointIndexed = R(0, 1), d.wide = R(0, 1);
@@ -1662,6 +1678,14 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         x.n = 8; x.instances = x.divisor = 1; x.step = 1; x.maxFactor = 8; x.scale = 1;
         run({x}, Direct, 0);
     }
+    for (int k = 1; k <= 4; ++k) {
+        Draw x{};
+        x.quad = YES; x.n = k == 4 ? 1 : 8;
+        x.instances = x.divisor = 1; x.step = 1; x.controlPoints = 4;
+        x.mode = 3; x.maxFactor = 50; x.scaleCase = k;
+        x.scale = k == 4 ? 1.f / 3 : k == 3 ? 1.0004f : 2.f;
+        run({x}, Direct, 0);
+    }
     fprintf(stderr, "R40M tessellation: %d cases, %zu points, %zu triangles, %d wrong\n", cases, points, triangles, bad);
     assert(!bad);
 
@@ -1685,6 +1709,8 @@ static void test_baldur_r40m_tessellation(id<MTLDevice> dev) {
         [e setVertexBytes:white length:16 atIndex:29];
         [e setRenderPipelineState:patches];
         encode(e, 0, d, NO, idb[0], nil);
+        // Inspect before the next setRenderPipelineState can hide a stale dirty mask.
+        assert(nm_r41_tess_state(e, (1u << 30) | (1u << 29)));
         if (how == 1) {
             [e setVertexBuffer:nil offset:0 atIndex:30];
             [e setVertexBuffer:idb[0] offset:256 atIndex:30];
