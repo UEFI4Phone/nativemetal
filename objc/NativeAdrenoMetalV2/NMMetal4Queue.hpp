@@ -8,6 +8,7 @@
 #include "NMMetal4Render.hpp"
 #include "NMMetal4RenderPass.hpp"
 #include <memory>
+#include <array>
 #include "NMMetal4Blit.hpp"
 #include <mutex>
 #include <atomic>
@@ -94,6 +95,7 @@ class Queue {
 public:
     explicit Queue(id<MTLCommandQueue> q) : d(std::make_shared<Domain>(q)) {}
     Queue(const Queue &) = delete;
+    dispatch_queue_t feedbackQueue() const { return d->feedback; }
     bool valid() const { return d->queue && d->queue.device; }
 
     class Allocator {
@@ -186,6 +188,14 @@ public:
                 lastBuffer = i;
             }
             return true;
+        }
+        Error clearBuffer(size_t index) {
+            Lock lock(domain->state);
+            if (index >= table.size()) return Error::invalid;
+            table[index] = {};
+            ++version;
+            lastBuffer = index;
+            return Error::ok;
         }
         Error setAddress(size_t index, id<MTLBuffer> buffer, uint64_t address, NSUInteger bytes,
                          NSUInteger stride = NSUIntegerMax) {
@@ -305,7 +315,8 @@ public:
             return computeGrid(pso, args, {groups, 1, 1}, {width, 1, 1}, false, nil, 0, true);
         }
         Error computeGrid(id<MTLComputePipelineState> pso, const Arguments &args, MTLSize grid, MTLSize group,
-                          bool exact, id<MTLBuffer> indirect = nil, NSUInteger offset = 0, bool dense = false) {
+                          bool exact, id<MTLBuffer> indirect = nil, NSUInteger offset = 0, bool dense = false,
+                          std::array<NSUInteger, 31> localBytes = {}) {
             Lock lock(domain->state);
             if (phase != Phase::recording) return Error::state;
             if (args.domain != domain || !pso || pso.device != domain->queue.device) return Error::foreign;
@@ -349,6 +360,8 @@ public:
                 id<MTLComputeCommandEncoder> enc = [cb computeCommandEncoder];
                 if (!enc) return false;
                 [enc setComputePipelineState:encodedPSO];
+                for (size_t i = 0; i < localBytes.size(); ++i)
+                    if (localBytes[i]) [enc setThreadgroupMemoryLength:localBytes[i] atIndex:i];
                 for (size_t i = 0; i < frozen.size(); ++i)
                     if (frozen[i].resource) [enc setBuffer:frozen[i].resource offset:frozen[i].offset atIndex:i];
                 for (size_t i = 0; i < frozenTextures.size(); ++i)
@@ -510,18 +523,20 @@ public:
                                : (recording.targetDevice() != domain->queue.device ? Error::foreign : Error::invalid);
             // Load/clear/store still run when there are no draws.
             bool attachment = false;
-            auto check = [&](id<MTLTexture> texture) -> Error {
+            auto check = [&](id<MTLTexture> texture, NSUInteger level = 0) -> Error {
                 if (!texture) return Error::ok;
                 if (texture.device != domain->queue.device) return Error::foreign;
-                if (texture.width != recording.width() || texture.height != recording.height()) return Error::invalid;
+                if (mipSize(texture.width, level) != recording.width() ||
+                    mipSize(texture.height, level) != recording.height())
+                    return Error::invalid;
                 attachment = true;
                 return Error::ok;
             };
             for (NSUInteger i = 0; i < 8; ++i) {
-                Error e = check(frozen.colorAttachments[i].texture);
+                Error e = check(frozen.colorAttachments[i].texture, frozen.colorAttachments[i].level);
                 if (e != Error::ok) return e;
             }
-            Error e = check(frozen.depthAttachment.texture);
+            Error e = check(frozen.depthAttachment.texture, frozen.depthAttachment.level);
             if (e != Error::ok) return e;
             e = check(frozen.stencilAttachment.texture);
             if (e != Error::ok) return e;

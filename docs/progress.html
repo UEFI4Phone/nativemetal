@@ -224,16 +224,16 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
-部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用"></i><i class="mark partial" data-en="Command allocators
 Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
 部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
 暂未移植"></i><i class="mark partial" data-en="Command barriers
-Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
-部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作"></i><i class="mark partial" data-en="Dedicated compilation contexts
 Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
 部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
 Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
@@ -460,16 +460,16 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
-部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用"></i><i class="mark partial" data-en="Command allocators
 Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
 部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
 暂未移植"></i><i class="mark partial" data-en="Command barriers
-Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
-部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作"></i><i class="mark partial" data-en="Dedicated compilation contexts
 Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
 部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
 Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
@@ -696,16 +696,16 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
-部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用"></i><i class="mark partial" data-en="Command allocators
 Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
 部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
 暂未移植"></i><i class="mark partial" data-en="Command barriers
-Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
-部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作"></i><i class="mark partial" data-en="Dedicated compilation contexts
 Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
 部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
 Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
@@ -729,7 +729,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>754 / 1112</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>754</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>49</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>309</b></li></ul><h3>Metal 1–3 <span>627 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>87 / 139</p><div><i class="mark code" data-en="endEncoding
+有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>772 / 1112</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>772</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>49</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>291</b></li></ul><h3>Metal 1–3 <span>627 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>87 / 139</p><div><i class="mark code" data-en="endEncoding
 Written" data-zh="endEncoding
 已实现"></i><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:
 Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:
@@ -2531,7 +2531,7 @@ Not ported yet" data-zh="addLogHandler:
 Not ported yet" data-zh="buffer
 暂未移植"></i></div></section><section style="--squares:6"><h4>IOScratch<wbr>Buffer<wbr>Allocator</h4><p>0 / 1</p><div><i class="mark unported" data-en="newScratchBufferWithMinimumSize:
 Not ported yet" data-zh="newScratchBufferWithMinimumSize:
-暂未移植"></i></div></section></div><h3><span lang="en">Metal 4, off by default</span><span lang="zh">Metal 4，默认关闭</span> <span>127 / 211</span></h3><div class="grid"><section style="--squares:10"><h4>Render<wbr>Command<wbr>Encoder</h4><p>29 / 53</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
+暂未移植"></i></div></section></div><h3><span lang="en">Metal 4, off by default</span><span lang="zh">Metal 4，默认关闭</span> <span>145 / 211</span></h3><div class="grid"><section style="--squares:10"><h4>Render<wbr>Command<wbr>Encoder</h4><p>38 / 53</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
 Written" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
 已实现"></i><i class="mark code" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
 Written" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
@@ -2541,19 +2541,19 @@ Written" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOption
 Written" data-zh="updateFence:afterEncoderStages:
 已实现"></i><i class="mark code" data-en="waitForFence:beforeEncoderStages:
 Written" data-zh="waitForFence:beforeEncoderStages:
-已实现"></i><i class="mark unported" data-en="insertDebugSignpost:
-Not ported yet" data-zh="insertDebugSignpost:
-暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
-Not ported yet" data-zh="pushDebugGroup:
-暂未移植"></i><i class="mark unported" data-en="popDebugGroup
-Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark code" data-en="endEncoding
+已实现"></i><i class="mark code" data-en="insertDebugSignpost:
+Written" data-zh="insertDebugSignpost:
+已实现"></i><i class="mark code" data-en="pushDebugGroup:
+Written" data-zh="pushDebugGroup:
+已实现"></i><i class="mark code" data-en="popDebugGroup
+Written" data-zh="popDebugGroup
+已实现"></i><i class="mark code" data-en="endEncoding
 Written" data-zh="endEncoding
-已实现"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i><i class="mark unported" data-en="commandBuffer
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i><i class="mark unported" data-en="commandBuffer
 Not ported yet" data-zh="commandBuffer
 暂未移植"></i><i class="mark unported" data-en="setColorAttachmentMap:
 Not ported yet" data-zh="setColorAttachmentMap:
@@ -2587,15 +2587,15 @@ Written" data-zh="setDepthStencilState:
 Written" data-zh="setStencilReferenceValue:
 已实现"></i><i class="mark code" data-en="setStencilFrontReferenceValue:backReferenceValue:
 Written" data-zh="setStencilFrontReferenceValue:backReferenceValue:
-已实现"></i><i class="mark unported" data-en="setVisibilityResultMode:offset:
-Not ported yet" data-zh="setVisibilityResultMode:offset:
-暂未移植"></i><i class="mark unported" data-en="setColorStoreAction:atIndex:
-Not ported yet" data-zh="setColorStoreAction:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setDepthStoreAction:
-Not ported yet" data-zh="setDepthStoreAction:
-暂未移植"></i><i class="mark unported" data-en="setStencilStoreAction:
-Not ported yet" data-zh="setStencilStoreAction:
-暂未移植"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:
+已实现"></i><i class="mark code" data-en="setVisibilityResultMode:offset:
+Written" data-zh="setVisibilityResultMode:offset:
+已实现"></i><i class="mark code" data-en="setColorStoreAction:atIndex:
+Written" data-zh="setColorStoreAction:atIndex:
+已实现"></i><i class="mark code" data-en="setDepthStoreAction:
+Written" data-zh="setDepthStoreAction:
+已实现"></i><i class="mark code" data-en="setStencilStoreAction:
+Written" data-zh="setStencilStoreAction:
+已实现"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:
 Written" data-zh="drawPrimitives:vertexStart:vertexCount:
 已实现"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:instanceCount:
 Written" data-zh="drawPrimitives:vertexStart:vertexCount:instanceCount:
@@ -2637,7 +2637,7 @@ Not ported yet" data-zh="writeTimestampWithGranularity:afterStage:intoHeap:atInd
 Not ported yet" data-zh="tileWidth
 暂未移植"></i><i class="mark unported" data-en="tileHeight
 Not ported yet" data-zh="tileHeight
-暂未移植"></i></div></section><section style="--squares:10"><h4>Compute<wbr>Command<wbr>Encoder</h4><p>24 / 49</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
+暂未移植"></i></div></section><section style="--squares:10"><h4>Compute<wbr>Command<wbr>Encoder</h4><p>30 / 49</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
 Written" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
 已实现"></i><i class="mark code" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
 Written" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
@@ -2647,27 +2647,27 @@ Written" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOption
 Written" data-zh="updateFence:afterEncoderStages:
 已实现"></i><i class="mark code" data-en="waitForFence:beforeEncoderStages:
 Written" data-zh="waitForFence:beforeEncoderStages:
-已实现"></i><i class="mark unported" data-en="insertDebugSignpost:
-Not ported yet" data-zh="insertDebugSignpost:
-暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
-Not ported yet" data-zh="pushDebugGroup:
-暂未移植"></i><i class="mark unported" data-en="popDebugGroup
-Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark code" data-en="endEncoding
+已实现"></i><i class="mark code" data-en="insertDebugSignpost:
+Written" data-zh="insertDebugSignpost:
+已实现"></i><i class="mark code" data-en="pushDebugGroup:
+Written" data-zh="pushDebugGroup:
+已实现"></i><i class="mark code" data-en="popDebugGroup
+Written" data-zh="popDebugGroup
+已实现"></i><i class="mark code" data-en="endEncoding
 Written" data-zh="endEncoding
-已实现"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i><i class="mark unported" data-en="commandBuffer
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i><i class="mark unported" data-en="commandBuffer
 Not ported yet" data-zh="commandBuffer
 暂未移植"></i><i class="mark unported" data-en="stages
 Not ported yet" data-zh="stages
 暂未移植"></i><i class="mark code" data-en="setComputePipelineState:
 Written" data-zh="setComputePipelineState:
-已实现"></i><i class="mark unported" data-en="setThreadgroupMemoryLength:atIndex:
-Not ported yet" data-zh="setThreadgroupMemoryLength:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setImageblockWidth:height:
+已实现"></i><i class="mark code" data-en="setThreadgroupMemoryLength:atIndex:
+Written" data-zh="setThreadgroupMemoryLength:atIndex:
+已实现"></i><i class="mark unported" data-en="setImageblockWidth:height:
 Not ported yet" data-zh="setImageblockWidth:height:
 暂未移植"></i><i class="mark code" data-en="dispatchThreads:threadsPerThreadgroup:
 Written" data-zh="dispatchThreads:threadsPerThreadgroup:
@@ -2735,7 +2735,7 @@ Not ported yet" data-zh="writeCompactedAccelerationStructureSize:toBuffer:
 Not ported yet" data-zh="copyAndCompactAccelerationStructure:toAccelerationStructure:
 暂未移植"></i><i class="mark unported" data-en="writeTimestampWithGranularity:intoHeap:atIndex:
 Not ported yet" data-zh="writeTimestampWithGranularity:intoHeap:atIndex:
-暂未移植"></i></div></section><section style="--squares:7"><h4>Compiler</h4><p>14 / 23</p><div><i class="mark code" data-en="newLibraryWithDescriptor:error:
+暂未移植"></i></div></section><section style="--squares:7"><h4>Compiler</h4><p>15 / 23</p><div><i class="mark code" data-en="newLibraryWithDescriptor:error:
 Written" data-zh="newLibraryWithDescriptor:error:
 已实现"></i><i class="mark unported" data-en="newDynamicLibrary:error:
 Not ported yet" data-zh="newDynamicLibrary:error:
@@ -2753,9 +2753,9 @@ Written" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:
 Not ported yet" data-zh="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:
 暂未移植"></i><i class="mark unported" data-en="newBinaryFunctionWithDescriptor:compilerTaskOptions:error:
 Not ported yet" data-zh="newBinaryFunctionWithDescriptor:compilerTaskOptions:error:
-暂未移植"></i><i class="mark unported" data-en="newLibraryWithDescriptor:completionHandler:
-Not ported yet" data-zh="newLibraryWithDescriptor:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newDynamicLibrary:completionHandler:
+暂未移植"></i><i class="mark code" data-en="newLibraryWithDescriptor:completionHandler:
+Written" data-zh="newLibraryWithDescriptor:completionHandler:
+已实现"></i><i class="mark unported" data-en="newDynamicLibrary:completionHandler:
 Not ported yet" data-zh="newDynamicLibrary:completionHandler:
 暂未移植"></i><i class="mark unported" data-en="newDynamicLibraryWithURL:completionHandler:
 Not ported yet" data-zh="newDynamicLibraryWithURL:completionHandler:
@@ -2781,7 +2781,7 @@ Written" data-zh="device
 Written" data-zh="label
 已实现"></i><i class="mark code" data-en="pipelineDataSetSerializer
 Written" data-zh="pipelineDataSetSerializer
-已实现"></i></div></section><section style="--squares:6"><h4>Command<wbr>Buffer</h4><p>11 / 16</p><div><i class="mark code" data-en="beginCommandBufferWithAllocator:
+已实现"></i></div></section><section style="--squares:6"><h4>Command<wbr>Buffer</h4><p>13 / 16</p><div><i class="mark code" data-en="beginCommandBufferWithAllocator:
 Written" data-zh="beginCommandBufferWithAllocator:
 已实现"></i><i class="mark unported" data-en="beginCommandBufferWithAllocator:options:
 Not ported yet" data-zh="beginCommandBufferWithAllocator:options:
@@ -2799,11 +2799,11 @@ Written" data-zh="machineLearningCommandEncoder
 Written" data-zh="useResidencySet:
 已实现"></i><i class="mark code" data-en="useResidencySets:count:
 Written" data-zh="useResidencySets:count:
-已实现"></i><i class="mark unported" data-en="pushDebugGroup:
-Not ported yet" data-zh="pushDebugGroup:
-暂未移植"></i><i class="mark unported" data-en="popDebugGroup
-Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark unported" data-en="writeTimestampIntoHeap:atIndex:
+已实现"></i><i class="mark code" data-en="pushDebugGroup:
+Written" data-zh="pushDebugGroup:
+已实现"></i><i class="mark code" data-en="popDebugGroup
+Written" data-zh="popDebugGroup
+已实现"></i><i class="mark unported" data-en="writeTimestampIntoHeap:atIndex:
 Not ported yet" data-zh="writeTimestampIntoHeap:atIndex:
 暂未移植"></i><i class="mark unported" data-en="resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:
 Not ported yet" data-zh="resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:

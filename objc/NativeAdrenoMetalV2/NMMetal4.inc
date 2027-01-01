@@ -100,12 +100,20 @@ static NM4Domain *nm4_domain(id<MTLDevice> dev) {
     return (NMV2Tensor *)args->tensorAt(i);
 }
 - (void)setAddress:(MTLGPUAddress)address atIndex:(NSUInteger)index {
+    if (!address) {
+        nm4_check(args->clearBuffer(index));
+        return;
+    }
     if (args->changeOffset(index, address)) return;
     NMV2Buffer *buffer = nm4_buffer_for_va(self.device, address);
     const uint64_t offset = buffer ? address - buffer.gpuAddress : UINT64_MAX;
     nm4_check(args->setAddress(index, buffer, address, buffer && offset < buffer.length ? buffer.length - offset : 0));
 }
 - (void)setAddress:(MTLGPUAddress)address attributeStride:(NSUInteger)stride atIndex:(NSUInteger)index {
+    if (!address) {
+        nm4_check(args->clearBuffer(index));
+        return;
+    }
     nm4_require(supportsStrides && (stride == NSUIntegerMax || (stride > 0 && stride <= 4095)),
                 @"invalid vertex stride or table not enabled");
     auto b = nm4_buffer_for_va(self.device, address);
@@ -114,6 +122,10 @@ static NM4Domain *nm4_domain(id<MTLDevice> dev) {
 }
 - (void)setResource:(MTLResourceID)resourceID atBufferIndex:(NSUInteger)index {
     const uint64_t rid = resourceID._impl;
+    if (!rid) {
+        nm4_check(args->clearBuffer(index));
+        return;
+    }
     NMV2Tensor *tensor = rid ? (NMV2Tensor *)nmTensors.lookup(rid, self.device) : nil;
     if (tensor) {
         nm4_check(args->setTensor(index, tensor));
@@ -142,14 +154,20 @@ static NM4Domain *nm4_domain(id<MTLDevice> dev) {
 @public
     NM4Core::Handle handle;
     BOOL encoding;
+    NSError *passError;
+    NSUInteger debugDepth;
 }
+- (id)rejectPass:(NSString *)why;
 @end
 static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPassSnapshot &snapshot,
                               id<MTLDevice> dev) {
     NMV2RenderPipelineState *pso = nm_v2_as_render_pso(p);
     if (!pso || !dev || pso.device != dev || !pso->_hasMrtExt) return false;
     for (unsigned i = 0; i < snapshot.colorCount; i++) {
-        if (!snapshot.colors[i].active) return false;
+        if (!snapshot.colors[i].active) {
+            if (pso->_mrtExt.mrts[i].pixel_format != NM_FMT_NONE) return false;
+            continue;
+        }
         const uint16_t want = nm_v2_map_mtl_pixel_format((uint64_t)snapshot.colors[i].pixelFormat);
         if (!want || pso->_mrtExt.mrts[i].pixel_format != want) return false;
     }
@@ -173,7 +191,10 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
     std::shared_ptr<nm4::RenderPassSnapshot> pass;
     NM4ArgumentTable *vertexTable;
     NM4ArgumentTable *fragmentTable;
+    std::array<NSUInteger, 31> localBytes;
+    NSMutableArray<NSString *> *debugGroups;
 }
+@property (copy) NSString *label;
 - (void)nm4_drawIndexed:(MTLPrimitiveType)t
              indexCount:(NSUInteger)c
               indexType:(MTLIndexType)ty
@@ -185,6 +206,61 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 @end
 @implementation NM4Encoder
 #include "NMMetal4RenderState.inc"
+- (void)setThreadgroupMemoryLength:(NSUInteger)n atIndex:(NSUInteger)i {
+    nm4_require(owner && !render && i < localBytes.size() && !(n & 15) && n <= 32768,
+                @"invalid compute threadgroup memory index, alignment or size");
+    NSUInteger total = n;
+    for (size_t j = 0; j < localBytes.size(); ++j)
+        if (j != i) total += localBytes[j];
+    nm4_require(total <= owner.device.maxThreadgroupMemoryLength, @"threadgroup memory exceeds device limit");
+    localBytes[i] = n;
+}
+- (void)pushDebugGroup:(NSString *)name {
+    nm4_require(owner && name, @"debug group needs an active encoder and a name");
+    if (!debugGroups) debugGroups = [NSMutableArray new];
+    NSString *s = [name copy];
+    [debugGroups addObject:s];
+    if (render) render->update(^(id<MTLRenderCommandEncoder> e) { [e pushDebugGroup:s]; });
+}
+- (void)popDebugGroup {
+    nm4_require(owner && debugGroups.count, @"unmatched encoder debug group");
+    [debugGroups removeLastObject];
+    if (render) render->update(^(id<MTLRenderCommandEncoder> e) { [e popDebugGroup]; });
+}
+- (void)insertDebugSignpost:(NSString *)name {
+    nm4_require(owner && name, @"invalid signpost");
+    NSString *s = [name copy];
+    if (render) render->update(^(id<MTLRenderCommandEncoder> e) { [e insertDebugSignpost:s]; });
+    if (getenv("NM_TRACE_GROUPS")) NSLog(@"%@ %@: %@", self.label, debugGroups, s);
+}
+- (void)setVisibilityResultMode:(MTLVisibilityResultMode)m offset:(NSUInteger)off {
+    nm4_require(render && pass && m <= MTLVisibilityResultModeCounting &&
+                    (m == MTLVisibilityResultModeDisabled ||
+                     (pass->visibility && !(off & 7) && off <= pass->visibility.length - 8)),
+                @"visibility result buffer missing or offset invalid");
+    render->update(^(id<MTLRenderCommandEncoder> e) { [e setVisibilityResultMode:m offset:off]; });
+}
+- (void)setColorStoreAction:(MTLStoreAction)s atIndex:(NSUInteger)i {
+    nm4_require(render && i < 8 && pass->colors[i].active && nm4::nm4ValidStoreAction(s) && s != MTLStoreActionUnknown,
+                @"invalid color store target or action");
+    auto a = frozenPass.colorAttachments[i];
+    nm4_require(nm4::nm4HasResolveStore(s) == (a.resolveTexture != nil) &&
+                    (a.texture.storageMode != MTLStorageModeMemoryless || s == MTLStoreActionDontCare ||
+                     s == MTLStoreActionMultisampleResolve),
+                @"incompatible color store/resolve");
+    a.storeAction = s;
+}
+- (void)setDepthStoreAction:(MTLStoreAction)s {
+    nm4_require(render && pass->depth.active && nm4::nm4ValidStoreAction(s) && s != MTLStoreActionUnknown &&
+                    nm4::nm4HasResolveStore(s) == (frozenPass.depthAttachment.resolveTexture != nil),
+                @"invalid depth store action");
+    frozenPass.depthAttachment.storeAction = s;
+}
+- (void)setStencilStoreAction:(MTLStoreAction)s {
+    nm4_require(render && pass->stencil && (s == MTLStoreActionStore || s == MTLStoreActionDontCare),
+                @"invalid stencil store action");
+    frozenPass.stencilAttachment.storeAction = s;
+}
 #include "NMMetal4Barriers.inc"
 #include "NMMetal4Blit.inc"
 #include "NMMetal4TensorCopy.inc"
@@ -200,7 +276,7 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 }
 - (void)dispatchThreadgroups:(MTLSize)n threadsPerThreadgroup:(MTLSize)w {
     nm4_require(owner && !color && table && compute, @"compute state");
-    nm4_check(owner->handle->computeGrid(compute, *table->args, n, w, false));
+    nm4_check(owner->handle->computeGrid(compute, *table->args, n, w, false, nil, 0, false, localBytes));
 }
 // Copyright (c) 2026, UniXNU contributors. BSD-2-Clause-Patent.
 // Adapted from DinnerABC #167 (17aedcc2) with explicit range rejection.
@@ -209,8 +285,8 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
                 @"invalid indirect dispatch state or address");
     id<MTLBuffer> buf = nm4_buffer_for_va(owner.device, address);
     nm4_require(buf && buf.gpuAddress && address >= buf.gpuAddress, @"unknown indirect argument buffer");
-    nm4_check(
-        owner->handle->computeGrid(compute, *table->args, {1, 1, 1}, group, false, buf, address - buf.gpuAddress));
+    nm4_check(owner->handle->computeGrid(compute, *table->args, {1, 1, 1}, group, false, buf, address - buf.gpuAddress,
+                                         false, localBytes));
 }
 - (void)dispatchThreadsWithIndirectBuffer:(MTLGPUAddress)address {
     (void)address;
@@ -218,7 +294,7 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 }
 - (void)dispatchThreads:(MTLSize)n threadsPerThreadgroup:(MTLSize)w {
     nm4_require(owner && !color && table && compute, @"compute state");
-    nm4_check(owner->handle->computeGrid(compute, *table->args, n, w, true));
+    nm4_check(owner->handle->computeGrid(compute, *table->args, n, w, true, nil, 0, false, localBytes));
 }
 - (void)setRenderPipelineState:(id<MTLRenderPipelineState>)p {
     nm4_require(owner && color && render && pass && p && nm4PsoMatchesPass(p, *pass, owner.device),
@@ -394,8 +470,16 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
     [self nm4_drawIndexed:t indexCount:c indexType:ty address:b length:l instanceCount:i baseVertex:bv baseInstance:bi];
 }
 - (void)endEncoding {
+    nm4_require(!debugGroups.count, @"unclosed encoder debug group");
     if (color) {
         nm4_require(owner && render && !drawRejected, @"empty render or ended encoder");
+        for (unsigned i = 0; i < pass->colorCount; i++)
+            if (pass->colors[i].active && frozenPass.colorAttachments[i].storeAction == MTLStoreActionUnknown)
+                [owner rejectPass:@"missing deferred color store action"];
+        if (pass->stencil && frozenPass.stencilAttachment.storeAction == MTLStoreActionUnknown)
+            [owner rejectPass:@"missing deferred stencil store action"];
+        if (pass->depth.active && frozenPass.depthAttachment.storeAction == MTLStoreActionUnknown)
+            [owner rejectPass:@"missing deferred depth store action"];
         nm4_check(owner->handle->replayRender(frozenPass, *render));
         if (afterStore) nmFullBarrier(owner);
         render.reset();
@@ -417,6 +501,31 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 #include "NMMetal4Residency.inc"
 #include "NMMetal4ML.inc"
 @implementation NM4CommandBuffer
+- (void)pushDebugGroup:(NSString *)name {
+    nm4_require(name && !encoding, @"command debug group requires name and no active encoder");
+    NSString *s = [name copy];
+    nm4_check(handle->recordOrderedSegment(^bool(id<MTLCommandBuffer> cb) {
+        [cb pushDebugGroup:s];
+        return true;
+    }));
+    ++debugDepth;
+}
+- (void)popDebugGroup {
+    nm4_require(debugDepth && !encoding, @"unmatched command debug group");
+    nm4_check(handle->recordOrderedSegment(^bool(id<MTLCommandBuffer> cb) {
+        [cb popDebugGroup];
+        return true;
+    }));
+    --debugDepth;
+}
+- (NSError *)error {
+    return passError;
+}
+- (id)rejectPass:(NSString *)why {
+    if (!passError) passError = nm_make_error(NM_V2_ERR_INVALID_ARG, why);
+    nm4_require(false, why);
+    return nil;
+}
 - (id<MTL4MachineLearningCommandEncoder>)machineLearningCommandEncoder {
     nm4_require(!encoding && handle->status() == nm4::Phase::recording, @"not recording or encoder active");
     NM4MLEncoder *e = [NM4MLEncoder new];
@@ -437,6 +546,7 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
     // the running recording.
     if (handle->status() == nm4::Phase::submitted) handle = std::make_shared<NM4Core::Buffer>(*domain->queue);
     nm4_check(handle->begin(((NM4CommandAllocator *)a)->pool));
+    passError = nil;
 }
 - (id)computeCommandEncoder {
     nm4_require(!encoding && handle->status() == nm4::Phase::recording, @"not recording or encoder active");
@@ -447,28 +557,66 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 }
 - (id)renderCommandEncoderWithDescriptor:(MTL4RenderPassDescriptor *)d {
     auto snapshot = std::make_shared<nm4::RenderPassSnapshot>();
-    if (!nm4FreezeRenderPass(d, self.device, *snapshot)) return nil;
+    nm4_require(!encoding && handle->status() == nm4::Phase::recording, @"render pass requires recording");
+    if (!nm4FreezeRenderPass(d, self.device, *snapshot)) {
+        if (!d) return [self rejectPass:@"missing render pass descriptor"];
+        if (d.renderTargetArrayLength > 1) return [self rejectPass:@"layered rendering unavailable"];
+        if (d.rasterizationRateMap || d.supportColorAttachmentMapping)
+            return [self rejectPass:@"unsupported rate map or color mapping"];
+        if (d.tileWidth || d.tileHeight || d.imageblockSampleLength || d.threadgroupMemoryLength)
+            return [self rejectPass:@"tile/imageblock render pass unsupported"];
+        for (unsigned i = 0; i < 8; ++i) {
+            auto a = d.colorAttachments[i];
+            if (a.texture || a.resolveTexture)
+                return [self rejectPass:[NSString stringWithFormat:@"invalid attachment set: color %u format=%lu "
+                                                                   @"level=%lu slice=%lu samples=%lu store=%lu",
+                                                                   i, (unsigned long)a.texture.pixelFormat,
+                                                                   (unsigned long)a.level, (unsigned long)a.slice,
+                                                                   (unsigned long)a.texture.sampleCount,
+                                                                   (unsigned long)a.storeAction]];
+        }
+        return [self rejectPass:@"missing render target or incompatible depth/stencil attachment"];
+    }
     auto legacy = nm4MakeRenderPassDescriptor(*snapshot);
-    if (!legacy) return nil;
+    if (!legacy) return [self rejectPass:@"failed to create legacy render pass"];
     NM4Encoder *e = [self computeCommandEncoder];
     e->pass = snapshot;
-    e->color = snapshot->colors[0].texture ?: (snapshot->depth.texture ?: snapshot->stencil.texture);
+    e->color = snapshot->depth.texture ?: snapshot->stencil.texture;
+    for (unsigned i = 0; !e->color && i < snapshot->colorCount; i++) e->color = snapshot->colors[i].texture;
     e->frozenPass = legacy;
     e->render = std::make_unique<nm4::RenderPass>(self.device, snapshot->width, snapshot->height);
     return e;
 }
 - (id)renderCommandEncoderWithDescriptor:(MTL4RenderPassDescriptor *)d options:(MTL4RenderEncoderOptions)opts {
-    nm4_require(opts == MTL4RenderEncoderOptionNone,
-                @"MTL4RenderEncoderOptions unsupported; use default render pass encoding");
+    if (opts != MTL4RenderEncoderOptionNone) return [self rejectPass:@"unsupported suspend/resume render pass"];
     return [self renderCommandEncoderWithDescriptor:d];
 }
 - (void)endCommandBuffer {
+    nm4_require(!debugDepth, @"unclosed command debug group");
     nm4_require(!encoding, @"encoder active");
     nm4_check(handle->end());
 }
 @end
 #include "NMMetal4Feedback.inc"
+#if NM_V2_HOST_TEST
+static std::atomic<unsigned> mockDisplayDelay{0};
+extern "C" void nm_test_display_delay(unsigned ms) { mockDisplayDelay.store(ms); }
+#endif
+@interface NMDisplayTicket : NSObject {
+@public
+    dispatch_group_t group;
+    BOOL failed;
+}
+@end
+@implementation NMDisplayTicket
+- (instancetype)init {
+    if ((self = [super init])) group = dispatch_group_create();
+    return self;
+}
+@end
 @interface NM4CommandQueue : NM4Object {
+    NMV2Lock displayLock;
+    NMDisplayTicket *tailDisplay;
     NM4QueueResidency _nm4Residency;
 @public
     dispatch_queue_t feedbackQueue;
@@ -498,10 +646,29 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
     }
     return batch;
 }
+- (NSError *)batchFailure:(const id<MTL4CommandBuffer> *)buffers count:(NSUInteger)count {
+    for (NSUInteger i = 0; i < count; ++i) {
+        NM4CommandBuffer *b = (NM4CommandBuffer *)buffers[i];
+        nm4_require(b->domain == domain, @"foreign command buffer");
+        if (b->passError) {
+            auto why = b->passError;
+            if (!b->encoding) b->handle->discard();
+            return why;
+        }
+    }
+    return nil;
+}
 - (void)nm4_commit:(const id<MTL4CommandBuffer> *)buffers
              count:(NSUInteger)count
         completion:(void (^)(NSError *))completion {
     auto batch = [self nm4_batch:buffers count:count];
+    if (auto why = [self batchFailure:buffers count:count]) {
+        if (completion)
+            dispatch_async(domain->queue->feedbackQueue(), ^{ completion(why); });
+        else
+            nm4_require(false, why.localizedDescription);
+        return;
+    }
     nm4_check(domain->queue->commitBatchWithResidency(
         _nm4Residency.snapshot(), std::move(batch), ^(nm4::Error code, NSError *e) {
             if (completion)
@@ -520,6 +687,13 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
     }
     auto batch = [self nm4_batch:buffers count:count];
     NM4CommitHandlers handlers(opts);
+    if (auto why = [self batchFailure:buffers count:count]) {
+        nm4_require(handlers.receiver != nil, why.localizedDescription);
+        auto feedback = handlers.makeFeedback(feedbackQueue);
+        handlers.detach(opts);
+        dispatch_async(domain->queue->feedbackQueue(), ^{ feedback(nm4::Error::encoding, why, 0, 0); });
+        return;
+    }
     if (!handlers.receiver) {
         nm4_check(domain->queue->commitBatchWithResidency(_nm4Residency.snapshot(), std::move(batch), nil));
         return;
@@ -554,6 +728,25 @@ static bool nm4PsoMatchesPass(id<MTLRenderPipelineState> p, const nm4::RenderPas
 @property (nonatomic, strong) id<MTL4PipelineDataSetSerializer> pipelineDataSetSerializer;
 @end
 @implementation NM4Compiler
+- (id<MTL4CompilerTask>)newLibraryWithDescriptor:(MTL4LibraryDescriptor *)desc
+                               completionHandler:(MTLNewLibraryCompletionHandler)done {
+    nm4_require(done != nil, @"library completion handler required");
+    MTL4LibraryDescriptor *snapshot = [MTL4LibraryDescriptor new];
+    if (desc.source) snapshot.source = [desc.source copy];
+    if (desc.options) snapshot.options = [desc.options copy];
+    if (desc.name) snapshot.name = [desc.name copy];
+    NM4CompilerTask *task = [[NM4CompilerTask alloc] initWithCompiler:(id<MTL4Compiler>)(id)self];
+    [task nm4_setStatus:MTL4CompilerTaskStatusScheduled];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        [task nm4_setStatus:MTL4CompilerTaskStatusCompiling];
+        NSError *error = nil;
+        auto lib = [self newLibraryWithDescriptor:snapshot error:&error];
+        [task nm4_setStatus:MTL4CompilerTaskStatusFinished];
+        done(lib, error);
+        [task nm4_markCompleted];
+    });
+    return task;
+}
 - (id<MTLLibrary>)newLibraryWithDescriptor:(MTL4LibraryDescriptor *)desc error:(NSError **)error {
     if (![desc isKindOfClass:MTL4LibraryDescriptor.class] || !desc.source.length) {
         if (error) *error = nm_make_error(NM_V2_ERR_INVALID_ARG, @"Metal 4 library requires MSL source");

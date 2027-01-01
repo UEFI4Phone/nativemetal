@@ -6,10 +6,37 @@
 #include <unordered_map>
 
 namespace nm4res {
+struct Index {
+    struct Entry {
+        __weak id object;
+        uintptr_t owner = 0;
+    };
+    std::unordered_map<uint64_t, Entry> ids;
+    std::unordered_map<uintptr_t, uint64_t> byOwner;
+    void forget(uintptr_t key) {
+        auto owner = byOwner.find(key);
+        if (owner == byOwner.end()) return;
+        auto it = ids.find(owner->second);
+        if (it != ids.end() && it->second.owner == key) ids.erase(it);
+        byOwner.erase(owner);
+    }
+    void bind(uint64_t rid, id object) {
+        const auto key = (uintptr_t)(__bridge void *)object;
+        auto existing = byOwner.find(key);
+        if (existing != byOwner.end()) {
+            if (existing->second == rid) return;
+            forget(key);
+        }
+        auto &slot = ids[rid];
+        if (slot.owner) byOwner.erase(slot.owner);
+        slot.owner = key;
+        slot.object = object;
+        byOwner[key] = rid;
+    }
+};
 struct Registry {
     std::mutex lock;
-    std::unordered_map<uint64_t, __weak id> textures;
-    std::unordered_map<uint64_t, __weak id> samplers;
+    Index textures, samplers;
 };
 }  // namespace nm4res
 
@@ -24,7 +51,7 @@ struct Registry {
 static char kNM4ResourceRegistryKey;
 static NM4ResourceRegistryBox *nm4res_box(id device, bool create) {
     if (!device) return nil;
-    static std::mutex &sBoxLock = *new std::mutex;  // textures are still freed while the program exits
+    static std::mutex &sBoxLock = *new std::mutex;  // callbacks can outlive C++ exit handlers
     std::lock_guard<std::mutex> g(sBoxLock);
     id box = objc_getAssociatedObject(device, &kNM4ResourceRegistryKey);
     if (box) return (NM4ResourceRegistryBox *)box;
@@ -39,7 +66,7 @@ static void nm4res_register_texture(id device, id texture, uint64_t rid) {
     NM4ResourceRegistryBox *box = nm4res_box(device, true);
     if (!box) return;
     std::lock_guard<std::mutex> g(box->_registry.lock);
-    box->_registry.textures[rid] = texture;
+    box->_registry.textures.bind(rid, texture);
 }
 
 static void nm4res_register_sampler(id device, id sampler, uint64_t rid) {
@@ -47,7 +74,7 @@ static void nm4res_register_sampler(id device, id sampler, uint64_t rid) {
     NM4ResourceRegistryBox *box = nm4res_box(device, true);
     if (!box) return;
     std::lock_guard<std::mutex> g(box->_registry.lock);
-    box->_registry.samplers[rid] = sampler;
+    box->_registry.samplers.bind(rid, sampler);
 }
 
 static void nm4res_forget_texture(id device, id texture) {
@@ -55,14 +82,7 @@ static void nm4res_forget_texture(id device, id texture) {
     NM4ResourceRegistryBox *box = nm4res_box(device, false);
     if (!box) return;
     std::lock_guard<std::mutex> g(box->_registry.lock);
-    auto &m = box->_registry.textures;
-    for (auto it = m.begin(); it != m.end();) {
-        id cur = it->second;
-        if (!cur || cur == texture)
-            it = m.erase(it);
-        else
-            ++it;
-    }
+    box->_registry.textures.forget((uintptr_t)(__bridge void *)texture);
 }
 
 static void nm4res_forget_sampler(id device, id sampler) {
@@ -70,46 +90,39 @@ static void nm4res_forget_sampler(id device, id sampler) {
     NM4ResourceRegistryBox *box = nm4res_box(device, false);
     if (!box) return;
     std::lock_guard<std::mutex> g(box->_registry.lock);
-    auto &m = box->_registry.samplers;
-    for (auto it = m.begin(); it != m.end();) {
-        id cur = it->second;
-        if (!cur || cur == sampler)
-            it = m.erase(it);
-        else
-            ++it;
-    }
+    box->_registry.samplers.forget((uintptr_t)(__bridge void *)sampler);
 }
 
 static id nm4res_lookup_texture(id device, uint64_t rid) {
     if (!device || !rid) return nil;
     NM4ResourceRegistryBox *box = nm4res_box(device, false);
     if (!box) return nil;
-    std::lock_guard<std::mutex> g(box->_registry.lock);
-    auto it = box->_registry.textures.find(rid);
-    if (it == box->_registry.textures.end()) return nil;
-    id obj = it->second;
-    if (!obj) {
-        box->_registry.textures.erase(it);
-        return nil;
+    id obj = nil;
+    {
+        std::lock_guard<std::mutex> guard(box->_registry.lock);
+        auto &index = box->_registry.textures;
+        auto it = index.ids.find(rid);
+        if (it == index.ids.end()) return nil;
+        obj = it->second.object;
+        if (!obj) index.forget(it->second.owner);
     }
-    if (((id<MTLTexture>)obj).device != device) return nil;
-    return obj;
+    return [obj device] == device ? obj : nil;
 }
 
 static id nm4res_lookup_sampler(id device, uint64_t rid) {
     if (!device || !rid) return nil;
     NM4ResourceRegistryBox *box = nm4res_box(device, false);
     if (!box) return nil;
-    std::lock_guard<std::mutex> g(box->_registry.lock);
-    auto it = box->_registry.samplers.find(rid);
-    if (it == box->_registry.samplers.end()) return nil;
-    id obj = it->second;
-    if (!obj) {
-        box->_registry.samplers.erase(it);
-        return nil;
+    id obj = nil;
+    {
+        std::lock_guard<std::mutex> guard(box->_registry.lock);
+        auto &index = box->_registry.samplers;
+        auto it = index.ids.find(rid);
+        if (it == index.ids.end()) return nil;
+        obj = it->second.object;
+        if (!obj) index.forget(it->second.owner);
     }
-    if (((id<MTLSamplerState>)obj).device != device) return nil;
-    return obj;
+    return [obj device] == device ? obj : nil;
 }
 
 static BOOL nm4res_texture_current(NMV2Texture *tex, uint64_t rid) {

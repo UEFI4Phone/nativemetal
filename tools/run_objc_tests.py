@@ -162,8 +162,9 @@ PROGRAMS = {
         "scene", "tensor")},
     # These have nothing to say while the switch is off.
     **{"metal4_%s" % name: ["NM_METAL4"] for name in (
-        "barrier_test", "draw_cost", "drawable_test", "frame_test", "full_frame_test", "index_middle_test",
-        "index_tail_test", "stride_stencil_test")},
+        "barrier_test", "draw_cost", "drawable_test", "failed_frame_test", "frame_test", "full_frame_test",
+        "index_middle_test", "index_tail_test", "present_test", "refused_pass_test", "render_targets_test",
+        "resource_ids_test", "steps_test", "stride_stencil_test")},
 }
 REFERENCES = ["function_link_reference", "indirect_commands_reference", "memoryless_reference", "mesh_reference",
               "packed_vertex_reference", "raster_order_reference", "sample_positions_reference", "tile_chain_reference", "tile_formats_reference", "tile_samples_reference",
@@ -174,7 +175,8 @@ REFERENCES = ["function_link_reference", "indirect_commands_reference", "memoryl
 ON_ANY_MAC = ["metal4_queue_test"]
 # Written for both: built without the driver, they show that Apple's Metal 4 does what we ask of ours.
 ALSO_ON_APPLE = ["metal4_feedback_test", "metal4_frame_test", "metal4_full_frame_test", "metal4_indirect_dispatch_test",
-                 "metal4_indirect_draw_test", "metal4_scene_test", "metal4_stride_stencil_test"]
+                 "metal4_indirect_draw_test", "metal4_render_targets_test", "metal4_scene_test", "metal4_steps_test",
+                 "metal4_stride_stencil_test"]
 
 
 def run_programs(link: list[str], flags: list[str], folder: Path, only: str) -> int:

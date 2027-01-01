@@ -1,7 +1,7 @@
 {
- "driver": "R44.1",
+ "driver": "R44.2",
  "date": "2027-01-01",
- "next": "R44.2",
+ "next": "R45",
  "table": "Metal Feature Set Tables, 2026-10-23",
  "features": [
   {
@@ -1197,8 +1197,8 @@
     "answer:supportsMTL4CommandQueue=NO",
     "code:newArgumentTableWithDescriptor"
    ],
-   "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
-   "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
+   "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用",
+   "note": "Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot"
   },
   {
    "family": 7,
@@ -1221,8 +1221,8 @@
     "answer:supportsMTL4CommandQueue=NO",
     "code:\\(id\\)newMTL4CommandQueue"
    ],
-   "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
-   "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
+   "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录",
+   "note": "Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet"
   },
   {
    "family": 7,
@@ -1242,8 +1242,8 @@
     "answer:supportsMTL4CommandQueue=NO",
     "code:barrierAfterQueueStages:"
    ],
-   "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
-   "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
+   "note_zh": "Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作",
+   "note": "Metal 4, off by default. Barriers and fences work and always wait for everything"
   },
   {
    "family": 7,

@@ -1,5 +1,5 @@
 {
- "driver": "R44.1",
+ "driver": "R44.2",
  "date": "2027-01-01",
  "gpus": {
   "840": {
@@ -675,8 +675,8 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
-       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用",
+       "note": "Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot"
       },
       {
        "name": "Command allocators",
@@ -689,8 +689,8 @@
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
-       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录",
+       "note": "Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet"
       },
       {
        "name": "Texture view pools",
@@ -701,8 +701,8 @@
        "name": "Command barriers",
        "zh": "命令屏障",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
-       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything"
       },
       {
        "name": "Dedicated compilation contexts",
@@ -1465,8 +1465,8 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
-       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用",
+       "note": "Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot"
       },
       {
        "name": "Command allocators",
@@ -1479,8 +1479,8 @@
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
-       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录",
+       "note": "Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet"
       },
       {
        "name": "Texture view pools",
@@ -1491,8 +1491,8 @@
        "name": "Command barriers",
        "zh": "命令屏障",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
-       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything"
       },
       {
        "name": "Dedicated compilation contexts",
@@ -2261,8 +2261,8 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
-       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用",
+       "note": "Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot"
       },
       {
        "name": "Command allocators",
@@ -2275,8 +2275,8 @@
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
-       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录",
+       "note": "Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet"
       },
       {
        "name": "Texture view pools",
@@ -2287,8 +2287,8 @@
        "name": "Command barriers",
        "zh": "命令屏障",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
-       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything"
       },
       {
        "name": "Dedicated compilation contexts",
@@ -2380,12 +2380,12 @@
   }
  },
  "methods": {
-  "implemented": 754,
+  "implemented": 772,
   "total": 1112,
   "count": {
-   "code": 754,
+   "code": 772,
    "partial": 49,
-   "unported": 309
+   "unported": 291
   },
   "groups": [
    {
@@ -3121,7 +3121,7 @@
      },
      {
       "name": "newLibraryWithDescriptor:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newDynamicLibrary:completionHandler:",
@@ -3177,12 +3177,12 @@
      }
     ],
     "count": {
-     "code": 14,
+     "code": 15,
      "partial": 0,
-     "unported": 9
+     "unported": 8
     },
     "total": 23,
-    "implemented": 14
+    "implemented": 15
    },
    {
     "name": "MTL4CounterHeap",
@@ -5765,15 +5765,15 @@
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "popDebugGroup",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "endEncoding",
@@ -5781,11 +5781,11 @@
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "commandBuffer",
@@ -5857,19 +5857,19 @@
      },
      {
       "name": "setVisibilityResultMode:offset:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setColorStoreAction:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setDepthStoreAction:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setStencilStoreAction:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:",
@@ -5957,12 +5957,12 @@
      }
     ],
     "count": {
-     "code": 29,
+     "code": 38,
      "partial": 0,
-     "unported": 24
+     "unported": 15
     },
     "total": 53,
-    "implemented": 29
+    "implemented": 38
    },
    {
     "name": "MTL4CommandBuffer",
@@ -6005,11 +6005,11 @@
      },
      {
       "name": "pushDebugGroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "popDebugGroup",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "writeTimestampIntoHeap:atIndex:",
@@ -6033,12 +6033,12 @@
      }
     ],
     "count": {
-     "code": 11,
+     "code": 13,
      "partial": 0,
-     "unported": 5
+     "unported": 3
     },
     "total": 16,
-    "implemented": 11
+    "implemented": 13
    },
    {
     "name": "MTLEvent",
@@ -7209,15 +7209,15 @@
      },
      {
       "name": "insertDebugSignpost:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "pushDebugGroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "popDebugGroup",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "endEncoding",
@@ -7225,11 +7225,11 @@
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "commandBuffer",
@@ -7245,7 +7245,7 @@
      },
      {
       "name": "setThreadgroupMemoryLength:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setImageblockWidth:height:",
@@ -7385,12 +7385,12 @@
      }
     ],
     "count": {
-     "code": 24,
+     "code": 30,
      "partial": 0,
-     "unported": 25
+     "unported": 19
     },
     "total": 49,
-    "implemented": 24
+    "implemented": 30
    },
    {
     "name": "MTL4MachineLearningCommandEncoder",

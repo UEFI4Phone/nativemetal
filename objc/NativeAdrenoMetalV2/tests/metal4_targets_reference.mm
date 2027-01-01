@@ -916,9 +916,10 @@ static void rejections(id<MTLDevice> dev) {
         p.colorAttachments[1].texture = t;
         p.colorAttachments[1].loadAction = MTLLoadActionClear;
         p.colorAttachments[1].storeAction = MTLStoreActionStore;
-        assert(!nm4FreezeRenderPass(p, dev, snap));
+        assert(nm4FreezeRenderPass(p, dev, snap) && snap.colorCount == 2 && !snap.colors[0].active &&
+               snap.colors[1].active);
     }
-    {  // 5th target active
+    {  // duplicate destination subresources must still fail with 5 targets
         auto p = baseColor();
         for (int i = 1; i < 5; ++i) {
             p.colorAttachments[i].texture = t;
@@ -964,7 +965,7 @@ static void rejections(id<MTLDevice> dev) {
         assert(!nm4FreezeRenderPass(p, dev, snap));
         auto q = baseColor();
         q.colorAttachments[0].storeAction = MTLStoreActionUnknown;
-        assert(!nm4FreezeRenderPass(q, dev, snap));
+        assert(nm4FreezeRenderPass(q, dev, snap) && snap.colors[0].storeAction == MTLStoreActionUnknown);
         auto r = baseColor();
         r.colorAttachments[0].storeAction = MTLStoreActionCustomSampleDepthStore;
         assert(!nm4FreezeRenderPass(r, dev, snap));
@@ -1050,7 +1051,7 @@ static void rejections(id<MTLDevice> dev) {
         assert(!nm4FreezeRenderPass(p, dev, snap));
         auto q = baseColor();
         q.visibilityResultBuffer = [dev newBufferWithLength:16 options:MTLResourceStorageModeShared];
-        assert(!nm4FreezeRenderPass(q, dev, snap));
+        assert(nm4FreezeRenderPass(q, dev, snap) && snap.visibility == q.visibilityResultBuffer);
         auto r = baseColor();
         r.renderTargetArrayLength = 2;
         assert(!nm4FreezeRenderPass(r, dev, snap));

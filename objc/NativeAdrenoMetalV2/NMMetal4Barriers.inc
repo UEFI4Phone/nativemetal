@@ -6,7 +6,8 @@
 // endEncoding are refused. CPU feedback, residency and memory visibility are separate and do not stand in for each other.
 static bool nmStageMask(MTLStages s, bool graphics, bool queue) {
     const NSUInteger mask =
-        queue      ? (MTLStageVertex | MTLStageFragment | MTLStageBlit | MTLStageDispatch | MTLStageMachineLearning)
+        queue      ? (MTLStageVertex | MTLStageFragment | MTLStageBlit | MTLStageDispatch | MTLStageMachineLearning |
+                 MTLStageMesh | MTLStageObject | MTLStageTile | MTLStageResourceState | MTLStageAccelerationStructure)
         : graphics ? (MTLStageVertex | MTLStageFragment)
                    : (MTLStageBlit | MTLStageDispatch);
     return s == MTLStageAll || (s && !(s & ~mask));
@@ -20,15 +21,21 @@ static void nmFullBarrier(NM4CommandBuffer *buffer) {
     }));
 }
 - (void)nmBarrier:(MTLStages)a before:(MTLStages)b options:(MTL4VisibilityOptions)o direction:(int)dir {
-    nm4_require(owner && nmStageMask(a, !!render, dir != 0) && nmStageMask(b, !!render, dir != 0) &&
+    nm4_require(owner && nmStageMask(a, !!render, true) && nmStageMask(b, !!render, true) &&
                     !(o & ~(MTL4VisibilityOptionDevice | MTL4VisibilityOptionResourceAlias)),
                 @"unsupported synchronization stages or visibility");
     if (!render) {
         nmFullBarrier(owner);
         return;
     }
-    if (dir < 0) nmFullBarrier(owner);
-    if (dir > 0) afterStore = YES;
+    if (dir < 0) {
+        nmFullBarrier(owner);
+        return;
+    }
+    if (dir > 0) {
+        afterStore = YES;
+        return;
+    }
     render->update(^(id<MTLRenderCommandEncoder> enc) {
         MTLRenderStages stages = MTLRenderStageVertex | MTLRenderStageFragment;
         [enc memoryBarrierWithScope:(MTLBarrierScope)(MTLBarrierScopeBuffers | MTLBarrierScopeTextures | 4u)

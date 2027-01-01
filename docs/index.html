@@ -237,16 +237,16 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
-部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Buffers, textures, samplers, vertex strides and emptying a slot" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器、顶点步长和清空一个位置都能用"></i><i class="mark partial" data-en="Command allocators
 Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
 部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Commits, events and presenting work, and presenting does not wait for the GPU. A render pass cannot be recorded in several parts yet" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示时程序不用等 GPU 画完。还不能把一个渲染通道分成几段录"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
 暂未移植"></i><i class="mark partial" data-en="Command barriers
-Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
-部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏都能用，总是等待全部工作"></i><i class="mark partial" data-en="Dedicated compilation contexts
 Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
 部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
 Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出

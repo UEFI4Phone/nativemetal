@@ -5,6 +5,7 @@
 #pragma once
 #import <Metal/Metal.h>
 #include <cmath>
+#include <algorithm>
 
 namespace nm4 {
 
@@ -47,7 +48,8 @@ struct RenderPassSnapshot {
         NSUInteger resolveDepthPlane = 0;
     };
 
-    ColorAttachment colors[4];
+    ColorAttachment colors[8];
+    id<MTLBuffer> visibility = nil;
     MTLRenderPassStencilAttachmentDescriptor *stencil = nil;
     unsigned colorCount = 0;
     DepthAttachment depth;
@@ -106,47 +108,75 @@ inline bool nm4HasResolveStore(MTLStoreAction s) {
 }
 
 inline bool nm4ValidStoreAction(MTLStoreAction s) {
-    return s == MTLStoreActionDontCare || s == MTLStoreActionStore || nm4HasResolveStore(s);
+    return s == MTLStoreActionDontCare || s == MTLStoreActionStore || s == MTLStoreActionUnknown ||
+           nm4HasResolveStore(s);
+}
+
+inline NSUInteger mipSize(NSUInteger n, NSUInteger level) {
+    return level >= sizeof(n) * 8 ? 0 : std::max<NSUInteger>(1, n >> level);
+}
+inline bool renderSubresource(id<MTLTexture> t, NSUInteger level, NSUInteger slice, NSUInteger plane,
+                              NSUInteger layers) {
+    if (!t || level >= t.mipmapLevelCount || level >= sizeof(NSUInteger) * 8) return false;
+    NSUInteger slices = 1, depth = 1;
+    switch (t.textureType) {
+        case MTLTextureType2D:
+        case MTLTextureType2DMultisample: break;
+        case MTLTextureType2DArray:
+        case MTLTextureType2DMultisampleArray: slices = t.arrayLength; break;
+        case MTLTextureTypeCube:
+        case MTLTextureTypeCubeArray: slices = t.arrayLength * 6; break;
+        case MTLTextureType3D: depth = mipSize(t.depth, level); break;
+        default: return false;
+    }
+    return slice < slices && plane < depth &&
+           layers <= (t.textureType == MTLTextureType3D ? depth - plane : slices - slice);
 }
 
 inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> device, RenderPassSnapshot &out) {
     if (!d || !device) return false;
-    if (d.renderTargetArrayLength > 1) return false;
+    if (d.renderTargetArrayLength > UINT32_MAX) return false;
     if (d.tileWidth || d.tileHeight || d.imageblockSampleLength || d.threadgroupMemoryLength) return false;
-    if (d.visibilityResultBuffer || d.visibilityResultType != MTLVisibilityResultTypeReset) return false;
+    if ((d.visibilityResultBuffer &&
+         (d.visibilityResultBuffer.device != device || d.visibilityResultBuffer.length < 8)) ||
+        d.visibilityResultType != MTLVisibilityResultTypeReset)
+        return false;
     if (d.rasterizationRateMap || d.supportColorAttachmentMapping) return false;
     if ([d getSamplePositions:nil count:0] != 0) return false;
 
     out = RenderPassSnapshot{};
+    out.visibility = d.visibilityResultBuffer;
     out.renderTargetArrayLength = d.renderTargetArrayLength;
     out.renderTargetWidth = d.renderTargetWidth;
     out.renderTargetHeight = d.renderTargetHeight;
     out.defaultRasterSampleCount = d.defaultRasterSampleCount;
 
-    for (NSUInteger i = 0; i < 4; ++i) {
+    for (NSUInteger i = 0; i < 8; ++i) {
         auto a = d.colorAttachments[i];
         if (!a || !a.texture) {
             if (a && a.resolveTexture) return false;
             continue;
         }
-        if (i != out.colorCount) return false;  // sparse color targets unsupported
         id<MTLTexture> tex = a.texture;
+        for (NSUInteger j = 0; j < i; ++j) {
+            const auto &prior = out.colors[j];
+            if (prior.texture == tex && prior.level == a.level && prior.slice == a.slice &&
+                prior.depthPlane == a.depthPlane)
+                return false;
+        }
         if (tex.device != device) return false;
         if (!(tex.usage & MTLTextureUsageRenderTarget)) return false;
         if (!tex.width || !tex.height) return false;
-        if (a.level || a.slice || a.depthPlane) return false;
+        if (!renderSubresource(tex, a.level, a.slice, a.depthPlane, d.renderTargetArrayLength)) return false;
         const NSUInteger samples = tex.sampleCount ? tex.sampleCount : 1;
         if (samples != 1 && samples != 2 && samples != 4) return false;
-        if (samples == 1) {
-            if (tex.textureType != MTLTextureType2D) return false;
-        } else {
-            if (tex.textureType != MTLTextureType2DMultisample) return false;
-        }
         if (!nm4IsColorFormat(tex.pixelFormat)) return false;
         if (!nm4ValidLoadAction(a.loadAction) || !nm4ValidStoreAction(a.storeAction)) return false;
         if (!nm4FiniteColor(a.clearColor)) return false;
         if (tex.storageMode == MTLStorageModeMemoryless &&
-            (a.loadAction == MTLLoadActionLoad || a.storeAction != MTLStoreActionDontCare))
+            (a.loadAction == MTLLoadActionLoad ||
+             (a.storeAction != MTLStoreActionDontCare && a.storeAction != MTLStoreActionMultisampleResolve &&
+              a.storeAction != MTLStoreActionUnknown)))
             return false;
         const bool wantsResolve = nm4HasResolveStore(a.storeAction);
         if (wantsResolve && samples <= 1) return false;
@@ -155,8 +185,8 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
         dst.active = true;
         dst.texture = tex;
         dst.pixelFormat = tex.pixelFormat;
-        dst.width = tex.width;
-        dst.height = tex.height;
+        dst.width = mipSize(tex.width, a.level);
+        dst.height = mipSize(tex.height, a.level);
         dst.sampleCount = samples;
         dst.level = a.level;
         dst.slice = a.slice;
@@ -170,7 +200,7 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
             if (!(r.usage & MTLTextureUsageRenderTarget)) return false;
             if (r.textureType != MTLTextureType2D || r.sampleCount != 1) return false;
             if (r.pixelFormat != tex.pixelFormat) return false;
-            if (r.width != tex.width || r.height != tex.height) return false;
+            if (r.width != dst.width || r.height != dst.height) return false;
             if (r.storageMode == MTLStorageModeMemoryless) return false;
             if (a.resolveLevel || a.resolveSlice || a.resolveDepthPlane) return false;
             dst.resolveTexture = r;
@@ -180,20 +210,21 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
         }
         out.colorCount = (unsigned)i + 1u;
     }
-    for (NSUInteger i = 4; i < 8; ++i) {
-        auto a = d.colorAttachments[i];
-        if (a && (a.texture || a.resolveTexture)) return false;
-    }
-    id<MTLTexture> primary =
-        out.colorCount ? out.colors[0].texture : (d.depthAttachment.texture ?: d.stencilAttachment.texture);
-    if (!primary) return false;
-    out.width = primary.width;
-    out.height = primary.height;
+    id<MTLTexture> primary = d.depthAttachment.texture ?: d.stencilAttachment.texture;
+    if (!primary && !out.colorCount) return false;
+    const auto level = d.depthAttachment.texture ? d.depthAttachment.level : d.stencilAttachment.level;
+    out.width = mipSize(primary.width, level);
+    out.height = mipSize(primary.height, level);
     out.sampleCount = primary.sampleCount;
-    for (unsigned i = 0; i < out.colorCount; ++i) {
-        const auto &c = out.colors[i];
-        if (!c.active || c.width != out.width || c.height != out.height || c.sampleCount != out.sampleCount)
-            return false;
+    for (unsigned i = 0; i < out.colorCount; i++) {
+        auto &c = out.colors[i];
+        if (!c.active) continue;
+        if (!out.sampleCount) {
+            out.width = c.width;
+            out.height = c.height;
+            out.sampleCount = c.sampleCount;
+        }
+        if (c.width != out.width || c.height != out.height || c.sampleCount != out.sampleCount) return false;
     }
     if (out.renderTargetWidth && out.renderTargetWidth > out.width) return false;
     if (out.renderTargetHeight && out.renderTargetHeight > out.height) return false;
@@ -208,7 +239,8 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
             st.textureType != (out.sampleCount > 1 ? MTLTextureType2DMultisample : MTLTextureType2D) ||
             (st.pixelFormat != MTLPixelFormatStencil8 && st.pixelFormat != MTLPixelFormatDepth32Float_Stencil8) ||
             sa.level || sa.slice || sa.depthPlane || !nm4ValidLoadAction(sa.loadAction) ||
-            (sa.storeAction != MTLStoreActionStore && sa.storeAction != MTLStoreActionDontCare) ||
+            (sa.storeAction != MTLStoreActionStore && sa.storeAction != MTLStoreActionDontCare &&
+             sa.storeAction != MTLStoreActionUnknown) ||
             (st.storageMode == MTLStorageModeMemoryless &&
              (sa.loadAction == MTLLoadActionLoad || sa.storeAction != MTLStoreActionDontCare)))
             return false;
@@ -222,20 +254,17 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
         if (tex.device != device) return false;
         if (!(tex.usage & MTLTextureUsageRenderTarget)) return false;
         if (!tex.width || !tex.height) return false;
-        if (dep.level || dep.slice || dep.depthPlane) return false;
+        if (!renderSubresource(tex, dep.level, dep.slice, dep.depthPlane, d.renderTargetArrayLength)) return false;
         const NSUInteger samples = tex.sampleCount ? tex.sampleCount : 1;
         if (samples != out.sampleCount) return false;
-        if (samples == 1) {
-            if (tex.textureType != MTLTextureType2D) return false;
-        } else {
-            if (tex.textureType != MTLTextureType2DMultisample) return false;
-        }
         if (!nm4IsDepthFormat(tex.pixelFormat)) return false;
-        if (tex.width != out.width || tex.height != out.height) return false;
+        if (mipSize(tex.width, dep.level) != out.width || mipSize(tex.height, dep.level) != out.height) return false;
         if (!nm4ValidLoadAction(dep.loadAction) || !nm4ValidStoreAction(dep.storeAction)) return false;
         if (!std::isfinite(dep.clearDepth)) return false;
         if (tex.storageMode == MTLStorageModeMemoryless &&
-            (dep.loadAction == MTLLoadActionLoad || dep.storeAction != MTLStoreActionDontCare))
+            (dep.loadAction == MTLLoadActionLoad ||
+             (dep.storeAction != MTLStoreActionDontCare && dep.storeAction != MTLStoreActionMultisampleResolve &&
+              dep.storeAction != MTLStoreActionUnknown)))
             return false;
         const bool wantsResolve = nm4HasResolveStore(dep.storeAction);
         if (wantsResolve && samples <= 1) return false;
@@ -248,8 +277,8 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
         dst.active = true;
         dst.texture = tex;
         dst.pixelFormat = tex.pixelFormat;
-        dst.width = tex.width;
-        dst.height = tex.height;
+        dst.width = mipSize(tex.width, dep.level);
+        dst.height = mipSize(tex.height, dep.level);
         dst.sampleCount = samples;
         dst.level = dep.level;
         dst.slice = dep.slice;
@@ -264,7 +293,7 @@ inline bool nm4FreezeRenderPass(MTL4RenderPassDescriptor *d, id<MTLDevice> devic
             if (!(r.usage & MTLTextureUsageRenderTarget)) return false;
             if (r.textureType != MTLTextureType2D || r.sampleCount != 1) return false;
             if (r.pixelFormat != tex.pixelFormat) return false;
-            if (r.width != tex.width || r.height != tex.height) return false;
+            if (r.width != dst.width || r.height != dst.height) return false;
             if (r.storageMode == MTLStorageModeMemoryless) return false;
             if (dep.resolveLevel || dep.resolveSlice || dep.resolveDepthPlane) return false;
             dst.resolveTexture = r;
@@ -297,6 +326,7 @@ inline MTLRenderPassDescriptor *nm4MakeRenderPassDescriptor(const RenderPassSnap
         dst.storeAction = src.storeAction;
         dst.clearColor = src.clearColor;
     }
+    if (s.visibility) pass.visibilityResultBuffer = s.visibility;
     if (s.stencil) pass.stencilAttachment = s.stencil;
     if (s.depth.active) {
         const auto &src = s.depth;

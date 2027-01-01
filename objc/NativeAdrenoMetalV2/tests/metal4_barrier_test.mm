@@ -40,6 +40,9 @@ int main() {
         [r barrierAfterQueueStages:MTLStageDispatch
                       beforeStages:MTLStageFragment
                  visibilityOptions:MTL4VisibilityOptionDevice];
+        [r barrierAfterEncoderStages:MTLStageTile
+                 beforeEncoderStages:MTLStageMesh
+                   visibilityOptions:MTL4VisibilityOptionDevice];
         [r waitForFence:fence beforeEncoderStages:MTLStageFragment];
         [r barrierAfterStages:MTLStageFragment
             beforeQueueStages:MTLStageDispatch
@@ -62,13 +65,16 @@ int main() {
         auto h = (const NmCommandBatchHeader *)buf.data();
         auto cmds = (const NmCommandRecord *)(buf.data() + h->commands_offset);
         unsigned n = 0;
-        unsigned want[] = {NM_CMD_BARRIER,    NM_CMD_SIGNAL_FENCE, NM_CMD_BARRIER,  NM_CMD_BEGIN_PASS, NM_CMD_BARRIER,
-                           NM_CMD_WAIT_FENCE, NM_CMD_BARRIER,      NM_CMD_END_PASS, NM_CMD_BARRIER};
+        unsigned want[] = {NM_CMD_BARRIER, NM_CMD_SIGNAL_FENCE, NM_CMD_BARRIER,  NM_CMD_BEGIN_PASS,
+                           NM_CMD_BARRIER, NM_CMD_WAIT_FENCE,   NM_CMD_END_PASS, NM_CMD_BARRIER};
         for (unsigned i = 0; i < h->command_count; ++i) {
             fprintf(stderr, "%u ", cmds[i].opcode);
-            if (n < 9 && cmds[i].opcode == want[n]) ++n;
+            if (n < 8 && cmds[i].opcode == want[n])
+                ++n;
+            else
+                assert(cmds[i].opcode != NM_CMD_BARRIER);
         }
-        assert(n == 9);
-        puts("PASS ordered compute/render fences + 5 barriers");
+        assert(n == 8);
+        puts("PASS ordered compute/render fences + 4 barriers (no duplicates)");
     }
 }
