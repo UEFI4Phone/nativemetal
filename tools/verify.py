@@ -7,7 +7,8 @@
 The result is also written to build/verify/report.md. It says what was tried on this computer, and nothing about the
 picture on a device.
 
-    NM_MESA_SRC, NM_MESA_BUILD   a build of the pinned Mesa; without it the shader compiler is not tested
+    NM_MESA_SRC, NM_MESA_BUILD   a build of the pinned Mesa, when it is not the one that tools/build_mesa.py made in
+                                 build/mesa; without one the shader compiler is not tested
     RUSTUP_TOOLCHAIN             1.98.0, when the default Rust is older
 """
 import argparse
@@ -92,8 +93,8 @@ def check_tools(report):
         raise SystemExit("Rust 1.98 or newer is needed: rustup toolchain install 1.98.0, then export RUSTUP_TOOLCHAIN=1.98.0")
     if sys.platform != "darwin":
         report.add("LOOK", OBJC, "NOT RUN, they need a Mac")
-    elif not os.path.isfile(os.path.join(os.environ.get("NM_MESA_BUILD", ""), "src/compiler/nir/libnir.a")):
-        report.add("LOOK", "shader compiler", "NOT TESTED, NM_MESA_SRC and NM_MESA_BUILD are not set")
+    elif not os.path.isfile(os.path.join(os.environ.get("NM_MESA_BUILD") or ROOT / "build/mesa/build", "src/compiler/nir/libnir.a")):
+        report.add("LOOK", "shader compiler", "NOT TESTED, please run python3 tools/build_mesa.py once")
         return False
     return True
 

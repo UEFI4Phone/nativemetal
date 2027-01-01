@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-2-Clause-Patent
 """Cross-compile & archive NativeMetal/cpp/air-to-nir for arm64e-apple-macos27.0 on the macOS VM
-against Mesa 85fda3b36405 static compiler headers & verify zero m2v/Vulkan/LLVM linkage."""
+against Mesa 85fda3b36405 static compiler headers & verify zero m2v/Vulkan/LLVM linkage.
+
+NM_BUILD_VM holds what ssh needs to reach the VM, for example "-i key -p 2222 user@127.0.0.1"."""
 import os
+import shlex
 import subprocess
 import sys
 
-SSH_BASE = [
-    "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
-    "-i", "/home/rinnrei/.ssh/unixnu-build-vm", "-p", "2226",
-    "-o", "UserKnownHostsFile=/mnt/Data/img/WorkSpaces-macOS/gpu/access/known_hosts",
-    "rinnrei@127.0.0.1",
-]
+SSH_BASE = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", *shlex.split(os.environ.get("NM_BUILD_VM", ""))]
 AIR_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def main():
+    if not os.environ.get("NM_BUILD_VM"):
+        raise SystemExit("set NM_BUILD_VM, see the top of this file")
     # Stream cpp/air-to-nir sources to isolated /tmp dir on VM, compile all .cpp to arm64e .o,
     # archive libair_to_nir.a, and verify a real arm64e link test against VM Mesa archives!
     remote_script = r"""

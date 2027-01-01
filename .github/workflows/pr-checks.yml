@@ -53,6 +53,7 @@ jobs:
         run: |
           python3 -m py_compile \
             .github/scripts/pr_guard.py \
+            tools/build_mesa.py \
             tools/verify_schemas.py \
             tools/verify_mesa_pin.py \
             tools/run_cpp_tests.py \
@@ -77,9 +78,10 @@ jobs:
 
   native-metal-macos:
     name: native-metal-macos
-    if: github.event_name == 'workflow_dispatch'
+    needs: pr-guard
+    if: needs.pr-guard.result == 'success'
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -90,6 +92,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Mesa from an earlier run
+        id: mesa
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/mesa/src
+            build/mesa/build
+            !build/mesa/src/.git
+          key: mesa-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('manifests/mesa_pin.json', 'tools/build_mesa.py', 'cpp/air-to-nir/mesa/adreno_840_id.patch') }}
+
+      - name: Build Mesa
+        if: steps.mesa.outputs.cache-hit != 'true'
+        run: |
+          brew install bison glslang
+          python3 tools/build_mesa.py
 
       - name: Run NativeAdrenoMetalV2 ObjC++ host runtime tests
         run: python3 tools/run_objc_tests.py

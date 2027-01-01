@@ -10,7 +10,8 @@ import tempfile
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 AIR_DIR = os.path.join(REPO_ROOT, "cpp", "air-to-nir")
-GOLDEN_DIR = "/home/rinnrei/Project/23-Temp/sheng-gpu-golden-capture"
+# A folder with captured shaders (02_shaders) and Mesa's ir3-disasm (tools). Without it those steps are left out.
+GOLDEN_DIR = os.environ.get("NM_CAPTURE_DIR", "")
 IR3_DISASM = os.path.join(GOLDEN_DIR, "tools", "ir3-disasm")
 
 
@@ -202,6 +203,9 @@ def main():
         # 4. Independently disassemble every emitted .ir3.bin using live ir3-disasm -c 43050a01
         bins = sorted(f for f in os.listdir(ir3_out) if f.endswith(".ir3.bin"))
         assert bins, "no .ir3.bin outputs generated"
+        if not os.path.isfile(IR3_DISASM):
+            print("[SKIP] NM_CAPTURE_DIR has no tools/ir3-disasm: the outputs were not disassembled")
+            bins = []
         for bf in bins:
             full = os.path.join(ir3_out, bf)
             res = subprocess.run([IR3_DISASM, "-c", "43050a01", full], capture_output=True, text=True)

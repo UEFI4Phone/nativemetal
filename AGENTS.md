@@ -8,9 +8,9 @@
 
 ```sh
 export RUSTUP_TOOLCHAIN=1.98.0
-export NM_MESA_SRC=...      # Mesa 源码，版本见 manifests/mesa_pin.json
-export NM_MESA_BUILD=...    # 上面这份源码的编译结果
-python3 tools/verify.py     # 大约半分钟
+brew install bison glslang
+python3 tools/build_mesa.py   # 只需要一次：下载并编译 Mesa，放在 build/mesa
+python3 tools/verify.py       # 大约一分钟
 ```
 
 如果没有修改任何内容就不通过，请先告诉使用者。
@@ -18,7 +18,7 @@ python3 tools/verify.py     # 大约半分钟
 ## 每一项怎样做
 
 1. 从 `origin/main` 新建分支 `feature/功能名`，选 TASKS.md 里最前面一个没有人做的。
-2. 先查清楚硬件怎样工作：本仓库的代码、`$NM_MESA_SRC`、苹果的公开文档。不要猜寄存器。
+2. 先查清楚硬件怎样工作：本仓库的代码、`build/mesa/src` 里的 Mesa 源码、苹果的公开文档。不要猜寄存器。
 3. 先写测试，确认它现在会失败，再实现功能。新功能写在单独的文件里。
 4. 运行 `python3 tools/format.py` 和 `python3 tools/verify.py`，直到没有 `FAIL`。
 5. 推送分支，提交 PR，然后做下一项。

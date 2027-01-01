@@ -5,7 +5,7 @@
 - 一次只做一项，一项一个分支、一个 PR。
 - 请先看有没有人已经在做：`git ls-remote --heads origin`、`gh pr list`。如果有，请跳过，做下一项。
 - 每个功能现在的状态在 `tools/website/features.json`，网站上的网格也是从这里来的。这个文件里只写顺序和要求，不重复写状态。
-- “依据”里写的 Mesa 文件都在 `$NM_MESA_SRC/src/freedreno` 下面。
+- “依据”里写的 Mesa 文件都在 `build/mesa/src/src/freedreno` 下面。
 
 ## 第一组：核对着色器函数
 
@@ -75,9 +75,9 @@
 
 | 编号 | 内容 | 现在有什么 | 还缺什么 |
 | --- | --- | --- | --- |
-| 3.1 | 创建对象 | 没有描述符的队列、分配器、命令缓冲 | `newMTL4CommandQueueWithDescriptor:error:`、`newCommandAllocatorWithDescriptor:error:` |
+| 3.1 | 创建对象 | 没有描述符的队列、分配器、命令缓冲。同一个命令缓冲可以每帧重复使用 | `newMTL4CommandQueueWithDescriptor:error:`、`newCommandAllocatorWithDescriptor:error:` |
 | 3.2 | 渲染编码器 | 一个颜色目标，清成黑色，画一个三角形 | 视口、裁剪、剔除、深度模板、混合颜色、存储方式；实例、索引、间接绘制；多个颜色目标 |
-| 3.3 | 参数表 | 缓冲地址 | 纹理、采样器、顶点步长、`setArgumentTable:atStages:` |
+| 3.3 | 参数表 | 缓冲地址，没有用到的位置可以空着 | 纹理、采样器、顶点步长、`setArgumentTable:atStages:` |
 | 3.4 | 编译器 | 没有特化的计算函数 | 着色器库、渲染管线、函数特化、异步编译 |
 | 3.5 | 同步 | 事件的等待和通知 | 屏障、栅栏、驻留集。Metal 4 不会自动处理依赖，这一项是新的，请先写设计 |
 | 3.6 | 显示到屏幕 | 没有 | `waitForDrawable:`、`signalDrawable:` |

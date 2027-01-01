@@ -2,6 +2,7 @@
 name = "native-metal-v2-ffi"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Coarse-grained C FFI staticlib bridging ObjC++ NativeAdrenoMetalV2 to Rust metal-plan + backend-xnu-adreno + C++ pm4-a740/compiler-shim"
 

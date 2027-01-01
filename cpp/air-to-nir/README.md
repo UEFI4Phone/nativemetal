@@ -90,17 +90,33 @@ python3 cpp/air-to-nir/tools/run_air_tests.py \
 
 ### 2. macOS Build VM (`arm64e-apple-macos27.0` + Real `MH_BUNDLE` Link & `otool -L`/`nm -u` Hygiene)
 ```bash
-python3 cpp/air-to-nir/tools/check_arm64e_vm.py
+NM_BUILD_VM="-i <key> -p <port> <user>@<address>" python3 cpp/air-to-nir/tools/check_arm64e_vm.py
 ```
 
 ### 3. Phase 4 Offline Corpus Precompiler & Atomic Cache Builder
 ```bash
 python3 cpp/air-to-nir/tools/precompile_corpus.py \
+  --manifest <static_metallibs/manifest.json> \
   --cache-dir <output_cache_dir> \
   --report-json <output_report.json>
 ```
 
+## Building Mesa
+
+The compiler is linked with parts of Mesa, in the version that `manifests/mesa_pin.json` names. On a Mac with Xcode:
+
+```sh
+brew install bison glslang
+python3 tools/build_mesa.py
+```
+
+The result goes to `build/mesa`, where the tests find it. If you have a build of your own, set `NM_MESA_SRC` and `NM_MESA_BUILD` to its source and build folder. It needs `mesa/adreno_840_id.patch`, and the libraries that `MESA_LIBS` in `tools/run_objc_tests.py` lists.
+
+A driver for a device uses the Mesa of UniXNU, which has more changes to the shader compiler. They are in [`patches/mesa`](https://github.com/UniXNU/UniXNU/tree/main/patches/mesa) of that repository.
+
 ## The patches for Mesa
+
+`mesa/adreno_840_id.patch` adds the chip id `0x44050a01`, which the Adreno 840 of the SM8850 reports. `tools/build_mesa.py` applies it.
 
 `mesa/ir3_shader.patch` adds one function to Mesa's `ir3_shader.c`, `nm_ir3_main_vs()`. It compiles a vertex shader once. Mesa's own function also compiles the version for binning, which this driver asks for separately when it needs it. `tools/run_objc_tests.py` compiles the patched files itself and links them before `libfreedreno_ir3.a`.
 

@@ -10563,6 +10563,7 @@ static void test_sampler_descriptor_bias(id<MTLDevice> dev) {
 #include "nmv2_sample_positions_test.inc"
 #include "nmv2_tile_chain_test.inc"
 #include "nmv2_tile_targets_test.inc"
+#include "nmv2_tile_state_test.inc"
 #if !defined(NM_V2_NO_AIR_COMPILER)
 #define NM_TILE_MOCK 1
 #include "tile_samples_reference.mm"
@@ -10679,6 +10680,7 @@ int main() {
         NMV2_RUN_TEST(test_baldur_parallel_tile);
         NMV2_RUN_TEST(test_baldur_tile_chain);
         NMV2_RUN_TEST(test_baldur_tile_targets);
+        NMV2_RUN_TEST(test_baldur_tile_state);
         NMV2_RUN_TEST(test_baldur_tile_samples);
         NMV2_RUN_TEST(test_baldur_tile_formats);
         NMV2_RUN_TEST(test_baldur_r40m_compute_stage_in, dev);

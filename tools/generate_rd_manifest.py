@@ -377,7 +377,7 @@ def build_manifest(capture_root: Path, run_cffdump: bool) -> dict:
     return {
         "schema": "nativemetal-rd-manifest/v1",
         "contract_7_policy": "Honest 4-boolean classification: rd_decode_pass != shader_binding_complete != resource_binding_complete != pixel_replay_available; missing/truncated/external BOs are never promoted to true.",
-        "capture_root": str(capture_root),
+        "capture_root": capture_root.name,
         "expected_chip_id": f"0x{EXPECTED_CHIP_ID:08x}",
         "summary": summary,
         "entries": entries,
@@ -389,7 +389,7 @@ def main() -> int:
     parser.add_argument(
         "--capture-root",
         type=Path,
-        default=Path("/home/rinnrei/Project/23-Temp/sheng-gpu-golden-capture"),
+        required=True,
     )
     parser.add_argument(
         "--out",

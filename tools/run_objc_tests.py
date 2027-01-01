@@ -9,10 +9,11 @@ The test binary links:
   * objc/NativeAdrenoMetalV2/tests/nmv2_objc_runtime_test.mm,
 against the host SDK's Metal.framework, so no Adreno hardware or kernel extension is needed.
 
-With --mesa-src/--mesa-build (or NM_MESA_SRC/NM_MESA_BUILD, as for cpp/air-to-nir/tools/run_air_tests.py)
-pointing at a host build of the pinned Mesa, cpp/air-to-nir is linked in instead and NM_V2_NO_AIR_COMPILER is not
-defined, so the tests guarded by `#if !defined(NM_V2_NO_AIR_COMPILER)` (metallib loading, MTLCompiler requests)
-run too. Those need the host's MTLCompiler service, so run them outside a sandbox that blocks it.
+With a host build of the pinned Mesa, cpp/air-to-nir is linked in instead and NM_V2_NO_AIR_COMPILER is not defined.
+tools/build_mesa.py makes one in build/mesa, which is used when it is there; --mesa-src/--mesa-build or
+NM_MESA_SRC/NM_MESA_BUILD name another one. Then the tests guarded by `#if !defined(NM_V2_NO_AIR_COMPILER)` (metallib
+loading, MTLCompiler requests) run too. Those need the host's MTLCompiler service, so run them outside a sandbox that
+blocks it.
 
 A run with --build-dir compiles only what changed since the last run with the same folder.
 
@@ -69,18 +70,20 @@ MESA_LIBS = (
 )
 
 
-# These fail since r32. Remove a name here together with its fix.
-KNOWN_FAILURES = {
-    "test_bc1_to_bc7_textures_uploads_and_blits",
-    "test_ubwc_concurrency_and_backing_invariants",
-    # Counts merged command buffers. Two empty ones are not merged here. It was never run before.
-    "test_baldur_frdiag",
-}
+# Tests that may fail for now, each with the reason. Remove a name here together with its fix.
+KNOWN_FAILURES: set[str] = set()
 # These describe what only iPadOS gets.
 IPAD_ONLY = {"test_baldur_shadow_refresh", "test_baldur_r15_import"}
+# These need the Metal compiler of macOS 27, like the devices. GitHub has only macOS 26 so far.
+NEEDS_MACOS_27 = {
+    "test_baldur_r40m_tessellation",  # the Mac's GPU runs NMTessellateMetallib.h, which was made for system 27
+    "test_example_shaders",           # some examples use Metal 4.1
+    "test_baldur_r40m_stdlib_values",  # older compilers bring their own frexp and do not ask the driver
+}
 
 
 ROOT = Path(__file__).resolve().parents[1]
+MESA = ROOT / "build/mesa"
 SHADER_RESULTS = ROOT / "tools/website/shader-results.json"
 
 
@@ -163,20 +166,20 @@ def run_programs(link: list[str], flags: list[str], folder: Path, only: str) -> 
         inputs = [str(tests / "nmv2_tile_chain_test.metal")] if name == "tile_chain_reference" else []
         command = [*flags, "-UNDEBUG", str(source), *(link if own else ["-framework", "Foundation", "-framework", "Metal"]),
                    "-o", str(binary)]
+        built = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if built.returncode:
+            return [built.stdout + "\nDID NOT BUILD: %s" % name]
         wrong = []
         for switches in ["", PROGRAMS[name]] if own and PROGRAMS[name] else [""]:
-            result = None
-            if not wrong:
-                result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            if result is None or result.returncode == 0:
-                env = {**os.environ, **{key: "1" for key in switches.split()}}
-                result = subprocess.run([str(binary), *inputs], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                        text=True, errors="replace", timeout=300)
+            env = {**os.environ, **{key: "1" for key in switches.split()}}
+            result = subprocess.run([str(binary), *inputs], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, errors="replace", timeout=300)
             if result.returncode:
                 wrong.append("\n".join(result.stdout.splitlines()[-15:]) + "\nFAILED: %s %s" % (name, switches))
         return wrong
 
-    apple = "Apple" in subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], stdout=subprocess.PIPE, text=True).stdout
+    machine = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string", "hw.model"], stdout=subprocess.PIPE, text=True).stdout
+    apple = "Apple" in machine and "VirtualMac" not in machine
     names = [name for name in [*PROGRAMS, *(REFERENCES if apple else [])] if only in name]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         failed = [text for texts in pool.map(one, names) for text in texts]
@@ -190,6 +193,10 @@ def run_tests(binary: Path, source: Path, args: argparse.Namespace, with_air: bo
     names = [n for n in re.findall(r"NMV2_RUN_TEST\((test_\w+)", source.read_text(encoding="utf-8")) if args.only in n]
     if args.macos:
         names = [n for n in names if n not in IPAD_ONLY]
+
+    version = subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip()
+    too_new = [n for n in names if n in NEEDS_MACOS_27 and not args.only] if int(version.split(".")[0]) < 27 else []
+    names = [n for n in names if n not in too_new]
 
     def one(name: str) -> tuple[str, subprocess.CompletedProcess]:
         env = {**os.environ, "NM_BALDUR_COMPOSITION_DIAG": "1", "NMV2_OBJC_TEST": name}
@@ -219,6 +226,8 @@ def run_tests(binary: Path, source: Path, args: argparse.Namespace, with_air: bo
         len(names), len(names) - len(failed) - len(known) - len(left_out), len(failed), len(known),
         " (%s)" % ", ".join(known) if known else "",
         ", %d need the shader compiler and did not run" % len(left_out) if left_out else ""))
+    if too_new:
+        print("%d more tests need macOS 27 and did not run here: %s" % (len(too_new), ", ".join(too_new)))
     return 1 if failed else 0
 
 
@@ -231,6 +240,8 @@ def main() -> int:
     ap.add_argument("--build-dir", help="keep the build here (default: a temporary folder)")
     ap.add_argument("--update-shaders", action="store_true", help="write tools/website/shader-results.json")
     args = ap.parse_args()
+    if not args.mesa_src and not args.mesa_build and (MESA / "build/src/compiler/nir/libnir.a").is_file():
+        args.mesa_src, args.mesa_build = str(MESA / "src"), str(MESA / "build")
     with_air = bool(args.mesa_src or args.mesa_build)
     if with_air and (not args.mesa_src or not os.path.isfile(os.path.join(args.mesa_build, "src/compiler/nir/libnir.a"))):
         raise SystemExit("--mesa-src and --mesa-build must both point at a host Mesa build (src/compiler/nir/libnir.a)")

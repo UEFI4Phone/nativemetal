@@ -174,6 +174,10 @@
     _pipelineStateDirty = (_pipeline != nil);
     _vertexBuffersDirty = _depthStencilDirty = _viewportScissorDirty = YES;
     _blendColorDirty = _depthBiasDirty = YES;
+    // The end of a pass puts the default sample positions back.
+    const NMSamplePattern pattern = _activePattern;
+    _activePattern = {};
+    if (_cmdBuf->_inRenderPass) [self _applyPattern:pattern];
     if (rc || open) [self _recordError:rc ?: open message:@"tile barrier or resume failed"];
     return !rc && !open && !_cmdBuf->_error;
 }

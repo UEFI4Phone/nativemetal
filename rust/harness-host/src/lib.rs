@@ -50,13 +50,11 @@ mod tests {
 
     #[test]
     fn tier1_verifies_real_7_golden_raw_files_and_marks_tile_probe_unsupported() {
-        let golden_dir = Path::new(
-            "/home/rinnrei/Project/23-Temp/sheng-gpu-golden-capture/03_metal_traces/golden_pixels",
-        );
-        if !golden_dir.is_dir() {
+        let Some(capture) = std::env::var_os("NM_CAPTURE_DIR") else {
             return;
-        }
-        let rep = verify_tier1_golden_pixels(golden_dir);
+        };
+        let golden_dir = Path::new(&capture).join("03_metal_traces/golden_pixels");
+        let rep = verify_tier1_golden_pixels(&golden_dir);
         assert_eq!(rep.counts.pass, 7, "all 7 real golden .raw files must SHA-256 match");
         assert_eq!(rep.counts.unsupported, 1, "probe_tile_pipeline must stay Unsupported");
         assert_eq!(rep.counts.pixel_mismatch, 0);
@@ -83,13 +81,11 @@ mod tests {
 
     #[test]
     fn tier3_streams_metal_trace_honestly() {
-        let trace = Path::new(
-            "/home/rinnrei/Project/23-Temp/sheng-gpu-golden-capture/03_metal_traces/metal_trace.jsonl",
-        );
-        if !trace.is_file() {
+        let Some(capture) = std::env::var_os("NM_CAPTURE_DIR") else {
             return;
-        }
-        let (sum, rep) = normalize_tier3_metal_trace(trace, Some(2000)).unwrap();
+        };
+        let trace = Path::new(&capture).join("03_metal_traces/metal_trace.jsonl");
+        let (sum, rep) = normalize_tier3_metal_trace(&trace, Some(2000)).unwrap();
         assert_eq!(sum.total_records, 2000);
         assert!(sum.missing_texture_snapshots > 0);
         assert_eq!(rep.counts.requires_fixture, 1);

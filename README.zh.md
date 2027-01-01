@@ -33,7 +33,7 @@ Adreno 840 上的 Metal。Apple2 到 Apple7 是苹果对不同版本图形处理
 
 驱动对应用报告 Apple1 到 Apple3，某一级的功能真正能用了才往上报。
 
-现在最大的缺口：tile 着色器和片段着色器里的 imageblock、光栅顺序组、网格着色器、光线追踪、稀疏纹理，以及整个 Metal 4。
+现在最大的缺口：网格着色器、光线追踪、稀疏纹理，以及 Metal 4 的大部分。由着色器写入的间接命令，还有 Metal 4 的一小部分已经有代码，默认关闭。
 
 ## 它是怎么工作的
 
@@ -52,10 +52,11 @@ Adreno 840 上的 Metal。Apple2 到 Apple7 是苹果对不同版本图形处理
 
 ```sh
 python3 tools/run_cpp_tests.py
-python3 tools/run_objc_tests.py   # 只能在 macOS 上跑
+brew install bison glslang && python3 tools/build_mesa.py   # 只需要一次，只能在 macOS 上跑
+python3 tools/run_objc_tests.py                             # 只能在 macOS 上跑
 ```
 
-需要较新的 Rust，我们用的是 1.98。完整的驱动还需要 `manifests/mesa_pin.json` 里那个版本的 Mesa，以及 UniXNU 内核驱动，这两样不在本仓库里。编译方法见上游的[文档](https://unixnu.com/drivers/native-metal)。
+需要 Rust 1.98 或更新的版本。`tools/build_mesa.py` 会下载 Mesa，并编译其中的着色器编译器；没有它，需要着色器编译器的测试不会运行。完整的驱动还需要 UniXNU 内核驱动，它不在本仓库里。编译方法见上游的[文档](https://unixnu.com/drivers/native-metal)。
 
 ## Credit
 

@@ -33,7 +33,7 @@ Metal on the Adreno 840. Apple2 to Apple7 are Apple's names for the versions of 
 
 The driver reports Apple1 to Apple3 to apps. It reports a higher family only once the features of that family work.
 
-The largest gaps: tile shaders, imageblocks in fragment shaders, raster order groups, mesh shaders, ray tracing, sparse textures, and all of Metal 4.
+The largest gaps: mesh shaders, ray tracing, sparse textures, and most of Metal 4. Command buffers that a shader fills, and the first parts of Metal 4, are there but off by default.
 
 ## How it works
 
@@ -52,10 +52,11 @@ These tests need no GPU, so passing them does not prove that a device is fine:
 
 ```sh
 python3 tools/run_cpp_tests.py
-python3 tools/run_objc_tests.py   # macOS only
+brew install bison glslang && python3 tools/build_mesa.py   # once, macOS only
+python3 tools/run_objc_tests.py                             # macOS only
 ```
 
-You need a recent Rust; we use 1.98. The complete driver also needs the version of Mesa in `manifests/mesa_pin.json` and the UniXNU kernel driver, which are not in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) explains how to build it.
+You need Rust 1.98 or newer. `tools/build_mesa.py` downloads and builds the shader compiler of Mesa. Without it, the tests that need the shader compiler are left out. The complete driver also needs the UniXNU kernel driver, which is not in this repository. The upstream [documentation](https://unixnu.com/drivers/native-metal) explains how to build it.
 
 ## Credits
 

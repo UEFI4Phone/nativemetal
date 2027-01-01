@@ -2193,8 +2193,8 @@ mod tests {
 
         let td = std::env::temp_dir().join(format!("nm_smoke_f2_test_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&td);
-        let cffdump =
-            Path::new("/home/rinnrei/Project/23-Temp/sheng-gpu-golden-capture/tools/cffdump");
+        let capture = std::env::var_os("NM_CAPTURE_DIR").unwrap_or_default();
+        let cffdump = Path::new(&capture).join("tools/cffdump");
 
         let cases = [
             ("f2_case1", Frame2CaseKind::VfdDmaIndexedVarying),
@@ -2219,7 +2219,7 @@ mod tests {
             let em = emit_batch_to_ibs(&bytes, 1, Some(&rd)).unwrap();
             assert_eq!(em.segments.len(), 1, "{name}: expected 1 IB1 segment");
             if cffdump.is_file() {
-                let out = Command::new(cffdump)
+                let out = Command::new(&cffdump)
                     .args(["--no-color", rd.to_str().unwrap()])
                     .output()
                     .expect("invoke cffdump");

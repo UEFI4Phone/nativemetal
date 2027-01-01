@@ -5,6 +5,7 @@
 // A queue owns a domain. Recording operations serialize only within that domain.
 #pragma once
 #import <Metal/Metal.h>
+#include <algorithm>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -76,7 +77,7 @@ public:
         friend class Queue;
         std::shared_ptr<Domain> domain;
         uint64_t epoch = 1;
-        size_t live = 0;
+        size_t live = 0, running = 0;
 
     public:
         explicit Allocator(Queue &owner) : domain(owner.d) {}
@@ -90,6 +91,11 @@ public:
         uint64_t generation() const {
             Lock lock(domain->state);
             return epoch;
+        }
+        // Everything recorded with it was committed, and the last of it has not reported its end yet.
+        bool onlyRunning() const {
+            Lock lock(domain->state);
+            return live && live == running;
         }
     };
 
@@ -131,6 +137,7 @@ public:
         std::vector<Operation> ops;
         void release(Phase next) {
             ops.clear();
+            if (pool && phase == Phase::submitted) --pool->running;
             if (pool) --pool->live;
             pool.reset();
             phase = next;
@@ -171,17 +178,16 @@ public:
             if (args.domain != domain || !pso || pso.device != domain->queue.device) return Error::foreign;
             if (!groups || !width || width > pso.maxTotalThreadsPerThreadgroup ||
                 width > domain->queue.device.maxThreadsPerThreadgroup.width || groups > UINT32_MAX / width ||
-                args.table.empty())
+                std::none_of(args.table.begin(), args.table.end(), [](const Binding &b) { return b.resource != nil; }))
                 return Error::invalid;
-            for (const Binding &b : args.table)
-                if (!b.resource) return Error::invalid;
             auto frozen = args.table;
             ops.push_back(^bool(id<MTLCommandBuffer> cb) {
                 id<MTLComputeCommandEncoder> enc = [cb computeCommandEncoder];
                 if (!enc) return false;
                 [enc setComputePipelineState:pso];
+                // A table is as large as the program's largest need, so slots that this kernel does not use are empty.
                 for (size_t i = 0; i < frozen.size(); ++i)
-                    [enc setBuffer:frozen[i].resource offset:frozen[i].offset atIndex:i];
+                    if (frozen[i].resource) [enc setBuffer:frozen[i].resource offset:frozen[i].offset atIndex:i];
                 [enc dispatchThreadgroups:MTLSizeMake(groups, 1, 1) threadsPerThreadgroup:MTLSizeMake(width, 1, 1)];
                 [enc endEncoding];
                 return true;
@@ -263,7 +269,10 @@ public:
                 for (size_t j = 0; j < i; ++j)
                     if (batch[j] == b) return Error::invalid;
             }
-            for (const auto &b : batch) b->phase = Phase::submitted;
+            for (const auto &b : batch) {
+                b->phase = Phase::submitted;
+                ++b->pool->running;
+            }
         }
         id<MTLCommandBuffer> legacy = [d->queue commandBuffer];
         Error result = legacy ? Error::ok : Error::unavailable;

@@ -62,7 +62,12 @@ static NM4Domain *nm4_domain(id<MTLDevice> dev) {
 @end
 @implementation NM4CommandAllocator
 - (void)reset {
-    nm4_check(pool->reset());
+    // A program resets when its event was signalled, which can be before our completion handler ran. The recordings
+    // belong to the command buffers, so a new pool takes nothing away from those that still finish.
+    if (pool->onlyRunning())
+        pool = std::make_shared<NM4Core::Allocator>(*domain->queue);
+    else
+        nm4_check(pool->reset());
 }
 @end
 @interface NM4ArgumentTable : NM4Object {
@@ -142,6 +147,9 @@ static NM4Domain *nm4_domain(id<MTLDevice> dev) {
 @implementation NM4CommandBuffer
 - (void)beginCommandBufferWithAllocator:(id<MTL4CommandAllocator>)a {
     nm4_require(!encoding && [(id)a isKindOfClass:NM4CommandAllocator.class], @"allocator");
+    // Programs use one command buffer for all frames and begin the next one while the last one runs. The queue keeps
+    // the running recording.
+    if (handle->status() == nm4::Phase::submitted) handle = std::make_shared<NM4Core::Buffer>(*domain->queue);
     nm4_check(handle->begin(((NM4CommandAllocator *)a)->pool));
 }
 - (id)computeCommandEncoder {

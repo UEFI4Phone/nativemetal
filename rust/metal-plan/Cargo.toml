@@ -2,6 +2,7 @@
 name = "metal-plan"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Pure platform-agnostic Metal execution planner for Adreno 740 (zero OS/Mesa/ObjC/C++ deps)"
 

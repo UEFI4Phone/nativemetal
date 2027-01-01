@@ -18,7 +18,6 @@ import time
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 AIR_DIR = os.path.join(REPO_ROOT, "cpp", "air-to-nir")
-DEFAULT_MANIFEST = "/home/rinnrei/Project/23-Temp/Archive/sheng-gpu-golden-capture/02_shaders/static_metallibs/manifest.json"
 
 
 def find_mesa_host(mesa_src, mesa_build):
@@ -99,7 +98,7 @@ def build_worker(mesa_src, mesa_bld, out_bin):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
+    ap.add_argument("--manifest", required=True, help="list of the metallib files (02_shaders/static_metallibs/manifest.json)")
     ap.add_argument("--cache-dir", default="", help="Output atomic binary cache directory (optional)")
     ap.add_argument("--report-json", default="", help="Write JSON summary report to this path")
     ap.add_argument("--mesa-src", default=os.environ.get("NM_MESA_SRC", ""))

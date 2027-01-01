@@ -202,6 +202,64 @@ static void m4Test(id<MTLDevice> d, bool enabled) {
     assert(ev.signaledValue == 1);
     puts("PASS Metal4 NMV2: allocator/table, invalid binding, compute PSO reuse, triangle, 2-CB completion and signal");
 }
+// What an ordinary program does for every frame: one command buffer for all of them, three allocators in turn, a table
+// that is larger than the kernel needs, and a reset as soon as the event of the frame was signalled. The Mac's own GPU
+// runs the same, so that we know it is allowed.
+static void m4Frames(id<MTLDevice> d, bool apple, bool computes) {
+    constexpr unsigned frames = 60;
+    NSError *e = nil;
+    auto lib =
+        [d newLibraryWithSource:@"#include <metal_stdlib>\nusing namespace metal;\n"
+                                 "kernel void frame(device uint *out [[buffer(0)]], device uint *sum [[buffer(5)]],"
+                                 "uint i [[thread_position_in_grid]]) { out[i] = i + 1; sum[i] += i; }"
+                        options:nil
+                          error:&e];
+    auto kernel = [d newComputePipelineStateWithFunction:[lib newFunctionWithName:@"frame"] error:&e];
+    assert(kernel && !e);
+    auto td = [MTL4ArgumentTableDescriptor new];
+    td.maxBufferBindCount = 8;
+    auto table = [d newArgumentTableWithDescriptor:td error:&e];
+    auto q = [d newMTL4CommandQueue];
+    auto cb = [d newCommandBuffer];
+    id<MTL4CommandAllocator> allocators[3] = {
+        [d newCommandAllocator], [d newCommandAllocator], [d newCommandAllocator]};
+    auto out = [d newBufferWithLength:128 options:MTLResourceStorageModeShared];
+    auto sum = [d newBufferWithLength:128 options:MTLResourceStorageModeShared];
+    auto event = [d newSharedEvent];
+    assert(table && q && cb && allocators[2] && out && sum && event && !e);
+    memset(sum.contents, 0, 128);
+    if (apple) {
+        auto resident = [d newResidencySetWithDescriptor:[MTLResidencySetDescriptor new] error:&e];
+        [resident addAllocation:out];
+        [resident addAllocation:sum];
+        [resident commit];
+        [q addResidencySet:resident];
+    }
+    [table setAddress:out.gpuAddress atIndex:0];
+    [table setAddress:sum.gpuAddress atIndex:5];
+    for (unsigned f = 1; f <= frames; ++f) {
+        if (f > 3) assert([event waitUntilSignaledValue:f - 3 timeoutMS:5000]);
+        auto allocator = allocators[f % 3];
+        [allocator reset];
+        [cb beginCommandBufferWithAllocator:allocator];
+        auto enc = [cb computeCommandEncoder];
+        [enc setComputePipelineState:kernel];
+        [enc setArgumentTable:table];
+        if (apple)
+            [enc barrierAfterQueueStages:MTLStageDispatch
+                            beforeStages:MTLStageDispatch
+                       visibilityOptions:MTL4VisibilityOptionDevice];
+        [enc dispatchThreadgroups:MTLSizeMake(1, 1, 1) threadsPerThreadgroup:MTLSizeMake(32, 1, 1)];
+        [enc endEncoding];
+        [cb endCommandBuffer];
+        [q commit:&cb count:1];
+        [q signalEvent:event value:f];
+    }
+    assert([event waitUntilSignaledValue:frames timeoutMS:5000]);
+    for (unsigned i = 0; computes && i < 32; ++i)
+        assert(((uint32_t *)out.contents)[i] == i + 1 && ((uint32_t *)sum.contents)[i] == frames * i);
+    printf("PASS Metal4 %u frames with one command buffer on %s\n", frames, d.name.UTF8String);
+}
 int main() {
     @autoreleasepool {
 #ifdef NM_ON_DEVICE
@@ -245,6 +303,15 @@ int main() {
         assert(d);
 #endif
         m4Test(d, getenv("NM_METAL4") && !strcmp(getenv("NM_METAL4"), "1"));
+        if (getenv("NM_METAL4") && !strcmp(getenv("NM_METAL4"), "1")) {
+#ifdef NM_ON_DEVICE
+            m4Frames(d, false, true);
+#else
+            auto mac = MTLCreateSystemDefaultDevice();
+            if ([mac supportsFamily:MTLGPUFamilyMetal4]) m4Frames(mac, true, true);
+            m4Frames(d, false, false);
+#endif
+        }
         meshTest(d, getenv("NM_MESH_SHADERS") && !strcmp(getenv("NM_MESH_SHADERS"), "1"));
     }
 }

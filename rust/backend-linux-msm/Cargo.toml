@@ -2,6 +2,7 @@
 name = "backend-linux-msm"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Linux /dev/dri/renderD128 drm/msm backend for NativeMetal (Adreno 740)"
 
