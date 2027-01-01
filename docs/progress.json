@@ -1,5 +1,5 @@
 {
- "driver": "R44",
+ "driver": "R44.1",
  "date": "2027-01-01",
  "gpus": {
   "840": {
@@ -8,8 +8,8 @@
    "count": {
     "tested": 19,
     "code": 54,
-    "partial": 17,
-    "unported": 17,
+    "partial": 21,
+    "unported": 13,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -675,22 +675,22 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
-       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
+       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。不支持描述符",
-       "note": "Metal 4, off by default. Without a descriptor"
+       "note_zh": "Metal 4，默认关闭。还不能报告占用的内存",
+       "note": "Metal 4, off by default. Does not report the memory that it uses"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
-       "note": "Metal 4, off by default. Commits and events work, presenting does not"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
+       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
       },
       {
        "name": "Texture view pools",
@@ -700,23 +700,23 @@
       {
        "name": "Command barriers",
        "zh": "命令屏障",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
       },
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
-       "note": "Metal 4, off by default. Compute functions without specialization only"
+       "note_zh": "Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库",
+       "note": "Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries"
       },
       {
        "name": "Pipeline dataset serialization",
        "zh": "管线数据导出",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能写出归档，也能从归档里取出管线",
+       "note": "Metal 4, off by default. Writes an archive and takes pipelines out of it"
       },
       {
        "name": "Flexible render pipeline state",
@@ -733,16 +733,16 @@
       {
        "name": "Machine learning encoding",
        "zh": "机器学习编码",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件",
+       "note": "Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own"
       },
       {
        "name": "Tensors",
        "zh": "张量",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能创建、读写和复制",
+       "note": "Metal 4, off by default. Creating, reading, writing and copying"
       },
       {
        "name": "Performance counter heaps",
@@ -782,8 +782,8 @@
      "count": {
       "tested": 1,
       "code": 11,
-      "partial": 4,
-      "unported": 10,
+      "partial": 8,
+      "unported": 6,
       "no-hardware": 0,
       "unknown": 2
      },
@@ -798,8 +798,8 @@
    "count": {
     "tested": 18,
     "code": 53,
-    "partial": 15,
-    "unported": 21,
+    "partial": 19,
+    "unported": 17,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -1465,22 +1465,22 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
-       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
+       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。不支持描述符",
-       "note": "Metal 4, off by default. Without a descriptor"
+       "note_zh": "Metal 4，默认关闭。还不能报告占用的内存",
+       "note": "Metal 4, off by default. Does not report the memory that it uses"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
-       "note": "Metal 4, off by default. Commits and events work, presenting does not"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
+       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
       },
       {
        "name": "Texture view pools",
@@ -1490,23 +1490,23 @@
       {
        "name": "Command barriers",
        "zh": "命令屏障",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
       },
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
-       "note": "Metal 4, off by default. Compute functions without specialization only"
+       "note_zh": "Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库",
+       "note": "Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries"
       },
       {
        "name": "Pipeline dataset serialization",
        "zh": "管线数据导出",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能写出归档，也能从归档里取出管线",
+       "note": "Metal 4, off by default. Writes an archive and takes pipelines out of it"
       },
       {
        "name": "Flexible render pipeline state",
@@ -1523,16 +1523,16 @@
       {
        "name": "Machine learning encoding",
        "zh": "机器学习编码",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件",
+       "note": "Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own"
       },
       {
        "name": "Tensors",
        "zh": "张量",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能创建、读写和复制",
+       "note": "Metal 4, off by default. Creating, reading, writing and copying"
       },
       {
        "name": "Performance counter heaps",
@@ -1572,8 +1572,8 @@
      "count": {
       "tested": 1,
       "code": 11,
-      "partial": 4,
-      "unported": 10,
+      "partial": 8,
+      "unported": 6,
       "no-hardware": 0,
       "unknown": 2
      },
@@ -1588,8 +1588,8 @@
    "count": {
     "tested": 16,
     "code": 51,
-    "partial": 19,
-    "unported": 21,
+    "partial": 23,
+    "unported": 17,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -2261,22 +2261,22 @@
        "name": "Argument tables",
        "zh": "参数表",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
-       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
+       "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
+       "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。不支持描述符",
-       "note": "Metal 4, off by default. Without a descriptor"
+       "note_zh": "Metal 4，默认关闭。还不能报告占用的内存",
+       "note": "Metal 4, off by default. Does not report the memory that it uses"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
-       "note": "Metal 4, off by default. Commits and events work, presenting does not"
+       "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
+       "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
       },
       {
        "name": "Texture view pools",
@@ -2286,23 +2286,23 @@
       {
        "name": "Command barriers",
        "zh": "命令屏障",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
+       "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
       },
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
        "state": "partial",
-       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
-       "note": "Metal 4, off by default. Compute functions without specialization only"
+       "note_zh": "Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库",
+       "note": "Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries"
       },
       {
        "name": "Pipeline dataset serialization",
        "zh": "管线数据导出",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能写出归档，也能从归档里取出管线",
+       "note": "Metal 4, off by default. Writes an archive and takes pipelines out of it"
       },
       {
        "name": "Flexible render pipeline state",
@@ -2319,16 +2319,16 @@
       {
        "name": "Machine learning encoding",
        "zh": "机器学习编码",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件",
+       "note": "Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own"
       },
       {
        "name": "Tensors",
        "zh": "张量",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。能创建、读写和复制",
+       "note": "Metal 4, off by default. Creating, reading, writing and copying"
       },
       {
        "name": "Performance counter heaps",
@@ -2368,8 +2368,8 @@
      "count": {
       "tested": 1,
       "code": 11,
-      "partial": 4,
-      "unported": 10,
+      "partial": 8,
+      "unported": 6,
       "no-hardware": 0,
       "unknown": 2
      },
@@ -2380,12 +2380,12 @@
   }
  },
  "methods": {
-  "implemented": 585,
-  "total": 1124,
+  "implemented": 754,
+  "total": 1112,
   "count": {
-   "code": 585,
-   "partial": 50,
-   "unported": 489
+   "code": 754,
+   "partial": 49,
+   "unported": 309
   },
   "groups": [
    {
@@ -2425,116 +2425,116 @@
     "items": [
      {
       "name": "allocatedSize",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setPurgeableState:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "makeAliasable",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "isAliasable",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setOwnerWithIdentity:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "cpuCacheMode",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "storageMode",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "hazardTrackingMode",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "resourceOptions",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "heap",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "heapOffset",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "replaceSliceOrigin:sliceDimensions:withBytes:strides:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "getBytes:strides:fromSliceOrigin:sliceDimensions:plane:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "gpuResourceID",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "buffer",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "bufferOffset",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "strides",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dimensions",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dataType",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "usage",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "auxiliaryPlanes",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 26,
      "partial": 0,
-     "unported": 26
+     "unported": 0
     },
     "total": 26,
-    "implemented": 0
+    "implemented": 26
    },
    {
     "name": "MTLBuffer",
@@ -2609,7 +2609,7 @@
      },
      {
       "name": "newTensorWithDescriptor:offset:error:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "addDebugMarker:range:",
@@ -2633,12 +2633,12 @@
      }
     ],
     "count": {
-     "code": 20,
-     "partial": 3,
+     "code": 21,
+     "partial": 2,
      "unported": 0
     },
     "total": 23,
-    "implemented": 20
+    "implemented": 21
    },
    {
     "name": "MTLTexture",
@@ -3061,31 +3061,31 @@
     "items": [
      {
       "name": "waitUntilCompleted",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "compiler",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "status",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 3,
      "partial": 0,
-     "unported": 3
+     "unported": 0
     },
     "total": 3,
-    "implemented": 0
+    "implemented": 3
    },
    {
     "name": "MTL4Compiler",
     "items": [
      {
       "name": "newLibraryWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newDynamicLibrary:error:",
@@ -3097,19 +3097,19 @@
      },
      {
       "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:",
@@ -3133,19 +3133,19 @@
      },
      {
       "name": "newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:",
@@ -3157,32 +3157,32 @@
      },
      {
       "name": "newMachineLearningPipelineStateWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newMachineLearningPipelineStateWithDescriptor:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "pipelineDataSetSerializer",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 14,
      "partial": 0,
-     "unported": 23
+     "unported": 9
     },
     "total": 23,
-    "implemented": 0
+    "implemented": 14
    },
    {
     "name": "MTL4CounterHeap",
@@ -3389,11 +3389,11 @@
      },
      {
       "name": "newRenderPipelineStateWithTileDescriptor:options:reflection:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithTileDescriptor:options:completionHandler:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithMeshDescriptor:options:reflection:error:",
@@ -3549,27 +3549,27 @@
      },
      {
       "name": "newCommandAllocator",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newCommandAllocatorWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newMTL4CommandQueue",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newMTL4CommandQueueWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newCommandBuffer",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newArgumentTableWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newTextureViewPoolWithDescriptor:error:",
@@ -3577,15 +3577,15 @@
      },
      {
       "name": "newCompilerWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newArchiveWithURL:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newPipelineDataSetSerializerWithDescriptor:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newBufferWithLength:options:placementSparsePageSize:",
@@ -3753,12 +3753,12 @@
      }
     ],
     "count": {
-     "code": 90,
+     "code": 101,
      "partial": 0,
-     "unported": 42
+     "unported": 31
     },
     "total": 132,
-    "implemented": 90
+    "implemented": 101
    },
    {
     "name": "MTLFence",
@@ -4981,15 +4981,15 @@
      },
      {
       "name": "setTileBuffer:offset:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setTileBufferOffset:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setTileBuffers:offsets:withRange:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setTileTexture:atIndex:",
@@ -5037,7 +5037,7 @@
      },
      {
       "name": "dispatchThreadsPerTile:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setThreadgroupMemoryLength:offset:atIndex:",
@@ -5109,12 +5109,12 @@
      }
     ],
     "count": {
-     "code": 83,
+     "code": 87,
      "partial": 14,
-     "unported": 42
+     "unported": 38
     },
     "total": 139,
-    "implemented": 83
+    "implemented": 87
    },
    {
     "name": "MTLFunctionHandle",
@@ -5741,87 +5741,27 @@
     "implemented": 28
    },
    {
-    "name": "MTL4CommandEncoder",
-    "items": [
-     {
-      "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "unported"
-     },
-     {
-      "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "unported"
-     },
-     {
-      "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "unported"
-     },
-     {
-      "name": "updateFence:afterEncoderStages:",
-      "state": "unported"
-     },
-     {
-      "name": "waitForFence:beforeEncoderStages:",
-      "state": "unported"
-     },
-     {
-      "name": "insertDebugSignpost:",
-      "state": "unported"
-     },
-     {
-      "name": "pushDebugGroup:",
-      "state": "unported"
-     },
-     {
-      "name": "popDebugGroup",
-      "state": "unported"
-     },
-     {
-      "name": "endEncoding",
-      "state": "unported"
-     },
-     {
-      "name": "label",
-      "state": "unported"
-     },
-     {
-      "name": "setLabel:",
-      "state": "unported"
-     },
-     {
-      "name": "commandBuffer",
-      "state": "unported"
-     }
-    ],
-    "count": {
-     "code": 0,
-     "partial": 0,
-     "unported": 12
-    },
-    "total": 12,
-    "implemented": 0
-   },
-   {
     "name": "MTL4RenderCommandEncoder",
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "insertDebugSignpost:",
@@ -5837,7 +5777,7 @@
      },
      {
       "name": "endEncoding",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
@@ -5857,15 +5797,15 @@
      },
      {
       "name": "setRenderPipelineState:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setViewport:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setViewports:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setVertexAmplificationCount:viewMappings:",
@@ -5873,15 +5813,15 @@
      },
      {
       "name": "setCullMode:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setDepthClipMode:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setDepthBias:slopeScale:clamp:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setDepthTestMinBound:maxBound:",
@@ -5889,31 +5829,31 @@
      },
      {
       "name": "setScissorRect:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setScissorRects:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setTriangleFillMode:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setBlendColorRed:green:blue:alpha:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setDepthStencilState:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setStencilReferenceValue:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setStencilFrontReferenceValue:backReferenceValue:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setVisibilityResultMode:offset:",
@@ -5933,35 +5873,35 @@
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawPrimitives:indirectBuffer:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "executeCommandsInBuffer:withRange:",
@@ -5997,11 +5937,11 @@
      },
      {
       "name": "setArgumentTable:atStages:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setFrontFacingWinding:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "writeTimestampWithGranularity:afterStage:intoHeap:atIndex:",
@@ -6017,19 +5957,19 @@
      }
     ],
     "count": {
-     "code": 0,
+     "code": 29,
      "partial": 0,
-     "unported": 53
+     "unported": 24
     },
     "total": 53,
-    "implemented": 0
+    "implemented": 29
    },
    {
     "name": "MTL4CommandBuffer",
     "items": [
      {
       "name": "beginCommandBufferWithAllocator:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "beginCommandBufferWithAllocator:options:",
@@ -6037,31 +5977,31 @@
      },
      {
       "name": "endCommandBuffer",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "renderCommandEncoderWithDescriptor:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "renderCommandEncoderWithDescriptor:options:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "computeCommandEncoder",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "machineLearningCommandEncoder",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "useResidencySet:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "useResidencySets:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "pushDebugGroup:",
@@ -6081,24 +6021,24 @@
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 11,
      "partial": 0,
-     "unported": 16
+     "unported": 5
     },
     "total": 16,
-    "implemented": 0
+    "implemented": 11
    },
    {
     "name": "MTLEvent",
@@ -6173,67 +6113,67 @@
     "items": [
      {
       "name": "error",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "GPUStartTime",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "GPUEndTime",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 3,
      "partial": 0,
-     "unported": 3
+     "unported": 0
     },
     "total": 3,
-    "implemented": 0
+    "implemented": 3
    },
    {
     "name": "MTL4CommandQueue",
     "items": [
      {
       "name": "commit:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "commit:count:options:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "signalEvent:value:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "waitForEvent:value:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "signalDrawable:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "waitForDrawable:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "addResidencySet:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "addResidencySets:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "removeResidencySet:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "removeResidencySets:count:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "updateTextureMappings:heap:operations:count:",
@@ -6253,20 +6193,20 @@
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 12,
      "partial": 0,
-     "unported": 16
+     "unported": 4
     },
     "total": 16,
-    "implemented": 0
+    "implemented": 12
    },
    {
     "name": "MTLIndirectRenderCommand",
@@ -7161,40 +7101,40 @@
     "items": [
      {
       "name": "setAddress:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setAddress:attributeStride:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setResource:atBufferIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setTexture:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setSamplerState:atIndex:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 7,
      "partial": 0,
-     "unported": 7
+     "unported": 0
     },
     "total": 7,
-    "implemented": 0
+    "implemented": 7
    },
    {
     "name": "MTL4BinaryFunction",
@@ -7225,47 +7165,47 @@
      },
      {
       "name": "reset",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 3,
      "partial": 0,
-     "unported": 4
+     "unported": 1
     },
     "total": 4,
-    "implemented": 0
+    "implemented": 3
    },
    {
     "name": "MTL4ComputeCommandEncoder",
     "items": [
      {
       "name": "barrierAfterQueueStages:beforeStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "barrierAfterStages:beforeQueueStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "updateFence:afterEncoderStages:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "waitForFence:beforeEncoderStages:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "insertDebugSignpost:",
@@ -7281,7 +7221,7 @@
      },
      {
       "name": "endEncoding",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
@@ -7301,7 +7241,7 @@
      },
      {
       "name": "setComputePipelineState:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setThreadgroupMemoryLength:atIndex:",
@@ -7313,19 +7253,19 @@
      },
      {
       "name": "dispatchThreads:threadsPerThreadgroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dispatchThreadgroups:threadsPerThreadgroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dispatchThreadsWithIndirectBuffer:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "executeCommandsInBuffer:withRange:",
@@ -7337,51 +7277,51 @@
      },
      {
       "name": "copyFromTexture:toTexture:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "generateMipmapsForTexture:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "fillBuffer:range:value:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "optimizeContentsForGPUAccess:",
@@ -7413,7 +7353,7 @@
      },
      {
       "name": "setArgumentTable:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "buildAccelerationStructure:descriptor:scratchBuffer:",
@@ -7445,12 +7385,12 @@
      }
     ],
     "count": {
-     "code": 0,
+     "code": 24,
      "partial": 0,
-     "unported": 49
+     "unported": 25
     },
     "total": 49,
-    "implemented": 0
+    "implemented": 24
    },
    {
     "name": "MTL4MachineLearningCommandEncoder",
@@ -7489,132 +7429,132 @@
      },
      {
       "name": "endEncoding",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "commandBuffer",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setPipelineState:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setArgumentTable:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "dispatchNetworkWithIntermediatesHeap:",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 7,
      "partial": 0,
-     "unported": 15
+     "unported": 8
     },
     "total": 15,
-    "implemented": 0
+    "implemented": 7
    },
    {
     "name": "MTL4MachineLearningPipelineState",
     "items": [
      {
       "name": "allocatedSize",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "device",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "reflection",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "intermediatesHeapSize",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 5,
      "partial": 0,
-     "unported": 5
+     "unported": 0
     },
     "total": 5,
-    "implemented": 0
+    "implemented": 5
    },
    {
     "name": "MTL4PipelineDataSetSerializer",
     "items": [
      {
       "name": "serializeAsArchiveAndFlushToURL:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "serializeAsPipelinesScriptWithError:",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 2,
      "partial": 0,
-     "unported": 2
+     "unported": 0
     },
     "total": 2,
-    "implemented": 0
+    "implemented": 2
    },
    {
     "name": "MTL4Archive",
     "items": [
      {
       "name": "newComputePipelineStateWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "newBinaryFunctionWithDescriptor:error:",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "label",
-      "state": "unported"
+      "state": "code"
      },
      {
       "name": "setLabel:",
-      "state": "unported"
+      "state": "code"
      }
     ],
     "count": {
-     "code": 0,
+     "code": 7,
      "partial": 0,
-     "unported": 7
+     "unported": 0
     },
     "total": 7,
-    "implemented": 0
+    "implemented": 7
    }
   ],
   "sdk": "iPhoneOS 27.3"

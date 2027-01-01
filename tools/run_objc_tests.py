@@ -148,43 +148,68 @@ def check_example_shaders(output: str, update: bool) -> str:
         "%s (now %s)" % (name, results.get(name)) for name in different)
 
 
-# Programs beside the large test. The first list is linked with the driver; the word behind a name is a switch that the
-# program is run with a second time. The second list asks the Mac's own GPU, so that we know what the right answer is.
-PROGRAMS = {"function_link_test": "", "function_link_compat_test": "", "metal4_queue_test": "",
-            "feature_switches_test": "NM_METAL4 NM_MESH_SHADERS"}
+# Programs beside the large test. The first list is linked with the driver; behind a name are the switches of each run.
+# The second list asks the Mac's own GPU, so that we know what the right answer is.
+METAL4 = ["", "NM_METAL4"]
+NPU = "NM_METAL4 NM_METAL4_NPU NM_METAL4_NPU_FORCE"
+PROGRAMS = {
+    "function_link_test": [""],
+    "function_link_compat_test": [""],
+    "feature_switches_test": ["", "NM_METAL4 NM_MESH_SHADERS"],
+    "metal4_npu_route_test": [*METAL4, NPU, NPU + " INJECT", NPU + " INJECT FAIL_TRANSPORT"],
+    **{"metal4_%s_test" % name: METAL4 for name in (
+        "archive", "compiler", "copy", "feedback", "indirect_dispatch", "indirect_draw", "ml", "refusal", "residency",
+        "scene", "tensor")},
+    # These have nothing to say while the switch is off.
+    **{"metal4_%s" % name: ["NM_METAL4"] for name in (
+        "barrier_test", "draw_cost", "drawable_test", "frame_test", "full_frame_test", "index_middle_test",
+        "index_tail_test", "stride_stencil_test")},
+}
 REFERENCES = ["function_link_reference", "indirect_commands_reference", "memoryless_reference", "mesh_reference",
-              "packed_vertex_reference", "raster_order_reference", "sample_positions_reference", "tile_chain_reference", "tile_formats_reference", "tile_samples_reference"]
+              "packed_vertex_reference", "raster_order_reference", "sample_positions_reference", "tile_chain_reference", "tile_formats_reference", "tile_samples_reference",
+              *("metal4_%s_reference" % name for name in (
+                  "binding", "compiler", "copy", "feedback_errors", "grid", "indirect", "join", "mixed", "render",
+                  "tables", "targets", "tensor")), "npu_matmul_reference", "npu_ops_reference", "npu_rpc_reference"]
+# The queue by itself: it is a layer over any MTLCommandQueue and needs neither the driver nor an Apple GPU.
+ON_ANY_MAC = ["metal4_queue_test"]
+# Written for both: built without the driver, they show that Apple's Metal 4 does what we ask of ours.
+ALSO_ON_APPLE = ["metal4_feedback_test", "metal4_frame_test", "metal4_full_frame_test", "metal4_indirect_dispatch_test",
+                 "metal4_indirect_draw_test", "metal4_scene_test", "metal4_stride_stencil_test"]
 
 
 def run_programs(link: list[str], flags: list[str], folder: Path, only: str) -> int:
-    """Builds and runs PROGRAMS and, on a Mac with an Apple GPU, REFERENCES. Returns how many failed."""
+    """Builds and runs PROGRAMS and, on a Mac with an Apple GPU, the others. Returns how many failed."""
     tests = ROOT / "objc/NativeAdrenoMetalV2/tests"
+    frameworks = [part for name in ("Foundation", "Metal", "QuartzCore", "IOSurface") for part in ("-framework", name)]
 
-    def one(name: str) -> list[str]:
-        binary, source = folder / name, tests / (name + ".mm")
-        own = name in PROGRAMS
+    def one(job: tuple[str, bool]) -> list[str]:
+        name, own = job
+        binary, source = folder / (name if own else name + "-apple"), tests / (name + ".mm")
         inputs = [str(tests / "nmv2_tile_chain_test.metal")] if name == "tile_chain_reference" else []
-        command = [*flags, "-UNDEBUG", str(source), *(link if own else ["-framework", "Foundation", "-framework", "Metal"]),
-                   "-o", str(binary)]
+        command = [*flags, "-UNDEBUG", *([] if own or name not in ALSO_ON_APPLE else ["-UNM_V2_HOST_TEST"]), str(source),
+                   *(link if own else []), *frameworks, "-o", str(binary)]
         built = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if built.returncode:
-            return [built.stdout + "\nDID NOT BUILD: %s" % name]
+            return [built.stdout + "\nDID NOT BUILD: %s" % binary.name]
         wrong = []
-        for switches in ["", PROGRAMS[name]] if own and PROGRAMS[name] else [""]:
+        for switches in PROGRAMS[name] if own else [""]:
             env = {**os.environ, **{key: "1" for key in switches.split()}}
             result = subprocess.run([str(binary), *inputs], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, errors="replace", timeout=300)
             if result.returncode:
-                wrong.append("\n".join(result.stdout.splitlines()[-15:]) + "\nFAILED: %s %s" % (name, switches))
+                wrong.append("\n".join(result.stdout.splitlines()[-15:]) + "\nFAILED: %s %s" % (binary.name, switches))
+        if not wrong:
+            binary.unlink()  # each has the whole driver in it
         return wrong
 
     machine = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string", "hw.model"], stdout=subprocess.PIPE, text=True).stdout
     apple = "Apple" in machine and "VirtualMac" not in machine
-    names = [name for name in [*PROGRAMS, *(REFERENCES if apple else [])] if only in name]
+    jobs = [(name, True) for name in PROGRAMS] + [(name, False) for name in ON_ANY_MAC + (REFERENCES + ALSO_ON_APPLE if apple else [])]
+    jobs = [job for job in jobs if only in job[0]]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        failed = [text for texts in pool.map(one, names) for text in texts]
+        failed = [text for texts in pool.map(one, jobs) for text in texts]
     print("\n".join(failed), end="\n" if failed else "")
-    print("%d programs: %d failed%s" % (len(names), len(failed), "" if apple else ", no Apple GPU to compare with"))
+    print("%d programs: %d failed%s" % (len(jobs), len(failed), "" if apple else ", no Apple GPU to compare with"))
     return len(failed)
 
 

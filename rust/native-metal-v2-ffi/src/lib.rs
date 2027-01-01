@@ -9218,6 +9218,50 @@ pub extern "C" fn nm_v2_batch_draw_indexed_primitives_indirect_ex(
     prim_restart_flags: u32,
     prim_restart_index: u32,
 ) -> i32 {
+    nm_v2_batch_draw_indexed_primitives_indirect_bounded(
+        batch,
+        prim_type,
+        idx_id,
+        idx_gen,
+        idx_kind,
+        idx_flags,
+        idx_offset,
+        index_type,
+        ind_id,
+        ind_gen,
+        ind_kind,
+        ind_flags,
+        ind_offset,
+        draw_count,
+        stride,
+        prim_restart_flags,
+        prim_restart_index,
+        u64::MAX,
+    )
+}
+
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub extern "C" fn nm_v2_batch_draw_indexed_primitives_indirect_bounded(
+    batch: *mut NmV2CommandBatch,
+    prim_type: u32,
+    idx_id: u64,
+    idx_gen: u32,
+    idx_kind: u16,
+    idx_flags: u16,
+    idx_offset: u64,
+    index_type: u32,
+    ind_id: u64,
+    ind_gen: u32,
+    ind_kind: u16,
+    ind_flags: u16,
+    ind_offset: u64,
+    draw_count: u32,
+    stride: u32,
+    prim_restart_flags: u32,
+    prim_restart_index: u32,
+    index_bytes: u64,
+) -> i32 {
     guard_ffi(|| {
         if batch.is_null() || idx_id == 0 || ind_id == 0 {
             return NM_V2_ERR_INVALID_ARG;
@@ -9234,7 +9278,7 @@ pub extern "C" fn nm_v2_batch_draw_indexed_primitives_indirect_ex(
         let Ok(mut p) = b.plan.lock() else {
             return NM_V2_ERR_FAULT;
         };
-        match p.draw_indexed_primitives_indirect_ex(
+        match p.draw_indexed_primitives_indirect_bounded(
             pt,
             token_from_raw(idx_id, idx_gen, idx_kind, idx_flags),
             idx_offset,
@@ -9245,6 +9289,7 @@ pub extern "C" fn nm_v2_batch_draw_indexed_primitives_indirect_ex(
             stride,
             prim_restart_flags,
             prim_restart_index,
+            index_bytes,
         ) {
             Ok(()) => NM_V2_OK,
             Err(_) => NM_V2_ERR_PLAN,

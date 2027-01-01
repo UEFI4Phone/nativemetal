@@ -101,7 +101,8 @@ These variables switch the newer features. A switch goes away when its feature w
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `NM_METAL4` | off, `1` switches it on | Queue, argument tables and compiler of Metal 4 |
+| `NM_METAL4` | off, `1` switches it on | Metal 4 |
+| `NM_METAL4_NPU` | off, `1` switches it on | Hands the machine learning of Metal 4 to the NPU. Needs a kernel service that we do not have; it never ran on a device |
 | `NM_INDIRECT_COMMANDS` | off, `1` switches it on | Indirect commands that a shader encodes |
 | `NM_MESH_SHADERS` | off, `1` switches it on | Turns meshes into ordinary draws |
 | `NM_TILE_SHADERS` | on, `0` switches it off | Tile shaders, and imageblocks in fragment functions |

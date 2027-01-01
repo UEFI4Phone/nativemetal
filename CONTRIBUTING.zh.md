@@ -101,7 +101,8 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 
 | 变量 | 默认 | 作用 |
 | --- | --- | --- |
-| `NM_METAL4` | 关闭，写 `1` 打开 | Metal 4 的队列、参数表和编译器 |
+| `NM_METAL4` | 关闭，写 `1` 打开 | Metal 4 |
+| `NM_METAL4_NPU` | 关闭，写 `1` 打开 | 把 Metal 4 机器学习的运算交给 NPU。需要我们还没有的内核服务，没有在真机上运行过 |
 | `NM_INDIRECT_COMMANDS` | 关闭，写 `1` 打开 | 在着色器里编码间接命令 |
 | `NM_MESH_SHADERS` | 关闭，写 `1` 打开 | 把网格展开成普通绘制 |
 | `NM_TILE_SHADERS` | 打开，写 `0` 关闭 | Tile 着色器，以及片段着色器里的 imageblock |

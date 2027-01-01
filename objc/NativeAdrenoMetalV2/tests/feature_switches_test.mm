@@ -153,6 +153,31 @@ static void m4Test(id<MTLDevice> d, bool enabled) {
     assert(rejected);
     auto b2 = [d newCommandBuffer];
     [b2 beginCommandBufferWithAllocator:alloc];
+    {
+        auto rpd = [MTL4RenderPipelineDescriptor new];
+        auto vf = [MTL4LibraryFunctionDescriptor new];
+        vf.library = lib;
+        vf.name = @"full_screen_vertex";
+        auto ff = [MTL4LibraryFunctionDescriptor new];
+        ff.library = lib;
+        ff.name = @"white_fragment";
+        rpd.vertexFunctionDescriptor = vf;
+        rpd.fragmentFunctionDescriptor = ff;
+        rpd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+        e = nil;
+        auto tri = [comp newRenderPipelineStateWithDescriptor:rpd compilerTaskOptions:nil error:&e];
+        if (!tri) NSLog(@"Compiler test error %@", e);
+        assert(tri && !e);
+        auto invalid = [MTL4RenderPipelineDescriptor new];
+        invalid.fragmentFunctionDescriptor = ff;
+        invalid.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+        e = nil;
+        assert(![comp newRenderPipelineStateWithDescriptor:invalid compilerTaskOptions:nil error:&e] && e);
+        rpd.vertexDescriptor.attributes[30].format = MTLVertexFormatFloat4;
+        e = nil;
+        assert(![comp newRenderPipelineStateWithDescriptor:rpd compilerTaskOptions:nil error:&e] && e);
+        e = nil;
+    }
     auto rpd = [MTLRenderPipelineDescriptor new];
     rpd.vertexFunction = [lib newFunctionWithName:@"full_screen_vertex"];
     rpd.fragmentFunction = [lib newFunctionWithName:@"white_fragment"];

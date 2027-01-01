@@ -33,7 +33,7 @@ Metal on the Adreno 840. Apple2 to Apple7 are Apple's names for the versions of 
 
 The driver reports Apple1 to Apple3 to apps. It reports a higher family only once the features of that family work.
 
-The largest gaps: mesh shaders, ray tracing, sparse textures, and most of Metal 4. Command buffers that a shader fills, and the first parts of Metal 4, are there but off by default.
+The largest gaps: mesh shaders, ray tracing, sparse textures, and parts of Metal 4. Command buffers that a shader fills, and what most Metal 4 programs need, are there but off by default.
 
 ## How it works
 
@@ -78,10 +78,12 @@ NativeMetal uses code and methods from these projects. Thanks to their authors.
 | [UniXNU/NativeMetal#119](https://github.com/UniXNU/NativeMetal/pull/119) | snwct | Binary archives. | BSD-2-Clause-Patent |
 | UniXNU/NativeMetal#149, #152 | Kerfand | The table that finds the resources of a pass, and the shader cache in memory. The two pull requests are not online any more. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#154](https://github.com/UniXNU/NativeMetal/pull/154) | ye3912 | Writing the shader cache to disk in the background. | BSD-2-Clause-Patent |
-| [snwct/NativeMetal_SM8750](https://github.com/snwct/NativeMetal_SM8750) | snwct | Barycentric coordinates and vertex amplification. The order of submissions and events in the Metal 4 queue. | BSD-2-Clause-Patent |
+| [snwct/NativeMetal_SM8750](https://github.com/snwct/NativeMetal_SM8750) | snwct | Barycentric coordinates and vertex amplification. The order of submissions and events in the Metal 4 queue, and its pipeline archives. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#108](https://github.com/UniXNU/NativeMetal/pull/108) | BapiGso | SIMD groups of 32 in compute shaders. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#121](https://github.com/UniXNU/NativeMetal/pull/121) | Weverses | Calculating with the elements of a SIMD matrix. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#158, #159, #160](https://github.com/UniXNU/NativeMetal/pull/160) | DinnerABC | The LOD bias of a sampler, LOD queries, and atomics on memory that may be missing. | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#167, #168, #169, #170](https://github.com/UniXNU/NativeMetal/pull/167) | DinnerABC | Metal 4: copies, feedback, residency, tensors and machine learning, and handing matrix work to the NPU. | BSD-2-Clause-Patent |
+| [PiPiGaui/NativeHexagon#5](https://github.com/PiPiGaui/NativeHexagon/pull/5) | DinnerABC | How to call the service on the NPU. Only files marked BSD-2-Clause-Patent. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#162, #163](https://github.com/UniXNU/NativeMetal/pull/162) | InSnh-Gd | Missing functions of the shader language, alignment, and shorter code for filling memory. | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#173, #177](https://github.com/UniXNU/NativeMetal/pull/177) | zus12873 | Every image that a compute shader writes is tracked. A test of the idle surface publisher. | BSD-2-Clause-Patent |
 | [AristraHane/AetherMetal](https://github.com/AristraHane/AetherMetal) | @hane.fly, Aristra | The design of imageblocks in fragment functions, raster order groups and memoryless targets. The code here is our own. | BSD-2-Clause-Patent |

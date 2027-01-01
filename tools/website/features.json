@@ -1,7 +1,7 @@
 {
- "driver": "R44",
+ "driver": "R44.1",
  "date": "2027-01-01",
- "next": "R44.1",
+ "next": "R44.2",
  "table": "Metal Feature Set Tables, 2026-10-23",
  "features": [
   {
@@ -1197,8 +1197,8 @@
     "answer:supportsMTL4CommandQueue=NO",
     "code:newArgumentTableWithDescriptor"
    ],
-   "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
-   "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
+   "note_zh": "Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置",
+   "note": "Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused"
   },
   {
    "family": 7,
@@ -1209,8 +1209,8 @@
     "answer:supportsMTL4CommandAllocator=NO",
     "code:\\(id\\)newCommandAllocator"
    ],
-   "note_zh": "Metal 4，默认关闭。不支持描述符",
-   "note": "Metal 4, off by default. Without a descriptor"
+   "note_zh": "Metal 4，默认关闭。还不能报告占用的内存",
+   "note": "Metal 4, off by default. Does not report the memory that it uses"
   },
   {
    "family": 7,
@@ -1221,8 +1221,8 @@
     "answer:supportsMTL4CommandQueue=NO",
     "code:\\(id\\)newMTL4CommandQueue"
    ],
-   "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
-   "note": "Metal 4, off by default. Commits and events work, presenting does not"
+   "note_zh": "Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完",
+   "note": "Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished"
   },
   {
    "family": 7,
@@ -1237,12 +1237,13 @@
    "family": 7,
    "name": "Command barriers",
    "zh": "命令屏障",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4CommandQueue=NO"
+    "answer:supportsMTL4CommandQueue=NO",
+    "code:barrierAfterQueueStages:"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段",
+   "note": "Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused"
   },
   {
    "family": 7,
@@ -1253,19 +1254,20 @@
     "answer:supportsMTL4Compiler=NO",
     "code:newCompilerWithDescriptor"
    ],
-   "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
-   "note": "Metal 4, off by default. Compute functions without specialization only"
+   "note_zh": "Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库",
+   "note": "Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries"
   },
   {
    "family": 7,
    "name": "Pipeline dataset serialization",
    "zh": "管线数据导出",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4Compiler=NO"
+    "answer:supportsMTL4Compiler=NO",
+    "code:serializeAsArchiveAndFlushToURL:"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。能写出归档，也能从归档里取出管线",
+   "note": "Metal 4, off by default. Writes an archive and takes pipelines out of it"
   },
   {
    "family": 7,
@@ -1284,30 +1286,32 @@
    "zh": "颜色附件映射",
    "state": "unported",
    "evidence": [
-    "absent:ColorAttachmentMap"
+    "absent:setColorAttachmentMap:"
    ]
   },
   {
    "family": 7,
    "name": "Machine learning encoding",
    "zh": "机器学习编码",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4CommandQueue=NO"
+    "answer:supportsMTL4CommandQueue=NO",
+    "code:dispatchNetworkWithIntermediatesHeap:"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件",
+   "note": "Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own"
   },
   {
    "family": 7,
    "name": "Tensors",
    "zh": "张量",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsTensors=NO"
+    "answer:supportsTensors=NO",
+    "code:@implementation NMV2Tensor\\b"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。能创建、读写和复制",
+   "note": "Metal 4, off by default. Creating, reading, writing and copying"
   },
   {
    "family": 7,

@@ -507,6 +507,7 @@ enum PlannedOp {
         prim_type: PrimitiveType,
         index_buffer: NmResourceToken,
         index_offset: u64,
+        index_bytes: u64,
         index_type: IndexType,
         indirect_buffer: NmResourceToken,
         indirect_offset: u64,
@@ -2799,6 +2800,36 @@ impl CommandPlan {
         prim_restart_flags: u32,
         prim_restart_index: u32,
     ) -> Result<(), PlanError> {
+        self.draw_indexed_primitives_indirect_bounded(
+            prim_type,
+            index_buffer,
+            index_offset,
+            index_type,
+            indirect_buffer,
+            indirect_offset,
+            draw_count,
+            stride,
+            prim_restart_flags,
+            prim_restart_index,
+            u64::MAX,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_indexed_primitives_indirect_bounded(
+        &mut self,
+        prim_type: PrimitiveType,
+        index_buffer: NmResourceToken,
+        index_offset: u64,
+        index_type: IndexType,
+        indirect_buffer: NmResourceToken,
+        indirect_offset: u64,
+        draw_count: u32,
+        stride: u32,
+        prim_restart_flags: u32,
+        prim_restart_index: u32,
+        index_bytes: u64,
+    ) -> Result<(), PlanError> {
         if self.active_pass_id == 0 {
             return Err(PlanError::PassNotOpen);
         }
@@ -2811,6 +2842,7 @@ impl CommandPlan {
             prim_type,
             index_buffer,
             index_offset,
+            index_bytes,
             index_type,
             indirect_buffer,
             indirect_offset,
@@ -7766,6 +7798,7 @@ impl CommandPlan {
                     prim_type,
                     index_buffer,
                     index_offset,
+                    index_bytes,
                     index_type,
                     indirect_buffer,
                     indirect_offset,
@@ -7815,7 +7848,14 @@ impl CommandPlan {
                         .va
                         .checked_add(indirect_offset)
                         .ok_or(EmitStatus::BoundsOverflow)?;
-                    let max_indices = ((ib_desc.gpu_addr.size_bytes - index_offset) / elem_bytes)
+                    let remaining = ib_desc.gpu_addr.size_bytes - index_offset;
+                    let span = if index_bytes == u64::MAX { remaining } else {
+                        if index_bytes == 0 || index_bytes > remaining || index_bytes % elem_bytes != 0 {
+                            return Err(EmitStatus::BoundsOverflow.into());
+                        }
+                        index_bytes
+                    };
+                    let max_indices = (span / elem_bytes)
                         .min(u64::from(u32::MAX)) as u32;
                     emit_barrier_if_needed(
                         hazards,

@@ -73,7 +73,8 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 <p>These variables switch the newer features. A switch goes away when its feature was tested on a device.</p>
 <p>| Variable | Default | What it does |
 | --- | --- | --- |
-| <code>NM_METAL4</code> | off, <code>1</code> switches it on | Queue, argument tables and compiler of Metal 4 |
+| <code>NM_METAL4</code> | off, <code>1</code> switches it on | Metal 4 |
+| <code>NM_METAL4_NPU</code> | off, <code>1</code> switches it on | Hands the machine learning of Metal 4 to the NPU. Needs a kernel service that we do not have; it never ran on a device |
 | <code>NM_INDIRECT_COMMANDS</code> | off, <code>1</code> switches it on | Indirect commands that a shader encodes |
 | <code>NM_MESH_SHADERS</code> | off, <code>1</code> switches it on | Turns meshes into ordinary draws |
 | <code>NM_TILE_SHADERS</code> | on, <code>0</code> switches it off | Tile shaders, and imageblocks in fragment functions |
@@ -140,7 +141,8 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 <p>比较新的功能可以用下面的变量打开或者关闭。等功能在真机上测试之后，会删掉对应的开关。</p>
 <p>| 变量 | 默认 | 作用 |
 | --- | --- | --- |
-| <code>NM_METAL4</code> | 关闭，写 <code>1</code> 打开 | Metal 4 的队列、参数表和编译器 |
+| <code>NM_METAL4</code> | 关闭，写 <code>1</code> 打开 | Metal 4 |
+| <code>NM_METAL4_NPU</code> | 关闭，写 <code>1</code> 打开 | 把 Metal 4 机器学习的运算交给 NPU。需要我们还没有的内核服务，没有在真机上运行过 |
 | <code>NM_INDIRECT_COMMANDS</code> | 关闭，写 <code>1</code> 打开 | 在着色器里编码间接命令 |
 | <code>NM_MESH_SHADERS</code> | 关闭，写 <code>1</code> 打开 | 把网格展开成普通绘制 |
 | <code>NM_TILE_SHADERS</code> | 打开，写 <code>0</code> 关闭 | Tile 着色器，以及片段着色器里的 imageblock |

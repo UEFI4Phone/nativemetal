@@ -21,7 +21,7 @@
   </nav>
 </header>
 <main>
-<h1><span lang="en">Progress</span><span lang="zh">进度</span></h1><p lang="en">The support matrix of some GPUs, and how far the support has come.</p><p lang="zh">这里展示部分 GPU 的支持矩阵和支持进度。</p><h2><a href="adreno-840.html">Adreno 840</a> <span>73 / 118</span></h2><p lang="en">Port in progress</p><p lang="zh">正在移植</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>19</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>54</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>17</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>17</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>25 / 30</p><div><i class="mark unknown" data-en="MetalKit
+<h1><span lang="en">Progress</span><span lang="zh">进度</span></h1><p lang="en">The support matrix of some GPUs, and how far the support has come.</p><p lang="zh">这里展示部分 GPU 的支持矩阵和支持进度。</p><h2><a href="adreno-840.html">Adreno 840</a> <span>73 / 118</span></h2><p lang="en">Port in progress</p><p lang="zh">正在移植</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>19</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>54</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>21</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>13</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>25 / 30</p><div><i class="mark unknown" data-en="MetalKit
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalKit
 暂未确定：系统框架，没单独查"></i><i class="mark unknown" data-en="Metal Performance Shaders
 Not determined yet: Apple framework, not checked on its own" data-zh="Metal Performance Shaders
@@ -224,28 +224,28 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffer addresses only, no textures or samplers" data-zh="参数表
-部分可用：Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器"></i><i class="mark partial" data-en="Command allocators
-Partly works: Metal 4, off by default. Without a descriptor" data-zh="命令分配器
-部分可用：Metal 4，默认关闭。不支持描述符"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits and events work, presenting does not" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交和事件能用，不能显示到屏幕"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
+部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
+Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
-暂未移植"></i><i class="mark unported" data-en="Command barriers
-Not ported yet: Metal 4" data-zh="命令屏障
-暂未移植：Metal 4"></i><i class="mark partial" data-en="Dedicated compilation contexts
-Partly works: Metal 4, off by default. Compute functions without specialization only" data-zh="独立编译环境
-部分可用：Metal 4，默认关闭。只能编译没有特化的计算函数"></i><i class="mark unported" data-en="Pipeline dataset serialization
-Not ported yet: Metal 4" data-zh="管线数据导出
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Flexible render pipeline state
+暂未移植"></i><i class="mark partial" data-en="Command barriers
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
+部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
+Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
+部分可用：Metal 4，默认关闭。能写出归档，也能从归档里取出管线"></i><i class="mark unported" data-en="Flexible render pipeline state
 Not ported yet: Metal 4" data-zh="灵活渲染管线
 暂未移植：Metal 4"></i><i class="mark unported" data-en="Color attachment mapping
 Not ported yet" data-zh="颜色附件映射
-暂未移植"></i><i class="mark unported" data-en="Machine learning encoding
-Not ported yet: Metal 4" data-zh="机器学习编码
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Tensors
-Not ported yet: Metal 4" data-zh="张量
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Performance counter heaps
+暂未移植"></i><i class="mark partial" data-en="Machine learning encoding
+Partly works: Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own" data-zh="机器学习编码
+部分可用：Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件"></i><i class="mark partial" data-en="Tensors
+Partly works: Metal 4, off by default. Creating, reading, writing and copying" data-zh="张量
+部分可用：Metal 4，默认关闭。能创建、读写和复制"></i><i class="mark unported" data-en="Performance counter heaps
 Not ported yet: Metal 4" data-zh="性能计数器堆
 暂未移植：Metal 4"></i><i class="mark unknown" data-en="Acquire and release memory ordering atomics
 Not determined yet: The test shader could not be built" data-zh="acquire/release 原子操作
@@ -257,7 +257,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><a href="adreno-750.html">Adreno 750</a> <span>71 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>18</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>53</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>15</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>21</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>24 / 30</p><div><i class="mark unknown" data-en="MetalKit
+有代码，未验证"></i></div></section></div></div><h2><a href="adreno-750.html">Adreno 750</a> <span>71 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>18</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>53</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>19</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>17</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>24 / 30</p><div><i class="mark unknown" data-en="MetalKit
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalKit
 暂未确定：系统框架，没单独查"></i><i class="mark unknown" data-en="Metal Performance Shaders
 Not determined yet: Apple framework, not checked on its own" data-zh="Metal Performance Shaders
@@ -460,28 +460,28 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffer addresses only, no textures or samplers" data-zh="参数表
-部分可用：Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器"></i><i class="mark partial" data-en="Command allocators
-Partly works: Metal 4, off by default. Without a descriptor" data-zh="命令分配器
-部分可用：Metal 4，默认关闭。不支持描述符"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits and events work, presenting does not" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交和事件能用，不能显示到屏幕"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
+部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
+Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
-暂未移植"></i><i class="mark unported" data-en="Command barriers
-Not ported yet: Metal 4" data-zh="命令屏障
-暂未移植：Metal 4"></i><i class="mark partial" data-en="Dedicated compilation contexts
-Partly works: Metal 4, off by default. Compute functions without specialization only" data-zh="独立编译环境
-部分可用：Metal 4，默认关闭。只能编译没有特化的计算函数"></i><i class="mark unported" data-en="Pipeline dataset serialization
-Not ported yet: Metal 4" data-zh="管线数据导出
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Flexible render pipeline state
+暂未移植"></i><i class="mark partial" data-en="Command barriers
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
+部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
+Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
+部分可用：Metal 4，默认关闭。能写出归档，也能从归档里取出管线"></i><i class="mark unported" data-en="Flexible render pipeline state
 Not ported yet: Metal 4" data-zh="灵活渲染管线
 暂未移植：Metal 4"></i><i class="mark unported" data-en="Color attachment mapping
 Not ported yet" data-zh="颜色附件映射
-暂未移植"></i><i class="mark unported" data-en="Machine learning encoding
-Not ported yet: Metal 4" data-zh="机器学习编码
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Tensors
-Not ported yet: Metal 4" data-zh="张量
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Performance counter heaps
+暂未移植"></i><i class="mark partial" data-en="Machine learning encoding
+Partly works: Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own" data-zh="机器学习编码
+部分可用：Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件"></i><i class="mark partial" data-en="Tensors
+Partly works: Metal 4, off by default. Creating, reading, writing and copying" data-zh="张量
+部分可用：Metal 4，默认关闭。能创建、读写和复制"></i><i class="mark unported" data-en="Performance counter heaps
 Not ported yet: Metal 4" data-zh="性能计数器堆
 暂未移植：Metal 4"></i><i class="mark unknown" data-en="Acquire and release memory ordering atomics
 Not determined yet: The test shader could not be built" data-zh="acquire/release 原子操作
@@ -493,7 +493,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><a href="adreno-740.html">Adreno 740</a> <span>67 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>16</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>51</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>19</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>21</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>23 / 30</p><div><i class="mark unknown" data-en="MetalKit
+有代码，未验证"></i></div></section></div></div><h2><a href="adreno-740.html">Adreno 740</a> <span>67 / 118</span></h2><p lang="en">Not tested on a device yet. Reports are welcome.</p><p lang="zh">暂时未实际测试，欢迎反馈。</p><ul class="legend"><li><i class="mark tested"></i><span lang="en">Tested</span><span lang="zh">已经测试</span> <b>16</b></li><li><i class="mark code"></i><span lang="en">Code, not verified</span><span lang="zh">有代码，未验证</span> <b>51</b></li><li><i class="mark partial"></i><span lang="en">Partly works</span><span lang="zh">部分可用</span> <b>23</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>17</b></li><li><i class="mark no-hardware"></i><span lang="en">Not in the GPU</span><span lang="zh">没有相应功能</span> <b>1</b></li><li><i class="mark unknown"></i><span lang="en">Not determined yet</span><span lang="zh">暂未确定</span> <b>10</b></li></ul><div class="large"><div class="grid"><section style="--squares:8"><h4>Apple2</h4><p>23 / 30</p><div><i class="mark unknown" data-en="MetalKit
 Not determined yet: Apple framework, not checked on its own" data-zh="MetalKit
 暂未确定：系统框架，没单独查"></i><i class="mark unknown" data-en="Metal Performance Shaders
 Not determined yet: Apple framework, not checked on its own" data-zh="Metal Performance Shaders
@@ -696,28 +696,28 @@ Tested (on a computer): Built from a loop, slower" data-zh="浮点原子操作
 已经测试（在电脑上）：用循环实现，较慢"></i><i class="mark code" data-en="Fragment visibility count accumulation
 Code, not verified" data-zh="可见像素数累加
 有代码，未验证"></i><i class="mark partial" data-en="Argument tables
-Partly works: Metal 4, off by default. Buffer addresses only, no textures or samplers" data-zh="参数表
-部分可用：Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器"></i><i class="mark partial" data-en="Command allocators
-Partly works: Metal 4, off by default. Without a descriptor" data-zh="命令分配器
-部分可用：Metal 4，默认关闭。不支持描述符"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
-Partly works: Metal 4, off by default. Commits and events work, presenting does not" data-zh="命令队列与命令缓冲分离
-部分可用：Metal 4，默认关闭。提交和事件能用，不能显示到屏幕"></i><i class="mark unported" data-en="Texture view pools
+Partly works: Metal 4, off by default. Buffers, textures, samplers and vertex strides. Address 0, which empties a slot, is refused" data-zh="参数表
+部分可用：Metal 4，默认关闭。缓冲、纹理、采样器和顶点步长都能用，还不能用地址 0 清空一个位置"></i><i class="mark partial" data-en="Command allocators
+Partly works: Metal 4, off by default. Does not report the memory that it uses" data-zh="命令分配器
+部分可用：Metal 4，默认关闭。还不能报告占用的内存"></i><i class="mark partial" data-en="Decoupled command queues and command buffers
+Partly works: Metal 4, off by default. Commits, events and presenting work. Presenting waits until the GPU has finished" data-zh="命令队列与命令缓冲分离
+部分可用：Metal 4，默认关闭。提交、事件和显示到屏幕都能用，显示的时候程序会等 GPU 画完"></i><i class="mark unported" data-en="Texture view pools
 Not ported yet" data-zh="纹理视图池
-暂未移植"></i><i class="mark unported" data-en="Command barriers
-Not ported yet: Metal 4" data-zh="命令屏障
-暂未移植：Metal 4"></i><i class="mark partial" data-en="Dedicated compilation contexts
-Partly works: Metal 4, off by default. Compute functions without specialization only" data-zh="独立编译环境
-部分可用：Metal 4，默认关闭。只能编译没有特化的计算函数"></i><i class="mark unported" data-en="Pipeline dataset serialization
-Not ported yet: Metal 4" data-zh="管线数据导出
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Flexible render pipeline state
+暂未移植"></i><i class="mark partial" data-en="Command barriers
+Partly works: Metal 4, off by default. Barriers and fences work and always wait for everything. Tile and mesh stages are refused" data-zh="命令屏障
+部分可用：Metal 4，默认关闭。屏障和栅栏能用，总是等待全部工作，还不支持 Tile 和 Mesh 阶段"></i><i class="mark partial" data-en="Dedicated compilation contexts
+Partly works: Metal 4, off by default. Compiles libraries, compute and render pipelines. No dynamic libraries" data-zh="独立编译环境
+部分可用：Metal 4，默认关闭。能编译着色器库、计算管线和渲染管线，还不支持动态库"></i><i class="mark partial" data-en="Pipeline dataset serialization
+Partly works: Metal 4, off by default. Writes an archive and takes pipelines out of it" data-zh="管线数据导出
+部分可用：Metal 4，默认关闭。能写出归档，也能从归档里取出管线"></i><i class="mark unported" data-en="Flexible render pipeline state
 Not ported yet: Metal 4" data-zh="灵活渲染管线
 暂未移植：Metal 4"></i><i class="mark unported" data-en="Color attachment mapping
 Not ported yet" data-zh="颜色附件映射
-暂未移植"></i><i class="mark unported" data-en="Machine learning encoding
-Not ported yet: Metal 4" data-zh="机器学习编码
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Tensors
-Not ported yet: Metal 4" data-zh="张量
-暂未移植：Metal 4"></i><i class="mark unported" data-en="Performance counter heaps
+暂未移植"></i><i class="mark partial" data-en="Machine learning encoding
+Partly works: Metal 4, off by default. Calculated on the CPU. 15 operations, and only networks in a format of our own" data-zh="机器学习编码
+部分可用：Metal 4，默认关闭。在 CPU 上计算，支持 15 种运算，只接受我们自己格式的网络文件"></i><i class="mark partial" data-en="Tensors
+Partly works: Metal 4, off by default. Creating, reading, writing and copying" data-zh="张量
+部分可用：Metal 4，默认关闭。能创建、读写和复制"></i><i class="mark unported" data-en="Performance counter heaps
 Not ported yet: Metal 4" data-zh="性能计数器堆
 暂未移植：Metal 4"></i><i class="mark unknown" data-en="Acquire and release memory ordering atomics
 Not determined yet: The test shader could not be built" data-zh="acquire/release 原子操作
@@ -729,7 +729,7 @@ Code, not verified" data-zh="读取时夹到边缘
 Code, not verified" data-zh="读取时的整数偏移
 有代码，未验证"></i><i class="mark code" data-en="Generic address space
 Code, not verified" data-zh="通用地址空间
-有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>585 / 1124</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>585</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>50</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>489</b></li></ul><h3>Metal 1–3 <span>585 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>83 / 139</p><div><i class="mark code" data-en="endEncoding
+有代码，未验证"></i></div></section></div></div><h2><span lang="en">Metal methods</span><span lang="zh">Metal 方法</span> <span>754 / 1112</span></h2><p lang="en">Every method of the public Metal protocols in the iPhoneOS 27.3 SDK, the same for all GPUs. A placeholder accepts the call and does nothing. The system's own base class answers some of the missing device methods.</p><p lang="zh">iPhoneOS 27.3 SDK 里 Metal 公开接口的全部方法，所有 GPU 都一样。“空函数”会接受调用，但什么都不做。缺少的设备方法里，有一部分由系统自带的基类回答。</p><ul class="legend"><li><i class="mark code"></i><span lang="en">Written</span><span lang="zh">已实现</span> <b>754</b></li><li><i class="mark partial"></i><span lang="en">Placeholder</span><span lang="zh">空函数</span> <b>49</b></li><li><i class="mark unported"></i><span lang="en">Not ported yet</span><span lang="zh">暂未移植</span> <b>309</b></li></ul><h3>Metal 1–3 <span>627 / 901</span></h3><div class="grid"><section style="--squares:16"><h4>Render<wbr>Command<wbr>Encoder</h4><p>87 / 139</p><div><i class="mark code" data-en="endEncoding
 Written" data-zh="endEncoding
 已实现"></i><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:
 Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:
@@ -943,13 +943,13 @@ Written" data-zh="drawIndexedPatches:patchStart:patchCount:patchIndexBuffer:patc
 Written" data-zh="drawIndexedPatches:patchIndexBuffer:patchIndexBufferOffset:controlPointIndexBuffer:controlPointIndexBufferOffset:indirectBuffer:indirectBufferOffset:
 已实现"></i><i class="mark code" data-en="setTileBytes:length:atIndex:
 Written" data-zh="setTileBytes:length:atIndex:
-已实现"></i><i class="mark unported" data-en="setTileBuffer:offset:atIndex:
-Not ported yet" data-zh="setTileBuffer:offset:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setTileBufferOffset:atIndex:
-Not ported yet" data-zh="setTileBufferOffset:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setTileBuffers:offsets:withRange:
-Not ported yet" data-zh="setTileBuffers:offsets:withRange:
-暂未移植"></i><i class="mark partial" data-en="setTileTexture:atIndex:
+已实现"></i><i class="mark code" data-en="setTileBuffer:offset:atIndex:
+Written" data-zh="setTileBuffer:offset:atIndex:
+已实现"></i><i class="mark code" data-en="setTileBufferOffset:atIndex:
+Written" data-zh="setTileBufferOffset:atIndex:
+已实现"></i><i class="mark code" data-en="setTileBuffers:offsets:withRange:
+Written" data-zh="setTileBuffers:offsets:withRange:
+已实现"></i><i class="mark partial" data-en="setTileTexture:atIndex:
 Placeholder" data-zh="setTileTexture:atIndex:
 空函数"></i><i class="mark partial" data-en="setTileTextures:withRange:
 Placeholder" data-zh="setTileTextures:withRange:
@@ -971,9 +971,9 @@ Not ported yet" data-zh="setTileIntersectionFunctionTable:atBufferIndex:
 Not ported yet" data-zh="setTileIntersectionFunctionTables:withBufferRange:
 暂未移植"></i><i class="mark unported" data-en="setTileAccelerationStructure:atBufferIndex:
 Not ported yet" data-zh="setTileAccelerationStructure:atBufferIndex:
-暂未移植"></i><i class="mark unported" data-en="dispatchThreadsPerTile:
-Not ported yet" data-zh="dispatchThreadsPerTile:
-暂未移植"></i><i class="mark partial" data-en="setThreadgroupMemoryLength:offset:atIndex:
+暂未移植"></i><i class="mark code" data-en="dispatchThreadsPerTile:
+Written" data-zh="dispatchThreadsPerTile:
+已实现"></i><i class="mark partial" data-en="setThreadgroupMemoryLength:offset:atIndex:
 Placeholder" data-zh="setThreadgroupMemoryLength:offset:atIndex:
 空函数"></i><i class="mark code" data-en="useResource:usage:
 Written" data-zh="useResource:usage:
@@ -1007,7 +1007,7 @@ Not ported yet" data-zh="setColorAttachmentMap:
 Written" data-zh="tileWidth
 已实现"></i><i class="mark code" data-en="tileHeight
 Written" data-zh="tileHeight
-已实现"></i></div></section><section style="--squares:16"><h4>Device</h4><p>90 / 132</p><div><i class="mark unported" data-en="newLogStateWithDescriptor:error:
+已实现"></i></div></section><section style="--squares:16"><h4>Device</h4><p>101 / 132</p><div><i class="mark unported" data-en="newLogStateWithDescriptor:error:
 Not ported yet" data-zh="newLogStateWithDescriptor:error:
 暂未移植"></i><i class="mark code" data-en="newCommandQueue
 Written" data-zh="newCommandQueue
@@ -1089,11 +1089,11 @@ Written" data-zh="supportsTextureSampleCount:
 Written" data-zh="minimumLinearTextureAlignmentForPixelFormat:
 已实现"></i><i class="mark code" data-en="minimumTextureBufferAlignmentForPixelFormat:
 Written" data-zh="minimumTextureBufferAlignmentForPixelFormat:
-已实现"></i><i class="mark unported" data-en="newRenderPipelineStateWithTileDescriptor:options:reflection:error:
-Not ported yet" data-zh="newRenderPipelineStateWithTileDescriptor:options:reflection:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithTileDescriptor:options:completionHandler:
-Not ported yet" data-zh="newRenderPipelineStateWithTileDescriptor:options:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithMeshDescriptor:options:reflection:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithTileDescriptor:options:reflection:error:
+Written" data-zh="newRenderPipelineStateWithTileDescriptor:options:reflection:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithTileDescriptor:options:completionHandler:
+Written" data-zh="newRenderPipelineStateWithTileDescriptor:options:completionHandler:
+已实现"></i><i class="mark unported" data-en="newRenderPipelineStateWithMeshDescriptor:options:reflection:error:
 Not ported yet" data-zh="newRenderPipelineStateWithMeshDescriptor:options:reflection:error:
 暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithMeshDescriptor:options:completionHandler:
 Not ported yet" data-zh="newRenderPipelineStateWithMeshDescriptor:options:completionHandler:
@@ -1169,27 +1169,27 @@ Not ported yet" data-zh="newTensorWithDescriptor:error:
 Not ported yet" data-zh="newTensorWithDescriptor:attachments:error:
 暂未移植"></i><i class="mark unported" data-en="functionHandleWithFunction:
 Not ported yet" data-zh="functionHandleWithFunction:
-暂未移植"></i><i class="mark unported" data-en="newCommandAllocator
-Not ported yet" data-zh="newCommandAllocator
-暂未移植"></i><i class="mark unported" data-en="newCommandAllocatorWithDescriptor:error:
-Not ported yet" data-zh="newCommandAllocatorWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newMTL4CommandQueue
-Not ported yet" data-zh="newMTL4CommandQueue
-暂未移植"></i><i class="mark unported" data-en="newMTL4CommandQueueWithDescriptor:error:
-Not ported yet" data-zh="newMTL4CommandQueueWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newCommandBuffer
-Not ported yet" data-zh="newCommandBuffer
-暂未移植"></i><i class="mark unported" data-en="newArgumentTableWithDescriptor:error:
-Not ported yet" data-zh="newArgumentTableWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newTextureViewPoolWithDescriptor:error:
+暂未移植"></i><i class="mark code" data-en="newCommandAllocator
+Written" data-zh="newCommandAllocator
+已实现"></i><i class="mark code" data-en="newCommandAllocatorWithDescriptor:error:
+Written" data-zh="newCommandAllocatorWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newMTL4CommandQueue
+Written" data-zh="newMTL4CommandQueue
+已实现"></i><i class="mark code" data-en="newMTL4CommandQueueWithDescriptor:error:
+Written" data-zh="newMTL4CommandQueueWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newCommandBuffer
+Written" data-zh="newCommandBuffer
+已实现"></i><i class="mark code" data-en="newArgumentTableWithDescriptor:error:
+Written" data-zh="newArgumentTableWithDescriptor:error:
+已实现"></i><i class="mark unported" data-en="newTextureViewPoolWithDescriptor:error:
 Not ported yet" data-zh="newTextureViewPoolWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newCompilerWithDescriptor:error:
-Not ported yet" data-zh="newCompilerWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newArchiveWithURL:error:
-Not ported yet" data-zh="newArchiveWithURL:error:
-暂未移植"></i><i class="mark unported" data-en="newPipelineDataSetSerializerWithDescriptor:
-Not ported yet" data-zh="newPipelineDataSetSerializerWithDescriptor:
-暂未移植"></i><i class="mark unported" data-en="newBufferWithLength:options:placementSparsePageSize:
+暂未移植"></i><i class="mark code" data-en="newCompilerWithDescriptor:error:
+Written" data-zh="newCompilerWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newArchiveWithURL:error:
+Written" data-zh="newArchiveWithURL:error:
+已实现"></i><i class="mark code" data-en="newPipelineDataSetSerializerWithDescriptor:
+Written" data-zh="newPipelineDataSetSerializerWithDescriptor:
+已实现"></i><i class="mark unported" data-en="newBufferWithLength:options:placementSparsePageSize:
 Not ported yet" data-zh="newBufferWithLength:options:placementSparsePageSize:
 暂未移植"></i><i class="mark unported" data-en="newCounterHeapWithDescriptor:error:
 Not ported yet" data-zh="newCounterHeapWithDescriptor:error:
@@ -1727,59 +1727,59 @@ Written" data-zh="requiredThreadsPerTileThreadgroup
 Written" data-zh="requiredThreadsPerObjectThreadgroup
 已实现"></i><i class="mark code" data-en="requiredThreadsPerMeshThreadgroup
 Written" data-zh="requiredThreadsPerMeshThreadgroup
-已实现"></i></div></section><section style="--squares:7"><h4>Tensor</h4><p>0 / 26</p><div><i class="mark unported" data-en="allocatedSize
-Not ported yet" data-zh="allocatedSize
-暂未移植"></i><i class="mark unported" data-en="setPurgeableState:
-Not ported yet" data-zh="setPurgeableState:
-暂未移植"></i><i class="mark unported" data-en="makeAliasable
-Not ported yet" data-zh="makeAliasable
-暂未移植"></i><i class="mark unported" data-en="isAliasable
-Not ported yet" data-zh="isAliasable
-暂未移植"></i><i class="mark unported" data-en="setOwnerWithIdentity:
-Not ported yet" data-zh="setOwnerWithIdentity:
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="cpuCacheMode
-Not ported yet" data-zh="cpuCacheMode
-暂未移植"></i><i class="mark unported" data-en="storageMode
-Not ported yet" data-zh="storageMode
-暂未移植"></i><i class="mark unported" data-en="hazardTrackingMode
-Not ported yet" data-zh="hazardTrackingMode
-暂未移植"></i><i class="mark unported" data-en="resourceOptions
-Not ported yet" data-zh="resourceOptions
-暂未移植"></i><i class="mark unported" data-en="heap
-Not ported yet" data-zh="heap
-暂未移植"></i><i class="mark unported" data-en="heapOffset
-Not ported yet" data-zh="heapOffset
-暂未移植"></i><i class="mark unported" data-en="replaceSliceOrigin:sliceDimensions:withBytes:strides:
-Not ported yet" data-zh="replaceSliceOrigin:sliceDimensions:withBytes:strides:
-暂未移植"></i><i class="mark unported" data-en="getBytes:strides:fromSliceOrigin:sliceDimensions:
-Not ported yet" data-zh="getBytes:strides:fromSliceOrigin:sliceDimensions:
-暂未移植"></i><i class="mark unported" data-en="getBytes:strides:fromSliceOrigin:sliceDimensions:plane:
-Not ported yet" data-zh="getBytes:strides:fromSliceOrigin:sliceDimensions:plane:
-暂未移植"></i><i class="mark unported" data-en="replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:
-Not ported yet" data-zh="replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:
-暂未移植"></i><i class="mark unported" data-en="gpuResourceID
-Not ported yet" data-zh="gpuResourceID
-暂未移植"></i><i class="mark unported" data-en="buffer
-Not ported yet" data-zh="buffer
-暂未移植"></i><i class="mark unported" data-en="bufferOffset
-Not ported yet" data-zh="bufferOffset
-暂未移植"></i><i class="mark unported" data-en="strides
-Not ported yet" data-zh="strides
-暂未移植"></i><i class="mark unported" data-en="dimensions
-Not ported yet" data-zh="dimensions
-暂未移植"></i><i class="mark unported" data-en="dataType
-Not ported yet" data-zh="dataType
-暂未移植"></i><i class="mark unported" data-en="usage
-Not ported yet" data-zh="usage
-暂未移植"></i><i class="mark unported" data-en="auxiliaryPlanes
-Not ported yet" data-zh="auxiliaryPlanes
-暂未移植"></i></div></section><section style="--squares:7"><h4>Intersection<wbr>Function<wbr>Table</h4><p>0 / 25</p><div><i class="mark unported" data-en="allocatedSize
+已实现"></i></div></section><section style="--squares:7"><h4>Tensor</h4><p>26 / 26</p><div><i class="mark code" data-en="allocatedSize
+Written" data-zh="allocatedSize
+已实现"></i><i class="mark code" data-en="setPurgeableState:
+Written" data-zh="setPurgeableState:
+已实现"></i><i class="mark code" data-en="makeAliasable
+Written" data-zh="makeAliasable
+已实现"></i><i class="mark code" data-en="isAliasable
+Written" data-zh="isAliasable
+已实现"></i><i class="mark code" data-en="setOwnerWithIdentity:
+Written" data-zh="setOwnerWithIdentity:
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="cpuCacheMode
+Written" data-zh="cpuCacheMode
+已实现"></i><i class="mark code" data-en="storageMode
+Written" data-zh="storageMode
+已实现"></i><i class="mark code" data-en="hazardTrackingMode
+Written" data-zh="hazardTrackingMode
+已实现"></i><i class="mark code" data-en="resourceOptions
+Written" data-zh="resourceOptions
+已实现"></i><i class="mark code" data-en="heap
+Written" data-zh="heap
+已实现"></i><i class="mark code" data-en="heapOffset
+Written" data-zh="heapOffset
+已实现"></i><i class="mark code" data-en="replaceSliceOrigin:sliceDimensions:withBytes:strides:
+Written" data-zh="replaceSliceOrigin:sliceDimensions:withBytes:strides:
+已实现"></i><i class="mark code" data-en="getBytes:strides:fromSliceOrigin:sliceDimensions:
+Written" data-zh="getBytes:strides:fromSliceOrigin:sliceDimensions:
+已实现"></i><i class="mark code" data-en="getBytes:strides:fromSliceOrigin:sliceDimensions:plane:
+Written" data-zh="getBytes:strides:fromSliceOrigin:sliceDimensions:plane:
+已实现"></i><i class="mark code" data-en="replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:
+Written" data-zh="replaceSliceOrigin:sliceDimensions:plane:withBytes:strides:
+已实现"></i><i class="mark code" data-en="gpuResourceID
+Written" data-zh="gpuResourceID
+已实现"></i><i class="mark code" data-en="buffer
+Written" data-zh="buffer
+已实现"></i><i class="mark code" data-en="bufferOffset
+Written" data-zh="bufferOffset
+已实现"></i><i class="mark code" data-en="strides
+Written" data-zh="strides
+已实现"></i><i class="mark code" data-en="dimensions
+Written" data-zh="dimensions
+已实现"></i><i class="mark code" data-en="dataType
+Written" data-zh="dataType
+已实现"></i><i class="mark code" data-en="usage
+Written" data-zh="usage
+已实现"></i><i class="mark code" data-en="auxiliaryPlanes
+Written" data-zh="auxiliaryPlanes
+已实现"></i></div></section><section style="--squares:7"><h4>Intersection<wbr>Function<wbr>Table</h4><p>0 / 25</p><div><i class="mark unported" data-en="allocatedSize
 Not ported yet" data-zh="allocatedSize
 暂未移植"></i><i class="mark unported" data-en="setPurgeableState:
 Not ported yet" data-zh="setPurgeableState:
@@ -1829,7 +1829,7 @@ Not ported yet" data-zh="setVisibleFunctionTable:atBufferIndex:
 Not ported yet" data-zh="setVisibleFunctionTables:withBufferRange:
 暂未移植"></i><i class="mark unported" data-en="gpuResourceID
 Not ported yet" data-zh="gpuResourceID
-暂未移植"></i></div></section><section style="--squares:7"><h4>Buffer</h4><p>20 / 23</p><div><i class="mark code" data-en="allocatedSize
+暂未移植"></i></div></section><section style="--squares:7"><h4>Buffer</h4><p>21 / 23</p><div><i class="mark code" data-en="allocatedSize
 Written" data-zh="allocatedSize
 已实现"></i><i class="mark code" data-en="setPurgeableState:
 Written" data-zh="setPurgeableState:
@@ -1863,9 +1863,9 @@ Written" data-zh="contents
 Written" data-zh="didModifyRange:
 已实现"></i><i class="mark code" data-en="newTextureWithDescriptor:offset:bytesPerRow:
 Written" data-zh="newTextureWithDescriptor:offset:bytesPerRow:
-已实现"></i><i class="mark partial" data-en="newTensorWithDescriptor:offset:error:
-Placeholder" data-zh="newTensorWithDescriptor:offset:error:
-空函数"></i><i class="mark partial" data-en="addDebugMarker:range:
+已实现"></i><i class="mark code" data-en="newTensorWithDescriptor:offset:error:
+Written" data-zh="newTensorWithDescriptor:offset:error:
+已实现"></i><i class="mark partial" data-en="addDebugMarker:range:
 Placeholder" data-zh="addDebugMarker:range:
 空函数"></i><i class="mark partial" data-en="removeAllDebugMarkers
 Placeholder" data-zh="removeAllDebugMarkers
@@ -2531,25 +2531,25 @@ Not ported yet" data-zh="addLogHandler:
 Not ported yet" data-zh="buffer
 暂未移植"></i></div></section><section style="--squares:6"><h4>IOScratch<wbr>Buffer<wbr>Allocator</h4><p>0 / 1</p><div><i class="mark unported" data-en="newScratchBufferWithMinimumSize:
 Not ported yet" data-zh="newScratchBufferWithMinimumSize:
-暂未移植"></i></div></section></div><h3>Metal 4 <span>0 / 223</span></h3><div class="grid"><section style="--squares:10"><h4>Render<wbr>Command<wbr>Encoder</h4><p>0 / 53</p><div><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="updateFence:afterEncoderStages:
-Not ported yet" data-zh="updateFence:afterEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="waitForFence:beforeEncoderStages:
-Not ported yet" data-zh="waitForFence:beforeEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="insertDebugSignpost:
+暂未移植"></i></div></section></div><h3><span lang="en">Metal 4, off by default</span><span lang="zh">Metal 4，默认关闭</span> <span>127 / 211</span></h3><div class="grid"><section style="--squares:10"><h4>Render<wbr>Command<wbr>Encoder</h4><p>29 / 53</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
+Written" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
+Written" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
+Written" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="updateFence:afterEncoderStages:
+Written" data-zh="updateFence:afterEncoderStages:
+已实现"></i><i class="mark code" data-en="waitForFence:beforeEncoderStages:
+Written" data-zh="waitForFence:beforeEncoderStages:
+已实现"></i><i class="mark unported" data-en="insertDebugSignpost:
 Not ported yet" data-zh="insertDebugSignpost:
 暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
 Not ported yet" data-zh="pushDebugGroup:
 暂未移植"></i><i class="mark unported" data-en="popDebugGroup
 Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark unported" data-en="endEncoding
-Not ported yet" data-zh="endEncoding
-暂未移植"></i><i class="mark unported" data-en="label
+暂未移植"></i><i class="mark code" data-en="endEncoding
+Written" data-zh="endEncoding
+已实现"></i><i class="mark unported" data-en="label
 Not ported yet" data-zh="label
 暂未移植"></i><i class="mark unported" data-en="setLabel:
 Not ported yet" data-zh="setLabel:
@@ -2557,37 +2557,37 @@ Not ported yet" data-zh="setLabel:
 Not ported yet" data-zh="commandBuffer
 暂未移植"></i><i class="mark unported" data-en="setColorAttachmentMap:
 Not ported yet" data-zh="setColorAttachmentMap:
-暂未移植"></i><i class="mark unported" data-en="setRenderPipelineState:
-Not ported yet" data-zh="setRenderPipelineState:
-暂未移植"></i><i class="mark unported" data-en="setViewport:
-Not ported yet" data-zh="setViewport:
-暂未移植"></i><i class="mark unported" data-en="setViewports:count:
-Not ported yet" data-zh="setViewports:count:
-暂未移植"></i><i class="mark unported" data-en="setVertexAmplificationCount:viewMappings:
+暂未移植"></i><i class="mark code" data-en="setRenderPipelineState:
+Written" data-zh="setRenderPipelineState:
+已实现"></i><i class="mark code" data-en="setViewport:
+Written" data-zh="setViewport:
+已实现"></i><i class="mark code" data-en="setViewports:count:
+Written" data-zh="setViewports:count:
+已实现"></i><i class="mark unported" data-en="setVertexAmplificationCount:viewMappings:
 Not ported yet" data-zh="setVertexAmplificationCount:viewMappings:
-暂未移植"></i><i class="mark unported" data-en="setCullMode:
-Not ported yet" data-zh="setCullMode:
-暂未移植"></i><i class="mark unported" data-en="setDepthClipMode:
-Not ported yet" data-zh="setDepthClipMode:
-暂未移植"></i><i class="mark unported" data-en="setDepthBias:slopeScale:clamp:
-Not ported yet" data-zh="setDepthBias:slopeScale:clamp:
-暂未移植"></i><i class="mark unported" data-en="setDepthTestMinBound:maxBound:
+暂未移植"></i><i class="mark code" data-en="setCullMode:
+Written" data-zh="setCullMode:
+已实现"></i><i class="mark code" data-en="setDepthClipMode:
+Written" data-zh="setDepthClipMode:
+已实现"></i><i class="mark code" data-en="setDepthBias:slopeScale:clamp:
+Written" data-zh="setDepthBias:slopeScale:clamp:
+已实现"></i><i class="mark unported" data-en="setDepthTestMinBound:maxBound:
 Not ported yet" data-zh="setDepthTestMinBound:maxBound:
-暂未移植"></i><i class="mark unported" data-en="setScissorRect:
-Not ported yet" data-zh="setScissorRect:
-暂未移植"></i><i class="mark unported" data-en="setScissorRects:count:
-Not ported yet" data-zh="setScissorRects:count:
-暂未移植"></i><i class="mark unported" data-en="setTriangleFillMode:
-Not ported yet" data-zh="setTriangleFillMode:
-暂未移植"></i><i class="mark unported" data-en="setBlendColorRed:green:blue:alpha:
-Not ported yet" data-zh="setBlendColorRed:green:blue:alpha:
-暂未移植"></i><i class="mark unported" data-en="setDepthStencilState:
-Not ported yet" data-zh="setDepthStencilState:
-暂未移植"></i><i class="mark unported" data-en="setStencilReferenceValue:
-Not ported yet" data-zh="setStencilReferenceValue:
-暂未移植"></i><i class="mark unported" data-en="setStencilFrontReferenceValue:backReferenceValue:
-Not ported yet" data-zh="setStencilFrontReferenceValue:backReferenceValue:
-暂未移植"></i><i class="mark unported" data-en="setVisibilityResultMode:offset:
+暂未移植"></i><i class="mark code" data-en="setScissorRect:
+Written" data-zh="setScissorRect:
+已实现"></i><i class="mark code" data-en="setScissorRects:count:
+Written" data-zh="setScissorRects:count:
+已实现"></i><i class="mark code" data-en="setTriangleFillMode:
+Written" data-zh="setTriangleFillMode:
+已实现"></i><i class="mark code" data-en="setBlendColorRed:green:blue:alpha:
+Written" data-zh="setBlendColorRed:green:blue:alpha:
+已实现"></i><i class="mark code" data-en="setDepthStencilState:
+Written" data-zh="setDepthStencilState:
+已实现"></i><i class="mark code" data-en="setStencilReferenceValue:
+Written" data-zh="setStencilReferenceValue:
+已实现"></i><i class="mark code" data-en="setStencilFrontReferenceValue:backReferenceValue:
+Written" data-zh="setStencilFrontReferenceValue:backReferenceValue:
+已实现"></i><i class="mark unported" data-en="setVisibilityResultMode:offset:
 Not ported yet" data-zh="setVisibilityResultMode:offset:
 暂未移植"></i><i class="mark unported" data-en="setColorStoreAction:atIndex:
 Not ported yet" data-zh="setColorStoreAction:atIndex:
@@ -2595,23 +2595,23 @@ Not ported yet" data-zh="setColorStoreAction:atIndex:
 Not ported yet" data-zh="setDepthStoreAction:
 暂未移植"></i><i class="mark unported" data-en="setStencilStoreAction:
 Not ported yet" data-zh="setStencilStoreAction:
-暂未移植"></i><i class="mark unported" data-en="drawPrimitives:vertexStart:vertexCount:
-Not ported yet" data-zh="drawPrimitives:vertexStart:vertexCount:
-暂未移植"></i><i class="mark unported" data-en="drawPrimitives:vertexStart:vertexCount:instanceCount:
-Not ported yet" data-zh="drawPrimitives:vertexStart:vertexCount:instanceCount:
-暂未移植"></i><i class="mark unported" data-en="drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:
-Not ported yet" data-zh="drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:
-暂未移植"></i><i class="mark unported" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:
-Not ported yet" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:
-暂未移植"></i><i class="mark unported" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:
-Not ported yet" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:
-暂未移植"></i><i class="mark unported" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:
-Not ported yet" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:
-暂未移植"></i><i class="mark unported" data-en="drawPrimitives:indirectBuffer:
-Not ported yet" data-zh="drawPrimitives:indirectBuffer:
-暂未移植"></i><i class="mark unported" data-en="drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:
-Not ported yet" data-zh="drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:
-暂未移植"></i><i class="mark unported" data-en="executeCommandsInBuffer:withRange:
+暂未移植"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:
+Written" data-zh="drawPrimitives:vertexStart:vertexCount:
+已实现"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:instanceCount:
+Written" data-zh="drawPrimitives:vertexStart:vertexCount:instanceCount:
+已实现"></i><i class="mark code" data-en="drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:
+Written" data-zh="drawPrimitives:vertexStart:vertexCount:instanceCount:baseInstance:
+已实现"></i><i class="mark code" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:
+Written" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:
+已实现"></i><i class="mark code" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:
+Written" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:
+已实现"></i><i class="mark code" data-en="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:
+Written" data-zh="drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferLength:instanceCount:baseVertex:baseInstance:
+已实现"></i><i class="mark code" data-en="drawPrimitives:indirectBuffer:
+Written" data-zh="drawPrimitives:indirectBuffer:
+已实现"></i><i class="mark code" data-en="drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:
+Written" data-zh="drawIndexedPrimitives:indexType:indexBuffer:indexBufferLength:indirectBuffer:
+已实现"></i><i class="mark unported" data-en="executeCommandsInBuffer:withRange:
 Not ported yet" data-zh="executeCommandsInBuffer:withRange:
 暂未移植"></i><i class="mark unported" data-en="executeCommandsInBuffer:indirectBuffer:
 Not ported yet" data-zh="executeCommandsInBuffer:indirectBuffer:
@@ -2627,35 +2627,35 @@ Not ported yet" data-zh="drawMeshThreadgroupsWithIndirectBuffer:threadsPerObject
 Not ported yet" data-zh="dispatchThreadsPerTile:
 暂未移植"></i><i class="mark unported" data-en="setThreadgroupMemoryLength:offset:atIndex:
 Not ported yet" data-zh="setThreadgroupMemoryLength:offset:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setArgumentTable:atStages:
-Not ported yet" data-zh="setArgumentTable:atStages:
-暂未移植"></i><i class="mark unported" data-en="setFrontFacingWinding:
-Not ported yet" data-zh="setFrontFacingWinding:
-暂未移植"></i><i class="mark unported" data-en="writeTimestampWithGranularity:afterStage:intoHeap:atIndex:
+暂未移植"></i><i class="mark code" data-en="setArgumentTable:atStages:
+Written" data-zh="setArgumentTable:atStages:
+已实现"></i><i class="mark code" data-en="setFrontFacingWinding:
+Written" data-zh="setFrontFacingWinding:
+已实现"></i><i class="mark unported" data-en="writeTimestampWithGranularity:afterStage:intoHeap:atIndex:
 Not ported yet" data-zh="writeTimestampWithGranularity:afterStage:intoHeap:atIndex:
 暂未移植"></i><i class="mark unported" data-en="tileWidth
 Not ported yet" data-zh="tileWidth
 暂未移植"></i><i class="mark unported" data-en="tileHeight
 Not ported yet" data-zh="tileHeight
-暂未移植"></i></div></section><section style="--squares:10"><h4>Compute<wbr>Command<wbr>Encoder</h4><p>0 / 49</p><div><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="updateFence:afterEncoderStages:
-Not ported yet" data-zh="updateFence:afterEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="waitForFence:beforeEncoderStages:
-Not ported yet" data-zh="waitForFence:beforeEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="insertDebugSignpost:
+暂未移植"></i></div></section><section style="--squares:10"><h4>Compute<wbr>Command<wbr>Encoder</h4><p>24 / 49</p><div><i class="mark code" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
+Written" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
+Written" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
+Written" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
+已实现"></i><i class="mark code" data-en="updateFence:afterEncoderStages:
+Written" data-zh="updateFence:afterEncoderStages:
+已实现"></i><i class="mark code" data-en="waitForFence:beforeEncoderStages:
+Written" data-zh="waitForFence:beforeEncoderStages:
+已实现"></i><i class="mark unported" data-en="insertDebugSignpost:
 Not ported yet" data-zh="insertDebugSignpost:
 暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
 Not ported yet" data-zh="pushDebugGroup:
 暂未移植"></i><i class="mark unported" data-en="popDebugGroup
 Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark unported" data-en="endEncoding
-Not ported yet" data-zh="endEncoding
-暂未移植"></i><i class="mark unported" data-en="label
+暂未移植"></i><i class="mark code" data-en="endEncoding
+Written" data-zh="endEncoding
+已实现"></i><i class="mark unported" data-en="label
 Not ported yet" data-zh="label
 暂未移植"></i><i class="mark unported" data-en="setLabel:
 Not ported yet" data-zh="setLabel:
@@ -2663,49 +2663,49 @@ Not ported yet" data-zh="setLabel:
 Not ported yet" data-zh="commandBuffer
 暂未移植"></i><i class="mark unported" data-en="stages
 Not ported yet" data-zh="stages
-暂未移植"></i><i class="mark unported" data-en="setComputePipelineState:
-Not ported yet" data-zh="setComputePipelineState:
-暂未移植"></i><i class="mark unported" data-en="setThreadgroupMemoryLength:atIndex:
+暂未移植"></i><i class="mark code" data-en="setComputePipelineState:
+Written" data-zh="setComputePipelineState:
+已实现"></i><i class="mark unported" data-en="setThreadgroupMemoryLength:atIndex:
 Not ported yet" data-zh="setThreadgroupMemoryLength:atIndex:
 暂未移植"></i><i class="mark unported" data-en="setImageblockWidth:height:
 Not ported yet" data-zh="setImageblockWidth:height:
-暂未移植"></i><i class="mark unported" data-en="dispatchThreads:threadsPerThreadgroup:
-Not ported yet" data-zh="dispatchThreads:threadsPerThreadgroup:
-暂未移植"></i><i class="mark unported" data-en="dispatchThreadgroups:threadsPerThreadgroup:
-Not ported yet" data-zh="dispatchThreadgroups:threadsPerThreadgroup:
-暂未移植"></i><i class="mark unported" data-en="dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:
-Not ported yet" data-zh="dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:
-暂未移植"></i><i class="mark unported" data-en="dispatchThreadsWithIndirectBuffer:
-Not ported yet" data-zh="dispatchThreadsWithIndirectBuffer:
-暂未移植"></i><i class="mark unported" data-en="executeCommandsInBuffer:withRange:
+暂未移植"></i><i class="mark code" data-en="dispatchThreads:threadsPerThreadgroup:
+Written" data-zh="dispatchThreads:threadsPerThreadgroup:
+已实现"></i><i class="mark code" data-en="dispatchThreadgroups:threadsPerThreadgroup:
+Written" data-zh="dispatchThreadgroups:threadsPerThreadgroup:
+已实现"></i><i class="mark code" data-en="dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:
+Written" data-zh="dispatchThreadgroupsWithIndirectBuffer:threadsPerThreadgroup:
+已实现"></i><i class="mark code" data-en="dispatchThreadsWithIndirectBuffer:
+Written" data-zh="dispatchThreadsWithIndirectBuffer:
+已实现"></i><i class="mark unported" data-en="executeCommandsInBuffer:withRange:
 Not ported yet" data-zh="executeCommandsInBuffer:withRange:
 暂未移植"></i><i class="mark unported" data-en="executeCommandsInBuffer:indirectBuffer:
 Not ported yet" data-zh="executeCommandsInBuffer:indirectBuffer:
-暂未移植"></i><i class="mark unported" data-en="copyFromTexture:toTexture:
-Not ported yet" data-zh="copyFromTexture:toTexture:
-暂未移植"></i><i class="mark unported" data-en="copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:
-Not ported yet" data-zh="copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:
-暂未移植"></i><i class="mark unported" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
-Not ported yet" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
-暂未移植"></i><i class="mark unported" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:
-Not ported yet" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:
-暂未移植"></i><i class="mark unported" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:
-Not ported yet" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:
-暂未移植"></i><i class="mark unported" data-en="copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:
-Not ported yet" data-zh="copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:
-暂未移植"></i><i class="mark unported" data-en="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
-Not ported yet" data-zh="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
-暂未移植"></i><i class="mark unported" data-en="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:
-Not ported yet" data-zh="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:
-暂未移植"></i><i class="mark unported" data-en="copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:
-Not ported yet" data-zh="copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:
-暂未移植"></i><i class="mark unported" data-en="copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:
-Not ported yet" data-zh="copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:
-暂未移植"></i><i class="mark unported" data-en="generateMipmapsForTexture:
-Not ported yet" data-zh="generateMipmapsForTexture:
-暂未移植"></i><i class="mark unported" data-en="fillBuffer:range:value:
-Not ported yet" data-zh="fillBuffer:range:value:
-暂未移植"></i><i class="mark unported" data-en="optimizeContentsForGPUAccess:
+暂未移植"></i><i class="mark code" data-en="copyFromTexture:toTexture:
+Written" data-zh="copyFromTexture:toTexture:
+已实现"></i><i class="mark code" data-en="copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:
+Written" data-zh="copyFromTexture:sourceSlice:sourceLevel:toTexture:destinationSlice:destinationLevel:sliceCount:levelCount:
+已实现"></i><i class="mark code" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
+Written" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
+已实现"></i><i class="mark code" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:
+Written" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:
+已实现"></i><i class="mark code" data-en="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:
+Written" data-zh="copyFromTexture:sourceSlice:sourceLevel:sourceOrigin:sourceSize:toBuffer:destinationOffset:destinationBytesPerRow:destinationBytesPerImage:options:
+已实现"></i><i class="mark code" data-en="copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:
+Written" data-zh="copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:
+已实现"></i><i class="mark code" data-en="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
+Written" data-zh="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:
+已实现"></i><i class="mark code" data-en="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:
+Written" data-zh="copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options:
+已实现"></i><i class="mark code" data-en="copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:
+Written" data-zh="copyFromTensor:sourceOrigin:sourceDimensions:toTensor:destinationOrigin:destinationDimensions:
+已实现"></i><i class="mark code" data-en="copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:
+Written" data-zh="copyFromTensor:sourceOrigin:sourceDimensions:sourcePlane:toTensor:destinationOrigin:destinationDimensions:destinationPlane:
+已实现"></i><i class="mark code" data-en="generateMipmapsForTexture:
+Written" data-zh="generateMipmapsForTexture:
+已实现"></i><i class="mark code" data-en="fillBuffer:range:value:
+Written" data-zh="fillBuffer:range:value:
+已实现"></i><i class="mark unported" data-en="optimizeContentsForGPUAccess:
 Not ported yet" data-zh="optimizeContentsForGPUAccess:
 暂未移植"></i><i class="mark unported" data-en="optimizeContentsForGPUAccess:slice:level:
 Not ported yet" data-zh="optimizeContentsForGPUAccess:slice:level:
@@ -2719,9 +2719,9 @@ Not ported yet" data-zh="resetCommandsInBuffer:withRange:
 Not ported yet" data-zh="copyIndirectCommandBuffer:sourceRange:destination:destinationIndex:
 暂未移植"></i><i class="mark unported" data-en="optimizeIndirectCommandBuffer:withRange:
 Not ported yet" data-zh="optimizeIndirectCommandBuffer:withRange:
-暂未移植"></i><i class="mark unported" data-en="setArgumentTable:
-Not ported yet" data-zh="setArgumentTable:
-暂未移植"></i><i class="mark unported" data-en="buildAccelerationStructure:descriptor:scratchBuffer:
+暂未移植"></i><i class="mark code" data-en="setArgumentTable:
+Written" data-zh="setArgumentTable:
+已实现"></i><i class="mark unported" data-en="buildAccelerationStructure:descriptor:scratchBuffer:
 Not ported yet" data-zh="buildAccelerationStructure:descriptor:scratchBuffer:
 暂未移植"></i><i class="mark unported" data-en="refitAccelerationStructure:descriptor:destination:scratchBuffer:
 Not ported yet" data-zh="refitAccelerationStructure:descriptor:destination:scratchBuffer:
@@ -2735,21 +2735,21 @@ Not ported yet" data-zh="writeCompactedAccelerationStructureSize:toBuffer:
 Not ported yet" data-zh="copyAndCompactAccelerationStructure:toAccelerationStructure:
 暂未移植"></i><i class="mark unported" data-en="writeTimestampWithGranularity:intoHeap:atIndex:
 Not ported yet" data-zh="writeTimestampWithGranularity:intoHeap:atIndex:
-暂未移植"></i></div></section><section style="--squares:7"><h4>Compiler</h4><p>0 / 23</p><div><i class="mark unported" data-en="newLibraryWithDescriptor:error:
-Not ported yet" data-zh="newLibraryWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newDynamicLibrary:error:
+暂未移植"></i></div></section><section style="--squares:7"><h4>Compiler</h4><p>14 / 23</p><div><i class="mark code" data-en="newLibraryWithDescriptor:error:
+Written" data-zh="newLibraryWithDescriptor:error:
+已实现"></i><i class="mark unported" data-en="newDynamicLibrary:error:
 Not ported yet" data-zh="newDynamicLibrary:error:
 暂未移植"></i><i class="mark unported" data-en="newDynamicLibraryWithURL:error:
 Not ported yet" data-zh="newDynamicLibraryWithURL:error:
-暂未移植"></i><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:compilerTaskOptions:error:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:compilerTaskOptions:error:
-暂未移植"></i><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:
+暂未移植"></i><i class="mark code" data-en="newComputePipelineStateWithDescriptor:compilerTaskOptions:error:
+Written" data-zh="newComputePipelineStateWithDescriptor:compilerTaskOptions:error:
+已实现"></i><i class="mark code" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
+Written" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:
+Written" data-zh="newRenderPipelineStateWithDescriptor:compilerTaskOptions:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
+Written" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:error:
+已实现"></i><i class="mark unported" data-en="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:
 Not ported yet" data-zh="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:error:
 暂未移植"></i><i class="mark unported" data-en="newBinaryFunctionWithDescriptor:compilerTaskOptions:error:
 Not ported yet" data-zh="newBinaryFunctionWithDescriptor:compilerTaskOptions:error:
@@ -2759,47 +2759,47 @@ Not ported yet" data-zh="newLibraryWithDescriptor:completionHandler:
 Not ported yet" data-zh="newDynamicLibrary:completionHandler:
 暂未移植"></i><i class="mark unported" data-en="newDynamicLibraryWithURL:completionHandler:
 Not ported yet" data-zh="newDynamicLibraryWithURL:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:
+暂未移植"></i><i class="mark code" data-en="newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
+Written" data-zh="newComputePipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
+已实现"></i><i class="mark code" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
+Written" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
+Written" data-zh="newRenderPipelineStateWithDescriptor:compilerTaskOptions:completionHandler:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
+Written" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:compilerTaskOptions:completionHandler:
+已实现"></i><i class="mark unported" data-en="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:
 Not ported yet" data-zh="newRenderPipelineStateBySpecializationWithDescriptor:pipeline:completionHandler:
 暂未移植"></i><i class="mark unported" data-en="newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:
 Not ported yet" data-zh="newBinaryFunctionWithDescriptor:compilerTaskOptions:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="newMachineLearningPipelineStateWithDescriptor:error:
-Not ported yet" data-zh="newMachineLearningPipelineStateWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newMachineLearningPipelineStateWithDescriptor:completionHandler:
-Not ported yet" data-zh="newMachineLearningPipelineStateWithDescriptor:completionHandler:
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="pipelineDataSetSerializer
-Not ported yet" data-zh="pipelineDataSetSerializer
-暂未移植"></i></div></section><section style="--squares:6"><h4>Command<wbr>Buffer</h4><p>0 / 16</p><div><i class="mark unported" data-en="beginCommandBufferWithAllocator:
-Not ported yet" data-zh="beginCommandBufferWithAllocator:
-暂未移植"></i><i class="mark unported" data-en="beginCommandBufferWithAllocator:options:
+暂未移植"></i><i class="mark code" data-en="newMachineLearningPipelineStateWithDescriptor:error:
+Written" data-zh="newMachineLearningPipelineStateWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newMachineLearningPipelineStateWithDescriptor:completionHandler:
+Written" data-zh="newMachineLearningPipelineStateWithDescriptor:completionHandler:
+已实现"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="pipelineDataSetSerializer
+Written" data-zh="pipelineDataSetSerializer
+已实现"></i></div></section><section style="--squares:6"><h4>Command<wbr>Buffer</h4><p>11 / 16</p><div><i class="mark code" data-en="beginCommandBufferWithAllocator:
+Written" data-zh="beginCommandBufferWithAllocator:
+已实现"></i><i class="mark unported" data-en="beginCommandBufferWithAllocator:options:
 Not ported yet" data-zh="beginCommandBufferWithAllocator:options:
-暂未移植"></i><i class="mark unported" data-en="endCommandBuffer
-Not ported yet" data-zh="endCommandBuffer
-暂未移植"></i><i class="mark unported" data-en="renderCommandEncoderWithDescriptor:
-Not ported yet" data-zh="renderCommandEncoderWithDescriptor:
-暂未移植"></i><i class="mark unported" data-en="renderCommandEncoderWithDescriptor:options:
-Not ported yet" data-zh="renderCommandEncoderWithDescriptor:options:
-暂未移植"></i><i class="mark unported" data-en="computeCommandEncoder
-Not ported yet" data-zh="computeCommandEncoder
-暂未移植"></i><i class="mark unported" data-en="machineLearningCommandEncoder
-Not ported yet" data-zh="machineLearningCommandEncoder
-暂未移植"></i><i class="mark unported" data-en="useResidencySet:
-Not ported yet" data-zh="useResidencySet:
-暂未移植"></i><i class="mark unported" data-en="useResidencySets:count:
-Not ported yet" data-zh="useResidencySets:count:
-暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
+暂未移植"></i><i class="mark code" data-en="endCommandBuffer
+Written" data-zh="endCommandBuffer
+已实现"></i><i class="mark code" data-en="renderCommandEncoderWithDescriptor:
+Written" data-zh="renderCommandEncoderWithDescriptor:
+已实现"></i><i class="mark code" data-en="renderCommandEncoderWithDescriptor:options:
+Written" data-zh="renderCommandEncoderWithDescriptor:options:
+已实现"></i><i class="mark code" data-en="computeCommandEncoder
+Written" data-zh="computeCommandEncoder
+已实现"></i><i class="mark code" data-en="machineLearningCommandEncoder
+Written" data-zh="machineLearningCommandEncoder
+已实现"></i><i class="mark code" data-en="useResidencySet:
+Written" data-zh="useResidencySet:
+已实现"></i><i class="mark code" data-en="useResidencySets:count:
+Written" data-zh="useResidencySets:count:
+已实现"></i><i class="mark unported" data-en="pushDebugGroup:
 Not ported yet" data-zh="pushDebugGroup:
 暂未移植"></i><i class="mark unported" data-en="popDebugGroup
 Not ported yet" data-zh="popDebugGroup
@@ -2807,33 +2807,33 @@ Not ported yet" data-zh="popDebugGroup
 Not ported yet" data-zh="writeTimestampIntoHeap:atIndex:
 暂未移植"></i><i class="mark unported" data-en="resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:
 Not ported yet" data-zh="resolveCounterHeap:withRange:intoBuffer:waitFence:updateFence:
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i></div></section><section style="--squares:6"><h4>Command<wbr>Queue</h4><p>0 / 16</p><div><i class="mark unported" data-en="commit:count:
-Not ported yet" data-zh="commit:count:
-暂未移植"></i><i class="mark unported" data-en="commit:count:options:
-Not ported yet" data-zh="commit:count:options:
-暂未移植"></i><i class="mark unported" data-en="signalEvent:value:
-Not ported yet" data-zh="signalEvent:value:
-暂未移植"></i><i class="mark unported" data-en="waitForEvent:value:
-Not ported yet" data-zh="waitForEvent:value:
-暂未移植"></i><i class="mark unported" data-en="signalDrawable:
-Not ported yet" data-zh="signalDrawable:
-暂未移植"></i><i class="mark unported" data-en="waitForDrawable:
-Not ported yet" data-zh="waitForDrawable:
-暂未移植"></i><i class="mark unported" data-en="addResidencySet:
-Not ported yet" data-zh="addResidencySet:
-暂未移植"></i><i class="mark unported" data-en="addResidencySets:count:
-Not ported yet" data-zh="addResidencySets:count:
-暂未移植"></i><i class="mark unported" data-en="removeResidencySet:
-Not ported yet" data-zh="removeResidencySet:
-暂未移植"></i><i class="mark unported" data-en="removeResidencySets:count:
-Not ported yet" data-zh="removeResidencySets:count:
-暂未移植"></i><i class="mark unported" data-en="updateTextureMappings:heap:operations:count:
+暂未移植"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i></div></section><section style="--squares:6"><h4>Command<wbr>Queue</h4><p>12 / 16</p><div><i class="mark code" data-en="commit:count:
+Written" data-zh="commit:count:
+已实现"></i><i class="mark code" data-en="commit:count:options:
+Written" data-zh="commit:count:options:
+已实现"></i><i class="mark code" data-en="signalEvent:value:
+Written" data-zh="signalEvent:value:
+已实现"></i><i class="mark code" data-en="waitForEvent:value:
+Written" data-zh="waitForEvent:value:
+已实现"></i><i class="mark code" data-en="signalDrawable:
+Written" data-zh="signalDrawable:
+已实现"></i><i class="mark code" data-en="waitForDrawable:
+Written" data-zh="waitForDrawable:
+已实现"></i><i class="mark code" data-en="addResidencySet:
+Written" data-zh="addResidencySet:
+已实现"></i><i class="mark code" data-en="addResidencySets:count:
+Written" data-zh="addResidencySets:count:
+已实现"></i><i class="mark code" data-en="removeResidencySet:
+Written" data-zh="removeResidencySet:
+已实现"></i><i class="mark code" data-en="removeResidencySets:count:
+Written" data-zh="removeResidencySets:count:
+已实现"></i><i class="mark unported" data-en="updateTextureMappings:heap:operations:count:
 Not ported yet" data-zh="updateTextureMappings:heap:operations:count:
 暂未移植"></i><i class="mark unported" data-en="copyTextureMappingsFromTexture:toTexture:operations:count:
 Not ported yet" data-zh="copyTextureMappingsFromTexture:toTexture:operations:count:
@@ -2841,11 +2841,11 @@ Not ported yet" data-zh="copyTextureMappingsFromTexture:toTexture:operations:cou
 Not ported yet" data-zh="updateBufferMappings:heap:operations:count:
 暂未移植"></i><i class="mark unported" data-en="copyBufferMappingsFromBuffer:toBuffer:operations:count:
 Not ported yet" data-zh="copyBufferMappingsFromBuffer:toBuffer:operations:count:
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i></div></section><section style="--squares:6"><h4>Machine<wbr>Learning<wbr>Command<wbr>Encoder</h4><p>0 / 15</p><div><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
+暂未移植"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i></div></section><section style="--squares:6"><h4>Machine<wbr>Learning<wbr>Command<wbr>Encoder</h4><p>7 / 15</p><div><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
 Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
 暂未移植"></i><i class="mark unported" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
 Not ported yet" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
@@ -2861,73 +2861,49 @@ Not ported yet" data-zh="insertDebugSignpost:
 Not ported yet" data-zh="pushDebugGroup:
 暂未移植"></i><i class="mark unported" data-en="popDebugGroup
 Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark unported" data-en="endEncoding
-Not ported yet" data-zh="endEncoding
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i><i class="mark unported" data-en="commandBuffer
-Not ported yet" data-zh="commandBuffer
-暂未移植"></i><i class="mark unported" data-en="setPipelineState:
-Not ported yet" data-zh="setPipelineState:
-暂未移植"></i><i class="mark unported" data-en="setArgumentTable:
-Not ported yet" data-zh="setArgumentTable:
-暂未移植"></i><i class="mark unported" data-en="dispatchNetworkWithIntermediatesHeap:
-Not ported yet" data-zh="dispatchNetworkWithIntermediatesHeap:
-暂未移植"></i></div></section><section style="--squares:6"><h4>Command<wbr>Encoder</h4><p>0 / 12</p><div><i class="mark unported" data-en="barrierAfterQueueStages:beforeStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterQueueStages:beforeStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterStages:beforeQueueStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterStages:beforeQueueStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-Not ported yet" data-zh="barrierAfterEncoderStages:beforeEncoderStages:visibilityOptions:
-暂未移植"></i><i class="mark unported" data-en="updateFence:afterEncoderStages:
-Not ported yet" data-zh="updateFence:afterEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="waitForFence:beforeEncoderStages:
-Not ported yet" data-zh="waitForFence:beforeEncoderStages:
-暂未移植"></i><i class="mark unported" data-en="insertDebugSignpost:
-Not ported yet" data-zh="insertDebugSignpost:
-暂未移植"></i><i class="mark unported" data-en="pushDebugGroup:
-Not ported yet" data-zh="pushDebugGroup:
-暂未移植"></i><i class="mark unported" data-en="popDebugGroup
-Not ported yet" data-zh="popDebugGroup
-暂未移植"></i><i class="mark unported" data-en="endEncoding
-Not ported yet" data-zh="endEncoding
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i><i class="mark unported" data-en="commandBuffer
-Not ported yet" data-zh="commandBuffer
-暂未移植"></i></div></section><section style="--squares:6"><h4>Argument<wbr>Table</h4><p>0 / 7</p><div><i class="mark unported" data-en="setAddress:atIndex:
-Not ported yet" data-zh="setAddress:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setAddress:attributeStride:atIndex:
-Not ported yet" data-zh="setAddress:attributeStride:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setResource:atBufferIndex:
-Not ported yet" data-zh="setResource:atBufferIndex:
-暂未移植"></i><i class="mark unported" data-en="setTexture:atIndex:
-Not ported yet" data-zh="setTexture:atIndex:
-暂未移植"></i><i class="mark unported" data-en="setSamplerState:atIndex:
-Not ported yet" data-zh="setSamplerState:atIndex:
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i></div></section><section style="--squares:6"><h4>Archive</h4><p>0 / 7</p><div><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:error:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
-Not ported yet" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:error:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
-Not ported yet" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="newBinaryFunctionWithDescriptor:error:
-Not ported yet" data-zh="newBinaryFunctionWithDescriptor:error:
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="setLabel:
-Not ported yet" data-zh="setLabel:
-暂未移植"></i></div></section><section style="--squares:6"><h4>Counter<wbr>Heap</h4><p>0 / 6</p><div><i class="mark unported" data-en="resolveCounterRange:
+暂未移植"></i><i class="mark code" data-en="endEncoding
+Written" data-zh="endEncoding
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i><i class="mark code" data-en="commandBuffer
+Written" data-zh="commandBuffer
+已实现"></i><i class="mark code" data-en="setPipelineState:
+Written" data-zh="setPipelineState:
+已实现"></i><i class="mark code" data-en="setArgumentTable:
+Written" data-zh="setArgumentTable:
+已实现"></i><i class="mark code" data-en="dispatchNetworkWithIntermediatesHeap:
+Written" data-zh="dispatchNetworkWithIntermediatesHeap:
+已实现"></i></div></section><section style="--squares:6"><h4>Argument<wbr>Table</h4><p>7 / 7</p><div><i class="mark code" data-en="setAddress:atIndex:
+Written" data-zh="setAddress:atIndex:
+已实现"></i><i class="mark code" data-en="setAddress:attributeStride:atIndex:
+Written" data-zh="setAddress:attributeStride:atIndex:
+已实现"></i><i class="mark code" data-en="setResource:atBufferIndex:
+Written" data-zh="setResource:atBufferIndex:
+已实现"></i><i class="mark code" data-en="setTexture:atIndex:
+Written" data-zh="setTexture:atIndex:
+已实现"></i><i class="mark code" data-en="setSamplerState:atIndex:
+Written" data-zh="setSamplerState:atIndex:
+已实现"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i></div></section><section style="--squares:6"><h4>Archive</h4><p>7 / 7</p><div><i class="mark code" data-en="newComputePipelineStateWithDescriptor:error:
+Written" data-zh="newComputePipelineStateWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
+Written" data-zh="newComputePipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:error:
+Written" data-zh="newRenderPipelineStateWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
+Written" data-zh="newRenderPipelineStateWithDescriptor:dynamicLinkingDescriptor:error:
+已实现"></i><i class="mark code" data-en="newBinaryFunctionWithDescriptor:error:
+Written" data-zh="newBinaryFunctionWithDescriptor:error:
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="setLabel:
+Written" data-zh="setLabel:
+已实现"></i></div></section><section style="--squares:6"><h4>Counter<wbr>Heap</h4><p>0 / 6</p><div><i class="mark unported" data-en="resolveCounterRange:
 Not ported yet" data-zh="resolveCounterRange:
 暂未移植"></i><i class="mark unported" data-en="invalidateCounterRange:
 Not ported yet" data-zh="invalidateCounterRange:
@@ -2939,45 +2915,45 @@ Not ported yet" data-zh="setLabel:
 Not ported yet" data-zh="count
 暂未移植"></i><i class="mark unported" data-en="type
 Not ported yet" data-zh="type
-暂未移植"></i></div></section><section style="--squares:6"><h4>Machine<wbr>Learning<wbr>Pipeline<wbr>State</h4><p>0 / 5</p><div><i class="mark unported" data-en="allocatedSize
+暂未移植"></i></div></section><section style="--squares:6"><h4>Machine<wbr>Learning<wbr>Pipeline<wbr>State</h4><p>5 / 5</p><div><i class="mark code" data-en="allocatedSize
+Written" data-zh="allocatedSize
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="reflection
+Written" data-zh="reflection
+已实现"></i><i class="mark code" data-en="intermediatesHeapSize
+Written" data-zh="intermediatesHeapSize
+已实现"></i></div></section><section style="--squares:6"><h4>Command<wbr>Allocator</h4><p>3 / 4</p><div><i class="mark unported" data-en="allocatedSize
 Not ported yet" data-zh="allocatedSize
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="reflection
-Not ported yet" data-zh="reflection
-暂未移植"></i><i class="mark unported" data-en="intermediatesHeapSize
-Not ported yet" data-zh="intermediatesHeapSize
-暂未移植"></i></div></section><section style="--squares:6"><h4>Command<wbr>Allocator</h4><p>0 / 4</p><div><i class="mark unported" data-en="allocatedSize
-Not ported yet" data-zh="allocatedSize
-暂未移植"></i><i class="mark unported" data-en="reset
-Not ported yet" data-zh="reset
-暂未移植"></i><i class="mark unported" data-en="device
-Not ported yet" data-zh="device
-暂未移植"></i><i class="mark unported" data-en="label
-Not ported yet" data-zh="label
-暂未移植"></i></div></section><section style="--squares:6"><h4>Compiler<wbr>Task</h4><p>0 / 3</p><div><i class="mark unported" data-en="waitUntilCompleted
-Not ported yet" data-zh="waitUntilCompleted
-暂未移植"></i><i class="mark unported" data-en="compiler
-Not ported yet" data-zh="compiler
-暂未移植"></i><i class="mark unported" data-en="status
-Not ported yet" data-zh="status
-暂未移植"></i></div></section><section style="--squares:6"><h4>Commit<wbr>Feedback</h4><p>0 / 3</p><div><i class="mark unported" data-en="error
-Not ported yet" data-zh="error
-暂未移植"></i><i class="mark unported" data-en="GPUStartTime
-Not ported yet" data-zh="GPUStartTime
-暂未移植"></i><i class="mark unported" data-en="GPUEndTime
-Not ported yet" data-zh="GPUEndTime
-暂未移植"></i></div></section><section style="--squares:6"><h4>Binary<wbr>Function</h4><p>0 / 2</p><div><i class="mark unported" data-en="name
+暂未移植"></i><i class="mark code" data-en="reset
+Written" data-zh="reset
+已实现"></i><i class="mark code" data-en="device
+Written" data-zh="device
+已实现"></i><i class="mark code" data-en="label
+Written" data-zh="label
+已实现"></i></div></section><section style="--squares:6"><h4>Compiler<wbr>Task</h4><p>3 / 3</p><div><i class="mark code" data-en="waitUntilCompleted
+Written" data-zh="waitUntilCompleted
+已实现"></i><i class="mark code" data-en="compiler
+Written" data-zh="compiler
+已实现"></i><i class="mark code" data-en="status
+Written" data-zh="status
+已实现"></i></div></section><section style="--squares:6"><h4>Commit<wbr>Feedback</h4><p>3 / 3</p><div><i class="mark code" data-en="error
+Written" data-zh="error
+已实现"></i><i class="mark code" data-en="GPUStartTime
+Written" data-zh="GPUStartTime
+已实现"></i><i class="mark code" data-en="GPUEndTime
+Written" data-zh="GPUEndTime
+已实现"></i></div></section><section style="--squares:6"><h4>Binary<wbr>Function</h4><p>0 / 2</p><div><i class="mark unported" data-en="name
 Not ported yet" data-zh="name
 暂未移植"></i><i class="mark unported" data-en="functionType
 Not ported yet" data-zh="functionType
-暂未移植"></i></div></section><section style="--squares:6"><h4>Pipeline<wbr>Data<wbr>Set<wbr>Serializer</h4><p>0 / 2</p><div><i class="mark unported" data-en="serializeAsArchiveAndFlushToURL:error:
-Not ported yet" data-zh="serializeAsArchiveAndFlushToURL:error:
-暂未移植"></i><i class="mark unported" data-en="serializeAsPipelinesScriptWithError:
-Not ported yet" data-zh="serializeAsPipelinesScriptWithError:
-暂未移植"></i></div></section></div>
+暂未移植"></i></div></section><section style="--squares:6"><h4>Pipeline<wbr>Data<wbr>Set<wbr>Serializer</h4><p>2 / 2</p><div><i class="mark code" data-en="serializeAsArchiveAndFlushToURL:error:
+Written" data-zh="serializeAsArchiveAndFlushToURL:error:
+已实现"></i><i class="mark code" data-en="serializeAsPipelinesScriptWithError:
+Written" data-zh="serializeAsPipelinesScriptWithError:
+已实现"></i></div></section></div>
 </main>
 <footer>
   <a href="progress.json"><span lang="en">All numbers as JSON</span><span lang="zh">全部数据（JSON）</span></a>

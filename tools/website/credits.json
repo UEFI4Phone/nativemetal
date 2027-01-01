@@ -141,8 +141,8 @@
   "by": [
    "snwct"
   ],
-  "en": "Barycentric coordinates and vertex amplification. The order of submissions and events in the Metal 4 queue.",
-  "zh": "重心坐标和顶点放大，以及 Metal 4 队列里提交和事件的顺序。",
+  "en": "Barycentric coordinates and vertex amplification. The order of submissions and events in the Metal 4 queue, and its pipeline archives.",
+  "zh": "重心坐标和顶点放大，以及 Metal 4 队列里提交和事件的顺序、管线归档。",
   "licence": "BSD-2-Clause-Patent"
  },
  {
@@ -173,6 +173,26 @@
   ],
   "en": "The LOD bias of a sampler, LOD queries, and atomics on memory that may be missing.",
   "zh": "采样器的 LOD 偏移、LOD 查询，以及对可能不存在的内存做原子操作。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "UniXNU/NativeMetal#167, #168, #169, #170",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/167",
+  "by": [
+   "DinnerABC"
+  ],
+  "en": "Metal 4: copies, feedback, residency, tensors and machine learning, and handing matrix work to the NPU.",
+  "zh": "Metal 4 的拷贝、反馈、驻留集、张量和机器学习，以及把矩阵运算交给 NPU。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "PiPiGaui/NativeHexagon#5",
+  "url": "https://github.com/PiPiGaui/NativeHexagon/pull/5",
+  "by": [
+   "DinnerABC"
+  ],
+  "en": "How to call the service on the NPU. Only files marked BSD-2-Clause-Patent.",
+  "zh": "调用 NPU 服务的方法。只用了标明 BSD-2-Clause-Patent 的文件。",
   "licence": "BSD-2-Clause-Patent"
  },
  {

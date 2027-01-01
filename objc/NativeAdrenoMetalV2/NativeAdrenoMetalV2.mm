@@ -14975,6 +14975,7 @@ enum : uint32_t {
     kNMV2PresentNow = 0,
     kNMV2PresentAtTime = 1,
     kNMV2PresentAfterMinDuration = 2,
+    kNMV2SignalOnly = 3,
 };
 
 @interface NMV2PendingPresent : NSObject {
@@ -15835,6 +15836,8 @@ static inline NMV2RenderPipelineState *nm_v2_as_render_pso(__unsafe_unretained i
     if (__builtin_expect(object_getClass(obj) == sCls, 1)) return (NMV2RenderPipelineState *)obj;
     return [obj isKindOfClass:sCls] ? (NMV2RenderPipelineState *)obj : nil;
 }
+
+#include "NMMetal4Resources.inc"
 
 // Method template class copied onto our dynamic `_MTLDevice` subclass `"NMV2MetalDevice"`.
 @interface NMV2DeviceMethods : NSObject
@@ -16843,6 +16846,11 @@ static BOOL nm_v2_copy_2d_rows_safe(uint8_t *dstBase,
     return YES;
 }
 
+@protocol NM4TensorBufferFactory
+- (nullable id<MTLTensor>)newNM4Tensor:(MTLTensorDescriptor *)descriptor
+                                offset:(NSUInteger)offset
+                                 error:(NSError **)error;
+@end
 @implementation NMV2Buffer
 + (const char *)nmV2ReferenceIOGPUClassName { return "IOGPUMetalBuffer"; }
 - (id<MTLDevice>)device { return _device; }
@@ -18253,13 +18261,16 @@ static void nm_v2_buffer_register_child_view(NMV2Buffer *buf, uint64_t viewTok) 
         _deallocator = nil;
     }
 }
-// Remote (cross-GPU) views and MTLTensor are not supported (supportsTensors == NO).
+// Remote views remain unsupported. Tensor views require the opt-in frontend.
 - (id<MTLBuffer>)newRemoteBufferViewForDevice:(id<MTLDevice>)device {
     (void)device;
     return nil;
 }
 - (id)newTensorWithDescriptor:(id)descriptor offset:(NSUInteger)offset error:(NSError **)error {
-    (void)descriptor; (void)offset;
+    if (nm_features::metal4()) {
+        // ARC must see the "new" method family and its +1 return.
+        return [(id<NM4TensorBufferFactory>)self newNM4Tensor:descriptor offset:offset error:error];
+    }
     if (error) *error = nm_make_error(NM_V2_ERR_UNSUPPORTED, @"MTLTensor is unsupported");
     return nil;
 }
@@ -18570,12 +18581,14 @@ static inline void nm_v2_mark_raw_slot_exposed(NMV2Texture *tex, BOOL fromArgBuf
             }
         }
     }
-    if (slot != 0u) return MTLResourceID{(uint64_t)slot};
+    uint64_t rid = slot ? (uint64_t)slot : 0ULL;
     uint64_t fallbackTok = 0ULL;
-    NMV2_LOCK_RAW(_purgeLock) {
-        fallbackTok = _backingPurged ? 0ULL : _res.token_id;
+    if (rid == 0ULL) {
+        NMV2_LOCK_RAW(_purgeLock) { fallbackTok = _backingPurged ? 0ULL : _res.token_id; }
+        rid = fallbackTok ? fallbackTok : _globalTraceObjectID;
     }
-    return MTLResourceID{fallbackTok ? fallbackTok : _globalTraceObjectID};
+    if (nm_features::metal4()) nm4res_register_texture(_device, self, rid);
+    return MTLResourceID{rid};
 }
 - (uint64_t)allocationID {
     NMV2_LOCK_RAW(_purgeLock) { return _backingPurged ? 0ULL : _res.token_id; }
@@ -18692,6 +18705,7 @@ static inline void nm_v2_mark_raw_slot_exposed(NMV2Texture *tex, BOOL fromArgBuf
         NMV2DeviceState *st = nm_v2_state(_device);
         if (st) [st _freeTier2TexSlot:oldSlot];
     }
+    if (nm_features::metal4()) nm4res_forget_texture(_device, self);
     if (toDestroy.token_id != 0 && dev) {
         nm_v2_resource_destroy(dev, toDestroy.token_id, toDestroy.token_generation,
                                toDestroy.token_kind, toDestroy.token_flags);
@@ -18743,6 +18757,7 @@ static inline void nm_v2_mark_raw_slot_exposed(NMV2Texture *tex, BOOL fromArgBuf
             if (untrack) [st _untrackVolatileResource:self expectedGen:newGen];
             if (oldSlot != 0u) [st _freeTier2TexSlot:oldSlot];
         }
+        if (nm_features::metal4()) nm4res_forget_texture(_device, self);
         if (toDestroy.token_id != 0) {
             NmV2Device *dev = nm_v2_dev_ptr(_device, _backendBox);
             if (dev) {
@@ -20899,6 +20914,7 @@ static void nm_v2_decode_pvrtc1_rgba8(const uint8_t *src, uint32_t width, uint32
 }
 - (void)dealloc {
     NM_CPUPROF_SCOPE(kNmProfDeallocTex);
+    if (nm_features::metal4()) nm4res_forget_texture(_device, self);
     if (_tier2TexSlot != 0u) {
         NMV2DeviceState *st = nm_v2_state(_device);
         if (st) [st _freeTier2TexSlot:_tier2TexSlot];
@@ -22276,6 +22292,7 @@ static inline uint16_t nm_v2_heap_depth_layout_for_desc(MTLTextureDescriptor *de
 }
 @end
 
+static NSArray<id<MTLAllocation>> *nm4_tensor_leases(NSArray<id<MTLAllocation>> *allocs);
 @implementation NMV2ResidencySet
 + (const char *)nmV2ReferenceIOGPUClassName { return "IOGPUMetalResidencySet"; }
 - (instancetype)init {
@@ -22372,8 +22389,8 @@ static inline uint16_t nm_v2_heap_depth_layout_for_desc(MTLTextureDescriptor *de
 }
 - (NSArray<id<MTLAllocation>> *)_snapshotAllocations {
     NMV2_LOCK(self) {
-        if (_committed) return _committed;
-        return _pending ? [_pending.array copy] : @[];
+        NSArray<id<MTLAllocation>> *allocs = _committed ?: (_pending ? [_pending.array copy] : @[]);
+        return nm_features::metal4() ? nm4_tensor_leases(allocs) : allocs;
     }
 }
 @end
@@ -27865,13 +27882,16 @@ static NMV2VisibleFunctionTable *nm_v2_new_visible_function_table(id<MTLDevice> 
             }
         }
     }
-    return MTLResourceID{slot ? (uint64_t)slot : _globalTraceObjectID};
+    uint64_t rid = slot ? (uint64_t)slot : _globalTraceObjectID;
+    if (nm_features::metal4()) nm4res_register_sampler(_device, self, rid);
+    return MTLResourceID{rid};
 }
 - (uint64_t)gpuHandle { return [self gpuResourceID]._impl; }
 - (uint64_t)gpuAddress { return 0; }
 - (NSUInteger)resourceIndex { return 0; }
 - (uint64_t)uniqueIdentifier { return _globalTraceObjectID; }
 - (void)dealloc {
+    if (nm_features::metal4()) nm4res_forget_sampler(_device, self);
     if (_tier2SmpSlot != 0u) {
         NMV2DeviceState *st = nm_v2_state(_device);
         if (st) [st _freeTier2SmpSlot:_tier2SmpSlot];
@@ -29182,6 +29202,7 @@ static inline void nm_v2_swap_tex_to_ubwc_backing(NMV2Texture *tex,
     }
     // Quarantine promoted old Tier-2 slot instead of freeing/zeroing immediately so any
     // encoded-but-unsubmitted command buffer or persistent argument buffer remains valid.
+    if (nm_features::metal4()) nm4res_forget_texture(tex->_device, tex);
     if (st && oldSlot != 0u) [st _retirePromotedTier2TexSlot:oldSlot];
 }
 
@@ -30014,6 +30035,7 @@ BOOL nm_v2_host_test_inline_pso_state = NO;
         _hasGpuCommands = YES;
         }
     }
+    if (mode == kNMV2SignalOnly) return;  // Metal 4 client owns presentation.
     NMV2PendingPresent *pending = [[NMV2PendingPresent alloc] init];
     pending->_drawable = drawable;
     pending->_texture = nmTex;
@@ -44600,6 +44622,21 @@ regularIndexed:
             indexBufferOffset:(NSUInteger)indexBufferOffset
                indirectBuffer:(id<MTLBuffer>)indirectBuffer
          indirectBufferOffset:(NSUInteger)indirectBufferOffset {
+    [self nmDrawIndexed:primitiveType
+                   indexType:indexType
+                 indexBuffer:indexBuffer
+           indexBufferOffset:indexBufferOffset
+              indirectBuffer:indirectBuffer
+        indirectBufferOffset:indirectBufferOffset
+                  indexBytes:NSUIntegerMax];
+}
+- (void)nmDrawIndexed:(MTLPrimitiveType)primitiveType
+               indexType:(MTLIndexType)indexType
+             indexBuffer:(id<MTLBuffer>)indexBuffer
+       indexBufferOffset:(NSUInteger)indexBufferOffset
+          indirectBuffer:(id<MTLBuffer>)indirectBuffer
+    indirectBufferOffset:(NSUInteger)indirectBufferOffset
+              indexBytes:(NSUInteger)indexBytes {
     const uint32_t views = nm_v2_vertex_amp_views(self);
     if (views > 1u) [self _selectVertexAmp:0u];
     if (![self _flushDrawState]) return;
@@ -44631,7 +44668,9 @@ regularIndexed:
     if (ib->_physRange.byteExtent != 0ULL || ind->_physRange.byteExtent != 0ULL) {
         _slots->scratchPhysAcc.clear();
         if (ib->_physRange.byteExtent != 0ULL) {
-            nm_v2_append_buffer_subrange_access(_slots->scratchPhysAcc, ib, (uint64_t)indexBufferOffset, (uint64_t)(ib->_length - indexBufferOffset), NO);
+            nm_v2_append_buffer_subrange_access(
+                _slots->scratchPhysAcc, ib, (uint64_t)indexBufferOffset,
+                (uint64_t)std::min<NSUInteger>(indexBytes, ib->_length - indexBufferOffset), NO);
         }
         if (ind->_physRange.byteExtent != 0ULL) {
             nm_v2_append_buffer_subrange_access(_slots->scratchPhysAcc, ind, (uint64_t)indirectBufferOffset, 20ULL, NO);
@@ -44648,11 +44687,11 @@ regularIndexed:
             [self _selectVertexAmp:view];
             if (![self _flushDrawState]) return;
         }
-        const int32_t rc = nm_v2_batch_draw_indexed_primitives_indirect_ex(
+        const int32_t rc = nm_v2_batch_draw_indexed_primitives_indirect_bounded(
             _cmdBuf->_batch, pt, ib->_res.token_id, ib->_res.token_generation, ib->_res.token_kind,
             ib->_res.token_flags, (uint64_t)indexBufferOffset, it, ind->_res.token_id, ind->_res.token_generation,
             ind->_res.token_kind, ind->_res.token_flags, (uint64_t)indirectBufferOffset, 1u, 20u, prFlags,
-            _primitiveRestartIndex);
+            _primitiveRestartIndex, indexBytes);
         if (rc != NM_V2_OK) {
             [self _recordError:rc message:@"nm_v2_batch_draw_indexed_primitives_indirect failed"];
             return;
@@ -51316,6 +51355,12 @@ static NSData *nm_v2_mmap_read_file(const char *path) {
 }
 
 - (id<MTLLibrary>)newLibraryWithURL:(NSURL *)url error:(NSError **)error {
+    if (nm_features::metal4() && url.isFileURL && [url.pathExtension isEqual:@"mtlpackage"]) {
+        NSError *why = nil;
+        auto lib = nm_v2_mtl4_new_ml_library_from_package((id<MTLDevice>)self, url, &why);
+        if (!lib && error) *error = why ?: nm_make_error(NM_V2_ERR_INVALID_ARG, @"Malformed NativeMetal ML package");
+        return lib;
+    }
     if (!url) {
         if (error) *error = nm_make_error(NM_V2_ERR_INVALID_ARG, @"metallib URL is nil");
         return (nm_r16_event("nil",__func__,-1,__LINE__),nil);

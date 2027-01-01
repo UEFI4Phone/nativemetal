@@ -65,10 +65,25 @@ CLASSES = {
     "MTLCounterSampleBuffer": ["NMV2CounterSampleBuffer"],
     "MTLCounterSet": ["NMV2Counter"],
     "MTLCounter": ["NMV2Counter"],
+    "MTLTensor": ["NMV2Tensor"],
+    "MTL4CommandQueue": ["NM4CommandQueue", "NM4Object"],
+    "MTL4CommandBuffer": ["NM4CommandBuffer", "NM4Object"],
+    "MTL4CommandAllocator": ["NM4CommandAllocator", "NM4Object"],
+    "MTL4ArgumentTable": ["NM4ArgumentTable", "NM4Object"],
+    "MTL4RenderCommandEncoder": ["NM4Encoder"],
+    "MTL4ComputeCommandEncoder": ["NM4Encoder"],
+    "MTL4MachineLearningCommandEncoder": ["NM4MLEncoder"],
+    "MTL4MachineLearningPipelineState": ["NMV2MTL4MachineLearningPipelineState"],
+    "MTL4CommitFeedback": ["NM4CommitFeedback"],
+    "MTL4Compiler": ["NM4Compiler", "NM4Object"],
+    "MTL4CompilerTask": ["NM4CompilerTask"],
+    "MTL4PipelineDataSetSerializer": ["NM4Serializer"],
+    "MTL4Archive": ["NM4Archive"],
 }
 BASES = ["NMV2ResourceGroup", "NMV2Object"]
 # Parts of other protocols, objects that only the system makes, and helpers without GPU work of their own.
-SKIP = {"MTLCommandEncoder", "MTLAllocation", "MTLResource", "MTLBinding", "MTLBufferBinding", "MTLThreadgroupBinding",
+SKIP = {"MTLCommandEncoder", "MTL4CommandEncoder", "MTLAllocation", "MTLResource", "MTLBinding", "MTLBufferBinding",
+        "MTLThreadgroupBinding",
         "MTLTextureBinding", "MTLObjectPayloadBinding", "MTLTensorBinding", "MTLDrawable", "MTLCommandBufferEncoderInfo",
         "MTLLogContainer", "MTLFunctionLog", "MTLFunctionLogDebugLocation", "MTLFunctionStitchingAttribute",
         "MTLFunctionStitchingNode", "MTLCaptureScope", "MTLResourceViewPool"}
@@ -217,6 +232,16 @@ def check_evidence(feature, raw, tests, shaders):
     return None
 
 
+def with_parts(text):
+    """Puts the files that hold only methods at the place where a class includes them."""
+    def part(m):
+        path = OBJC / m.group(1)
+        found = path.read_text(encoding="utf-8") if path.is_file() else "@implementation"
+        return m.group(0) if "@implementation" in found else found
+
+    return re.sub(r'^#include "(\w+\.inc)"$', part, text, flags=re.M)
+
+
 def read_folder(folder, suffixes):
     return "\n".join(p.read_text(encoding="utf-8") for p in sorted(folder.iterdir()) if p.suffix in suffixes)
 
@@ -245,7 +270,7 @@ def collect(gpus):
     for gpu in gpus:
         if "chip" in gpu and accepts(int(gpu["chip"], 16)) != ("driver" in gpu):
             raise SystemExit("schema/gpus.json and is_supported_adreno_chip disagree about Adreno " + gpu["name"])
-    methods = count_methods(read_methods(blank_comments(objc)), api)
+    methods = count_methods(read_methods(blank_comments(with_parts(objc))), api)
     return {"driver": table["driver"], "date": table["date"],
             "gpus": {gpu["name"]: features_on(gpu["name"], table["features"]) for gpu in gpus if "driver" in gpu},
             "methods": dict(summary(methods, METHOD_STATES), sdk=api["sdk"])}

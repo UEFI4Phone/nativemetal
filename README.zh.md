@@ -33,7 +33,7 @@ Adreno 840 上的 Metal。Apple2 到 Apple7 是苹果对不同版本图形处理
 
 驱动对应用报告 Apple1 到 Apple3，某一级的功能真正能用了才往上报。
 
-现在最大的缺口：网格着色器、光线追踪、稀疏纹理，以及 Metal 4 的大部分。由着色器写入的间接命令，还有 Metal 4 的一小部分已经有代码，默认关闭。
+现在最大的缺口：网格着色器、光线追踪、稀疏纹理，以及 Metal 4 的一部分。由着色器写入的间接命令，还有 Metal 4 的常用功能已经有代码，默认关闭。
 
 ## 它是怎么工作的
 
@@ -78,10 +78,12 @@ NativeMetal 使用了下面这些项目的代码和方法，感谢它们的作�
 | [UniXNU/NativeMetal#119](https://github.com/UniXNU/NativeMetal/pull/119) | snwct | 二进制归档。 | BSD-2-Clause-Patent |
 | UniXNU/NativeMetal#149, #152 | Kerfand | 查找渲染通道资源的表，以及内存里的着色器缓存。这两个 PR 现在已经打不开。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#154](https://github.com/UniXNU/NativeMetal/pull/154) | ye3912 | 在后台把着色器缓存写入磁盘。 | BSD-2-Clause-Patent |
-| [snwct/NativeMetal_SM8750](https://github.com/snwct/NativeMetal_SM8750) | snwct | 重心坐标和顶点放大，以及 Metal 4 队列里提交和事件的顺序。 | BSD-2-Clause-Patent |
+| [snwct/NativeMetal_SM8750](https://github.com/snwct/NativeMetal_SM8750) | snwct | 重心坐标和顶点放大，以及 Metal 4 队列里提交和事件的顺序、管线归档。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#108](https://github.com/UniXNU/NativeMetal/pull/108) | BapiGso | 计算着色器里 32 个一组的 SIMD。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#121](https://github.com/UniXNU/NativeMetal/pull/121) | Weverses | 对 SIMD 矩阵的元素做运算。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#158, #159, #160](https://github.com/UniXNU/NativeMetal/pull/160) | DinnerABC | 采样器的 LOD 偏移、LOD 查询，以及对可能不存在的内存做原子操作。 | BSD-2-Clause-Patent |
+| [UniXNU/NativeMetal#167, #168, #169, #170](https://github.com/UniXNU/NativeMetal/pull/167) | DinnerABC | Metal 4 的拷贝、反馈、驻留集、张量和机器学习，以及把矩阵运算交给 NPU。 | BSD-2-Clause-Patent |
+| [PiPiGaui/NativeHexagon#5](https://github.com/PiPiGaui/NativeHexagon/pull/5) | DinnerABC | 调用 NPU 服务的方法。只用了标明 BSD-2-Clause-Patent 的文件。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#162, #163](https://github.com/UniXNU/NativeMetal/pull/162) | InSnh-Gd | 着色器语言里缺少的函数、对齐，以及更短的内存填充代码。 | BSD-2-Clause-Patent |
 | [UniXNU/NativeMetal#173, #177](https://github.com/UniXNU/NativeMetal/pull/177) | zus12873 | 记录计算着色器写入的每一张图像，以及空闲时图像发布的测试。 | BSD-2-Clause-Patent |
 | [AristraHane/AetherMetal](https://github.com/AristraHane/AetherMetal) | @hane.fly, Aristra | 片段着色器里的 imageblock、光栅顺序组和不占内存的目标，参考了它的设计。这里的代码是我们自己写的。 | BSD-2-Clause-Patent |

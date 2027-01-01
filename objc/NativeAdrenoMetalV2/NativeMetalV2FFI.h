@@ -717,24 +717,11 @@ int32_t nm_v2_batch_draw_primitives_indirect(NmV2CommandBatch *batch, uint32_t p
                                              uint16_t ind_kind, uint16_t ind_flags,
                                              uint64_t ind_offset, uint32_t draw_count,
                                              uint32_t stride);
-int32_t nm_v2_batch_draw_indexed_primitives_indirect(NmV2CommandBatch *batch, uint32_t prim_type,
-                                                     uint64_t idx_id, uint32_t idx_gen,
-                                                     uint16_t idx_kind, uint16_t idx_flags,
-                                                     uint64_t idx_offset, uint32_t index_type,
-                                                     uint64_t ind_id, uint32_t ind_gen,
-                                                     uint16_t ind_kind, uint16_t ind_flags,
-                                                     uint64_t ind_offset, uint32_t draw_count,
-                                                     uint32_t stride);
-int32_t nm_v2_batch_draw_indexed_primitives_indirect_ex(NmV2CommandBatch *batch, uint32_t prim_type,
-                                                        uint64_t idx_id, uint32_t idx_gen,
-                                                        uint16_t idx_kind, uint16_t idx_flags,
-                                                        uint64_t idx_offset, uint32_t index_type,
-                                                        uint64_t ind_id, uint32_t ind_gen,
-                                                        uint16_t ind_kind, uint16_t ind_flags,
-                                                        uint64_t ind_offset, uint32_t draw_count,
-                                                        uint32_t stride,
-                                                        uint32_t prim_restart_flags,
-                                                        uint32_t prim_restart_index);
+int32_t nm_v2_batch_draw_indexed_primitives_indirect_bounded(
+    NmV2CommandBatch *batch, uint32_t prim_type, uint64_t idx_id, uint32_t idx_gen, uint16_t idx_kind,
+    uint16_t idx_flags, uint64_t idx_offset, uint32_t index_type, uint64_t ind_id, uint32_t ind_gen, uint16_t ind_kind,
+    uint16_t ind_flags, uint64_t ind_offset, uint32_t draw_count, uint32_t stride, uint32_t prim_restart_flags,
+    uint32_t prim_restart_index, uint64_t index_bytes);
 int32_t nm_v2_batch_blit_generate_mipmaps(NmV2CommandBatch *batch, uint64_t tex_id,
                                           uint32_t tex_gen, uint16_t tex_kind, uint16_t tex_flags,
                                           uint32_t mip_levels, uint32_t array_layers);

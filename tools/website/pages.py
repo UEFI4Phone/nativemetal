@@ -277,7 +277,7 @@ def progress_page(gpus, data):
     body.append(legend(count.METHOD_STATES, methods["count"]))
     groups = sorted(methods["groups"], key=lambda group: -group["total"])
     for title, members in (("Metal 1–3", [g for g in groups if not g["name"].startswith("MTL4")]),
-                           ("Metal 4", [g for g in groups if g["name"].startswith("MTL4")])):
+                           (both("Metal 4, off by default", "Metal 4，默认关闭"), [g for g in groups if g["name"].startswith("MTL4")])):
         done, total = (sum(g[key] for g in members) for key in ("implemented", "total"))
         body.append("<h3>%s <span>%d / %d</span></h3>%s" % (title, done, total, grid(members, count.METHOD_STATES)))
     return layout(("Progress", "进度"), "".join(body), "progress")
