@@ -147,6 +147,13 @@ def run_pm4_a740_tests(repo_root: Path) -> None:
             other = [part.replace("pm4_a740_test", name) for part in cmd]
             subprocess.run(other, check=True)
             subprocess.run([other[-1]], check=True)
+        icb = td_path / "indirect_commands_test"
+        subprocess.run(
+            ["g++", "-std=c++20", "-Wall", "-fsanitize=address,undefined", f"-I{repo_root / 'schema/include'}",
+             str(repo_root / "objc/NativeAdrenoMetalV2/tests/indirect_commands_test.cpp"), "-o", str(icb)],
+            check=True,
+        )
+        subprocess.run([str(icb)], check=True)
         streams = td_path / "gpu-streams.txt"
         subprocess.run(
             [str(bin_path), str(full_rd), str(split_rd), str(rd_3d), str(rd_gmem), str(rd_ubwc), str(rd_msaa_vp16), str(rd_layer67), str(rd_layer8a), str(rd_fusion), str(rd_p01)],

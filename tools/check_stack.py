@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause-Patent
-"""Check arm64e prologues, including the temporary-register Rust stack probe."""
+"""Print the largest stack frames of a built driver and fail above 256 KiB: python3 tools/check_stack.py <dylib>
+
+A thread of an app has 512 KiB, and a frame that is too large ends the app without a message."""
 import re, subprocess, sys
 label = re.compile(r'^[0-9a-f]+ <(.*)>:$')
 sub = re.compile(r'\bsub\s+(sp|x\d+),\s*sp,\s*#(0x[\da-f]+|\d+)(?:,\s*lsl\s+#(\d+))?')
