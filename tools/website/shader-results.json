@@ -35,7 +35,7 @@
   },
   "3_icb": {
    "ok": false,
-   "error": "unsupported AIR/LLVM intrinsic: air.draw_primitives_render_command"
+   "error": "air.draw_primitives_render_command: GPU ICB encoding is disabled"
   },
   "3_int64": {
    "ok": true
@@ -54,7 +54,7 @@
   },
   "4_imageblock_frag": {
    "ok": false,
-   "error": "unsupported AIR entry argument metadata for arg 2 (old) phase=AIR-entry kind=0 type=IB addrspace=0 s"
+   "error": "unsupported fragment imageblock input layout"
   },
   "4_quad_permute": {
    "ok": true
@@ -122,8 +122,7 @@
    "ok": true
   },
   "8_mul_plain": {
-   "ok": false,
-   "error": "unsupported AIR/LLVM intrinsic: air.simdgroup_matrix_8x8_multiply_accumulate.v64f32.v64f32.v64f32.v6"
+   "ok": true
   }
  }
 }

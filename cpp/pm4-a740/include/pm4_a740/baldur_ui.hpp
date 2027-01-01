@@ -27,8 +27,8 @@ static inline bool nm_baldur_icon_service(const char *p) {
 }
 
 // Apps that start on the fastest tiled route (NM_A840_ROUTE_LRZ). Only those that were measured on the tablet:
-// the picture must be right and the frame rate higher. Genshin Impact: 14-16 -> 20-25 fps at the same clock.
-// Minecraft was right but not faster, so it stays on the direct route. YuanShen is the same game's other edition.
+// the picture must be right and the frame rate higher, here 14-16 -> 20-25 fps at the same clock. The two names
+// are two editions of one program.
 static inline bool nm_baldur_tiled_app(const char *p) {
     return NM_BALDUR_IPAD_CAPS && p &&
            (std::strcmp(p, "GenshinImpact") == 0 || std::strcmp(p, "YuanShen") == 0);

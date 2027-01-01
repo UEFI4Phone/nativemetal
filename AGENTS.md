@@ -40,6 +40,7 @@ python3 tools/verify.py     # 大约半分钟
 ## 完成之后
 
 - 在 `tools/website/features.json` 里更新状态：验证通过写 `tested`，有代码但是还没有验证写 `code`，只完成一部分写 `partial`。`evidence` 写 `"test:测试名"`，然后运行 `python3 tools/website/build.py`。
+- 比较大的功能可以分几次合并。没有在真机上测试之前，请用环境变量控制，默认关闭，写法参考 `feature_switches.hpp`。
 - `supports…` 继续返回 `NO`，GPU Family 也不变，等真机测试之后再改。
 - PR 里写：改了什么、硬件的依据、怎样验证、`build/verify/report.md` 的内容、真机上要测试什么。没有在真机上运行过，就写没有运行过。
 

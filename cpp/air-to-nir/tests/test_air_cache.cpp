@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "air_to_nir/air_cache_cabi.h"
 
+#include "air_to_nir/mtlb_parser.hpp"
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -142,7 +143,61 @@ uint32_t count_tmp_files_recursive(const std::string &dir) {
 
 } // namespace
 
+static int test_v16(const NmAirCompiledShader &orig, const NmAirCacheKey &bkey) {
+    // Synthetic reflection isolates the scheduler threshold from changes in IR3.
+    // Recreate a v16 record without the mark, including its checksum.
+    for (unsigned regs : {24u, 25u, 42u}) {
+        auto sample = orig;
+        sample.reflection.chip_id = NM_AIR_CHIP_ADRENO_840;
+        sample.reflection.pvtmem_size_bytes = 0;
+        sample.reflection.full_reg_footprint = regs;
+        unsigned rebuilds = 0;
+        for (unsigned boot = 0; boot < 3; ++boot) {
+            uint8_t *bytes = nullptr;
+            size_t len = 0;
+            if (nm_air_cache_encode_blob(&bkey, &sample, &bytes, &len) != NM_AIR_CACHE_STORED || len < 128 ||
+                bytes[56] != (regs > 24))
+                return 1;
+            if (!boot) {
+                bytes[56] = 0;
+                if (!nm::air::sha256_bytes_two_part(bytes, 96, bytes + 128, len - 128, bytes + 96)) return 1;
+            }
+            NmAirCompiledShader check{};
+            auto rc = nm_air_cache_decode_blob(bytes, len, NM_AIR_CHIP_ADRENO_840, &bkey, &check);
+            nm_air_cache_free_blob(bytes);
+            if (rc == NM_AIR_CACHE_ERR_MISMATCH && !boot)
+                ++rebuilds;
+            else if (rc != NM_AIR_CACHE_HIT || !compare_shaders_exact(sample, check, "v16"))
+                return 1;
+            nm_air_shader_free(&check);
+        }
+        if (rebuilds != (regs > 24)) return 1;
+        printf("[PASS] A840 %u regs, v16 rebuild requests in three boots: %u\n", regs, rebuilds);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "--a840-tap")) {
+        std::vector<uint8_t> tap;
+        if (!read_file(argv[2], tap)) return 1;
+        NmAirCompileRequest req{};
+        req.metallib_bytes = tap.data();
+        req.metallib_size = tap.size();
+        req.function_name = "tap";
+        req.flags = NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS;
+        NmAirCompiledShader sh{};
+        NmAirCompiler *c = nullptr;
+        NmAirCacheKey key{};
+        if (nm_air_compiler_create(NM_AIR_CHIP_ADRENO_840, &c) != NM_AIR_OK ||
+            nm_air_cache_compute_key(NM_AIR_CHIP_ADRENO_840, &req, &key) != NM_AIR_OK ||
+            nm_air_compile(c, &req, &sh) != NM_AIR_OK)
+            return 1;
+        int result = test_v16(sh, key);
+        nm_air_shader_free(&sh);
+        nm_air_compiler_destroy(c);
+        return result;
+    }
     if (argc < 4) {
         std::fprintf(stderr, "Usage: %s <boundary.metallib> <tier1_suite.metallib> <cache_dir>\n", argv[0]);
         return 2;
@@ -657,9 +712,9 @@ int main(int argc, char **argv) {
     //     sharing the single NmAirCompiler* (Mesa Turnip immutable ir3_compiler contract).
     {
         NmAirCompileRequest creq{};
-        creq.metallib_bytes = mtlb.data();
-        creq.metallib_size = mtlb.size();
-        creq.function_name = fn_name;
+        creq.metallib_bytes = bnd.data();
+        creq.metallib_size = bnd.size();
+        creq.function_name = "tri_vs";
         creq.flags = 0u;
 
         NmAirCompiledShader ref_sh{};
@@ -881,6 +936,7 @@ int main(int argc, char **argv) {
             std::fprintf(stderr, "FAIL: blob compile failed\n");
             return 1;
         }
+        if (test_v16(orig, bkey)) return 1;
         uint8_t *blob = nullptr;
         size_t blob_sz = 0;
         if (nm_air_cache_encode_blob(&bkey, &orig, &blob, &blob_sz) != NM_AIR_CACHE_STORED ||

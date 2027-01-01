@@ -1169,8 +1169,8 @@ struct NmSysmemLrzState {
 };
 
 // How much of the tiled route single-sampled passes without framebuffer fetch may take on A840.
-// DIRECT is the default; the apps in nm_baldur_tiled_app start on LRZ. The R31 speed-up used all of it at once, and Genshin's characters got wrong colours
-// and textures; which step does it is not known. The console's flight recorder walks through the steps without
+// DIRECT is the default; the apps in nm_baldur_tiled_app start on LRZ. The R31 speed-up used all of it at once,
+// and one program got wrong colours and textures; which step does it is not known. The console's flight recorder walks through the steps without
 // a new image: recorder off is the default, generation g is (g - 1) % NM_A840_ROUTE_COUNT (nm_fr_test).
 // BALDUR_A840_ROUTE=0..3 sets the default of a process. The desktop always stays DIRECT.
 enum : uint32_t {
@@ -1182,6 +1182,10 @@ enum : uint32_t {
 };
 // The step for the batch this thread emits.
 uint32_t nm_a840_route();
+// Batch-local snapshot of the same recorder generation as the route.
+// Set by a nonzero LRZ generation only; zero changes nothing.
+inline thread_local uint32_t a840_wait_options = 0u;
+inline constexpr uint32_t kSkipSmallBinning = 1u, kTrimEntryWait = 2u;
 
 // Whether hardware LRZ may be used. On A840 only from NM_A840_ROUTE_LRZ on; NATIVE_METAL_ENABLE_A840_LRZ=1 and
 // NATIVE_METAL_DISABLE_A840_LRZ=1 override that. Every path that assumes LRZ is active must ask this,

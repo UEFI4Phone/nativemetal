@@ -107,14 +107,14 @@ def compile_object(cmd: list[str], source: Path, obj: Path) -> str:
     return str(obj)
 
 
-def patched_ir3_shader(mesa_build: Path, folder: Path, sdk: str) -> str:
-    """Compiles Mesa's ir3_shader.c with our patch, the way Mesa's build does. Linked first, it takes the place of the
+def patched_mesa_file(name: str, mesa_build: Path, folder: Path, sdk: str) -> str:
+    """Compiles a file of Mesa's ir3 with our patch, the way Mesa's build does. Linked first, it takes the place of the
     one in libfreedreno_ir3.a."""
-    patch = ROOT / "cpp/air-to-nir/mesa/ir3_shader.patch"
+    patch = ROOT / "cpp/air-to-nir/mesa" / (name + ".patch")
     entries = json.loads((mesa_build / "compile_commands.json").read_text(encoding="utf-8"))
-    entry = next(e for e in entries if e["file"].endswith("/ir3/ir3_shader.c") and "libfreedreno_ir3.a.p" in e["command"])
+    entry = next(e for e in entries if e["file"].endswith(f"/ir3/{name}.c") and "libfreedreno_ir3.a.p" in e["command"])
     original = (Path(entry["directory"]) / entry["file"]).resolve()
-    source, obj = folder / "ir3_shader.c", folder / "ir3_shader.o"
+    source, obj = folder / (name + ".c"), folder / (name + ".o")
     newest = max(patch.stat().st_mtime_ns, original.stat().st_mtime_ns)
     if obj.is_file() and obj.stat().st_mtime_ns > newest:
         return str(obj)
@@ -143,6 +143,46 @@ def check_example_shaders(output: str, update: bool) -> str:
         return ""
     return "shader results changed: %s\nIf that is what you want, run this with --update-shaders" % ", ".join(
         "%s (now %s)" % (name, results.get(name)) for name in different)
+
+
+# Programs beside the large test. The first list is linked with the driver; the word behind a name is a switch that the
+# program is run with a second time. The second list asks the Mac's own GPU, so that we know what the right answer is.
+PROGRAMS = {"function_link_test": "", "function_link_compat_test": "", "metal4_queue_test": "",
+            "feature_switches_test": "NM_METAL4 NM_MESH_SHADERS"}
+REFERENCES = ["function_link_reference", "indirect_commands_reference", "memoryless_reference", "mesh_reference",
+              "packed_vertex_reference", "raster_order_reference", "sample_positions_reference", "tile_chain_reference", "tile_formats_reference", "tile_samples_reference"]
+
+
+def run_programs(link: list[str], flags: list[str], folder: Path, only: str) -> int:
+    """Builds and runs PROGRAMS and, on a Mac with an Apple GPU, REFERENCES. Returns how many failed."""
+    tests = ROOT / "objc/NativeAdrenoMetalV2/tests"
+
+    def one(name: str) -> list[str]:
+        binary, source = folder / name, tests / (name + ".mm")
+        own = name in PROGRAMS
+        inputs = [str(tests / "nmv2_tile_chain_test.metal")] if name == "tile_chain_reference" else []
+        command = [*flags, "-UNDEBUG", str(source), *(link if own else ["-framework", "Foundation", "-framework", "Metal"]),
+                   "-o", str(binary)]
+        wrong = []
+        for switches in ["", PROGRAMS[name]] if own and PROGRAMS[name] else [""]:
+            result = None
+            if not wrong:
+                result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if result is None or result.returncode == 0:
+                env = {**os.environ, **{key: "1" for key in switches.split()}}
+                result = subprocess.run([str(binary), *inputs], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, errors="replace", timeout=300)
+            if result.returncode:
+                wrong.append("\n".join(result.stdout.splitlines()[-15:]) + "\nFAILED: %s %s" % (name, switches))
+        return wrong
+
+    apple = "Apple" in subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], stdout=subprocess.PIPE, text=True).stdout
+    names = [name for name in [*PROGRAMS, *(REFERENCES if apple else [])] if only in name]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        failed = [text for texts in pool.map(one, names) for text in texts]
+    print("\n".join(failed), end="\n" if failed else "")
+    print("%d programs: %d failed%s" % (len(names), len(failed), "" if apple else ", no Apple GPU to compare with"))
+    return len(failed)
 
 
 def run_tests(binary: Path, source: Path, args: argparse.Namespace, with_air: bool) -> int:
@@ -274,7 +314,7 @@ def main() -> int:
                 mesa_flags += ["-isystem", os.path.join(args.mesa_build, sub)]
 
             work += [(mesa_flags, air_dir / "src" / name, td_path / ("air_" + Path(name).stem + ".o")) for name in AIR_SOURCES]
-            mesa_libs = [patched_ir3_shader(Path(args.mesa_build), td_path, sdk)]
+            mesa_libs = [patched_mesa_file(name, Path(args.mesa_build), td_path, sdk) for name in ("ir3_shader", "ir3_sched")]
             mesa_libs += [*(os.path.join(args.mesa_build, lib) for lib in MESA_LIBS), "-lz"]
             for zdir in ("/opt/homebrew/lib", "/usr/local/lib"):
                 if os.path.isfile(os.path.join(zdir, "libzstd.dylib")) or os.path.isfile(os.path.join(zdir, "libzstd.a")):
@@ -285,33 +325,16 @@ def main() -> int:
             objs = list(pool.map(lambda job: compile_object(*job), work))
 
         bin_path = td_path / "nmv2_objc_runtime_test"
-        run(
-            [
-                "xcrun",
-                "clang++",
-                "-isysroot",
-                sdk,
-                # NativeAdrenoMetalDevice subclasses IOGPU.framework's private IOGPUMetalDevice.
-                f"-F{sdk}/System/Library/PrivateFrameworks",
-                *objs,
-                str(ffi_a),
-                *mesa_libs,
-                "-framework",
-                "Foundation",
-                "-framework",
-                "Metal",
-                "-framework",
-                "IOSurface",
-                "-framework",
-                "IOKit",
-                "-framework",
-                "OSLog",
-                "-Wl,-weak_framework,IOGPU",
-                "-o",
-                str(bin_path),
-            ]
-        )
-        return run_tests(bin_path, objc_dir / "tests/nmv2_objc_runtime_test.mm", args, with_air)
+        test_object = str(td_path / "nmv2_objc_runtime_test.o")
+        frameworks = [part for name in ("Foundation", "Metal", "IOSurface", "IOKit", "OSLog") for part in ("-framework", name)]
+        # NativeAdrenoMetalDevice subclasses IOGPU.framework's private IOGPUMetalDevice.
+        link = [f"-F{sdk}/System/Library/PrivateFrameworks", *(obj for obj in objs if obj != test_object), str(ffi_a),
+                *mesa_libs, *frameworks, "-Wl,-weak_framework,IOGPU"]
+        run(["xcrun", "clang++", "-isysroot", sdk, test_object, *link, "-o", str(bin_path)])
+        failed = run_tests(bin_path, objc_dir / "tests/nmv2_objc_runtime_test.mm", args, with_air)
+        if with_air:
+            failed += run_programs(link, clang + objc_flags, td_path, args.only)
+        return 1 if failed else 0
 
 
 if __name__ == "__main__":

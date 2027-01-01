@@ -21,9 +21,9 @@ static void test_baldur_tile_dispatch(id<MTLDevice> dev) {
         return
             [dev newRenderPipelineStateWithTileDescriptor:td options:MTLPipelineOptionNone reflection:nil error:&err];
     };
-    unsetenv("NM_TILE_SHADERS");
+    setenv("NM_TILE_SHADERS", "0", 1);
     assert(!make() && err);
-    setenv("NM_TILE_SHADERS", "1", 1);
+    unsetenv("NM_TILE_SHADERS");
     td.rasterSampleCount = 4;
     assert(!make() && err);
     td.rasterSampleCount = 1;
@@ -89,6 +89,24 @@ static void test_baldur_tile_dispatch(id<MTLDevice> dev) {
     }
     printf("tile PM4 %u dwords %u dispatches\n", count, cs);
     assert(cs == 1);
+    // The final action must not affect the temporary STORE at the split.
+    for (bool deferred : {true, false}) {
+        MTLRenderPassDescriptor *discard = [p copy];
+        discard.colorAttachments[0].storeAction = deferred ? MTLStoreActionUnknown : MTLStoreActionDontCare;
+        auto cmd = [q commandBuffer];
+        auto e = [cmd renderCommandEncoderWithDescriptor:discard];
+        assert(e);
+        if (deferred) [e setColorStoreAction:MTLStoreActionDontCare atIndex:0];
+        [e setRenderPipelineState:tile];
+        [e setTileBuffer:dst offset:0 atIndex:0];
+        [e dispatchThreadsPerTile:MTLSizeMake(16, 16, 1)];
+        [e endEncoding];
+        [cmd commit];
+        [cmd waitUntilCompleted];
+        assert(!cmd.error && cmd.status == MTLCommandBufferStatusCompleted);
+        printf("PASS tile discard deferred=%d\n", deferred);
+    }
+
     // The same encoder must accept a normal draw after restarting its physical pass.
     auto drawlib = [dev newLibraryWithSource:@R"(
      #include <metal_stdlib>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "air_to_nir/air_to_nir_cabi.h"
+#include "air_to_nir/feature_switches.hpp"
 #include "air_to_nir/air_to_nir.hpp"
 #include "air_to_nir/bitcode_reader.hpp"
 #include "air_to_nir/mtlb_parser.hpp"
@@ -1573,7 +1574,10 @@ struct ArgBufLayoutBuilder {
                             kind = NM_AIR_ARGBUF_TEXTURE; have_kind = true;
                         } else if (ik == "air.sampler") {
                             kind = NM_AIR_ARGBUF_SAMPLER; have_kind = true;
-                        } else if (ik == "air.visible_function_table") {
+                        } else if (ik == "air.visible_function_table" ||
+                                   (nm_features::icb() &&
+                                    (ik == "air.command_buffer" || ik == "air.compute_pipeline_state" ||
+                                     ik == "air.render_pipeline_state"))) {
                             kind = NM_AIR_ARGBUF_VFT; have_kind = true;
                         } else if (ik == "air.indirect_constant") {
                             kind = NM_AIR_ARGBUF_CONSTANT; have_kind = true;
@@ -2194,6 +2198,7 @@ NmAirStatus nm_air_compile(NmAirCompiler *compiler,
     };
 
     nm::air::LoweringOptions lopts;
+    lopts.indirect_commands = nm_features::icb() && (req->flags & NM_AIR_FLAG_INDIRECT_COMMANDS) != 0;
     lopts.allow_fp16 = (req->flags & NM_AIR_FLAG_ALLOW_FP16) != 0;
     lopts.bindless = (req->flags & NM_AIR_FLAG_BINDLESS) != 0;
     lopts.fs_desc_set_1 = (req->flags & NM_AIR_FLAG_FS_DESC_SET_1) != 0;

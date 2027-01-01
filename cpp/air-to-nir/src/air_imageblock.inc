@@ -27,7 +27,13 @@ bool lower_imageblock_call(const std::string &name, const AirInst &inst,
         return true;
     }
     if (name=="air.imageblock_data") {
-        if (args.size()!=3 || !vec2(0) || !zero(1) || !zero(2))
+        const bool ms4 = imageblock_stride_ == 32 && opts_.func_constants.count(NM_AIR_FC_TILE_CELL);
+        uint64_t rate = 0;
+        // AIR order: coordinate, constant rate (2 = sample), index.
+        if (args.size() != 3 || !vec2(0) ||
+            (ms4 ? (!args[2].ssa || args[2].ssa->num_components != 1 || !args[1].ssa ||
+                    !eval_const_u64(args[1].ssa, rate) || rate != 2)
+                 : (!zero(1) || !zero(2))))
             return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC,"unsupported imageblock sample or slice");
         nir_def *xy=nir_u2u32(&b_,args[0].ssa);
         nir_def *cx=nir_channel(&b_,xy,0);
@@ -46,6 +52,11 @@ bool lower_imageblock_call(const std::string &name, const AirInst &inst,
         out.ptr.address_space=4;
         out.ptr.dyn_shared_base=imageblock_parameter(2);
         out.ptr.byte_offset=nir_imul_imm(&b_,nir_iadd(&b_,x,nir_imul(&b_,y,w)),imageblock_stride_);
+        if (ms4) {
+            nir_def *s = nir_u2u32(&b_, args[2].ssa);
+            oob = nir_ior(&b_, oob, nir_uge_imm(&b_, s, 4));
+            out.ptr.byte_offset = nir_iadd(&b_, out.ptr.byte_offset, nir_ishl_imm(&b_, nir_iand_imm(&b_, s, 3), 2));
+        }
         out.ptr.null_tex_cond=oob;
         return true;
     }

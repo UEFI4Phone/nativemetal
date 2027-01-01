@@ -97,6 +97,17 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 
 **A switch has an end date.** The code already reads more than four hundred environment variables. For a new one, write down the default, why it exists, and when it goes. If it was for finding one bug, delete it when the bug is found.
 
+These variables switch the newer features. A switch goes away when its feature was tested on a device.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `NM_METAL4` | off, `1` switches it on | Queue, argument tables and compiler of Metal 4 |
+| `NM_INDIRECT_COMMANDS` | off, `1` switches it on | Indirect commands that a shader encodes |
+| `NM_MESH_SHADERS` | off, `1` switches it on | Turns meshes into ordinary draws |
+| `NM_TILE_SHADERS` | on, `0` switches it off | Tile shaders, and imageblocks in fragment functions |
+| `NM_RASTER_ORDER` | on, `0` switches it off | Raster order groups |
+| `NM_MEMORYLESS` | on, `0` switches it off | Memoryless targets get memory only when they are used |
+
 **You can use AI to write code, but please read and understand every line yourself first.** Watch for these: checks and fallbacks that nothing needs, a second copy of a function that exists, comments that repeat the code, and "verified" on something that never ran. If we find them, we will ask you to change the pull request.
 
 A tool takes care of the format: four spaces, 120 columns. `python3 tools/format.py` touches only the lines you changed. Code and comments are in English; pull requests and issues can be in English or Chinese.

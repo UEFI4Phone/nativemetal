@@ -1,7 +1,7 @@
 {
- "driver": "R43",
- "date": "2026-12-31",
- "next": "R43.1",
+ "driver": "R44",
+ "date": "2027-01-01",
+ "next": "R44.1",
  "table": "Metal Feature Set Tables, 2026-10-23",
  "features": [
   {
@@ -139,10 +139,29 @@
    "zh": "不占内存的渲染目标",
    "state": "partial",
    "evidence": [
-    "answer:supportsMemorylessRenderTargets=NO"
+    "answer:supportsMemorylessRenderTargets=NO",
+    "test:test_baldur_memoryless"
    ],
-   "note_zh": "能创建，但仍占用内存；对外答不支持",
-   "note": "Can be created but still uses memory; reported as unsupported"
+   "note_zh": "只有单采样。渲染时才占用内存，用完给下一次用；对外答不支持",
+   "note": "One sample only. Takes memory while a pass is drawn and hands it to the next; reported as unsupported",
+   "on": {
+    "750": {
+     "state": "partial",
+     "evidence": [
+      "code:!nm_v2_is_generation_8\\(chip\\) \\|\\| d\\.storageMode != MTLStorageModeMemoryless"
+     ],
+     "note": "Can be created but always uses memory",
+     "note_zh": "能创建，但一直占用内存"
+    },
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "code:!nm_v2_is_generation_8\\(chip\\) \\|\\| d\\.storageMode != MTLStorageModeMemoryless"
+     ],
+     "note": "Can be created but always uses memory",
+     "note_zh": "能创建，但一直占用内存"
+    }
+   }
   },
   {
    "family": 2,
@@ -177,12 +196,31 @@
    "family": 2,
    "name": "Programmable sample positions",
    "zh": "可编程采样位置",
-   "state": "unported",
+   "state": "code",
    "evidence": [
-    "answer:areProgrammableSamplePositionsSupported=NO"
+    "answer:areProgrammableSamplePositionsSupported=NO",
+    "test:test_baldur_sample_positions"
    ],
-   "note": "The GPU can do it",
-   "note_zh": "硬件支持"
+   "note_zh": "真机测试之前，对外答不支持",
+   "note": "The device answers NO until it was tried on one",
+   "on": {
+    "750": {
+     "state": "unported",
+     "evidence": [
+      "answer:areProgrammableSamplePositionsSupported=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    },
+    "740": {
+     "state": "unported",
+     "evidence": [
+      "answer:areProgrammableSamplePositionsSupported=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    }
+   }
   },
   {
    "family": 2,
@@ -458,10 +496,10 @@
    "evidence": [
     "answer:supportsGFXIndirectCommandBuffers=NO",
     "test:test_baldur_r40m_indirect_commands",
-    "refused:3_icb"
+    "test:test_baldur_gpu_indirect_commands"
    ],
-   "note_zh": "CPU 编码能用，着色器里编码不行",
-   "note": "Encoding on the CPU works, encoding in a shader does not"
+   "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+   "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
   },
   {
    "family": 3,
@@ -470,10 +508,11 @@
    "state": "partial",
    "evidence": [
     "answer:supportsCMPIndirectCommandBuffers=NO",
-    "test:test_baldur_r40m_indirect_commands"
+    "test:test_baldur_r40m_indirect_commands",
+    "test:test_baldur_gpu_indirect_commands"
    ],
-   "note_zh": "CPU 编码能用，着色器里编码不行",
-   "note": "Encoding on the CPU works, encoding in a shader does not"
+   "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+   "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
   },
   {
    "family": 3,
@@ -529,22 +568,63 @@
    "evidence": [
     "answer:supportsImageBlocks=NO",
     "test:test_camera_imageblock_alignment_and_float_atomic_pipelines",
-    "shader:4_imageblock_comp",
-    "refused:4_imageblock_frag"
+    "test:test_baldur_fragment_cell",
+    "test:test_baldur_tile_chain"
    ],
-   "note_zh": "只有计算着色器里的显式单采样",
-   "note": "Compute only: explicit layout, one sample"
+   "note_zh": "显式布局。片段和 tile 着色器里，每个采样一个 32 位值",
+   "note": "Explicit layout. One 32-bit value per sample in fragment and tile functions",
+   "on": {
+    "750": {
+     "state": "partial",
+     "evidence": [
+      "answer:supportsImageBlocks=NO",
+      "test:test_camera_imageblock_alignment_and_float_atomic_pipelines"
+     ],
+     "note": "Compute only: explicit layout, one sample",
+     "note_zh": "只有计算着色器里的显式单采样"
+    },
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "answer:supportsImageBlocks=NO",
+      "test:test_camera_imageblock_alignment_and_float_atomic_pipelines"
+     ],
+     "note": "Compute only: explicit layout, one sample",
+     "note_zh": "只有计算着色器里的显式单采样"
+    }
+   }
   },
   {
    "family": 4,
    "name": "Tile shaders",
    "zh": "Tile 着色器",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsTileShaders=NO"
+    "answer:supportsTileShaders=NO",
+    "test:test_baldur_tile_dispatch",
+    "test:test_baldur_tile_targets",
+    "test:test_baldur_tile_samples"
    ],
-   "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
-   "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
+   "note_zh": "1 到 4 个颜色目标，1 倍或 4 倍采样。能读片段着色器写的 imageblock，还读不到颜色附件",
+   "note": "One to four colour targets, 1x or 4x. Reads the imageblock that fragments wrote, not the colour attachments yet",
+   "on": {
+    "750": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsTileShaders=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    },
+    "740": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsTileShaders=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    }
+   }
   },
   {
    "family": 4,
@@ -582,12 +662,31 @@
    "family": 4,
    "name": "Raster order groups",
    "zh": "光栅顺序组",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsRasterOrderGroups=NO"
+    "answer:supportsRasterOrderGroups=NO",
+    "test:test_baldur_raster_order"
    ],
-   "note_zh": "着色器能编译，但不保证顺序",
-   "note": "The shader compiles, the order is not guaranteed"
+   "note_zh": "只有颜色附件，单目标、单采样",
+   "note": "Colour attachments only, one target and one sample",
+   "on": {
+    "750": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsRasterOrderGroups=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    },
+    "740": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsRasterOrderGroups=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    }
+   }
   },
   {
    "family": 4,
@@ -701,10 +800,31 @@
    "family": 5,
    "name": "Nonsquare tile dispatch",
    "zh": "非正方形 tile 派发",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsTileShaders=NO"
-   ]
+    "answer:supportsTileShaders=NO",
+    "test:test_baldur_tile_formats"
+   ],
+   "note_zh": "和 Tile 着色器的范围相同",
+   "note": "Within what tile shaders can do",
+   "on": {
+    "750": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsTileShaders=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    },
+    "740": {
+     "state": "unported",
+     "evidence": [
+      "answer:supportsTileShaders=NO"
+     ],
+     "note": "Only on generation 8 so far",
+     "note_zh": "目前只有第 8 代"
+    }
+   }
   },
   {
    "family": 5,
@@ -719,12 +839,31 @@
    "family": 5,
    "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
    "zh": "顶点格式 RGB9E5、RG11B10",
-   "state": "partial",
+   "state": "tested",
    "evidence": [
-    "test:test_baldur_packed_vertex"
+    "test:test_baldur_packed_vertex",
+    "test:test_baldur_rgb9e5_numeric"
    ],
-   "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
-   "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
+   "note_zh": "RGB9E5 在着色器里解码，结果和苹果 GPU 相同",
+   "note": "RGB9E5 is decoded in the shader, the results are the same as on an Apple GPU",
+   "on": {
+    "750": {
+     "state": "partial",
+     "evidence": [
+      "test:test_baldur_packed_vertex"
+     ],
+     "note": "RG11B10 works, RGB9E5 only on generation 8 so far",
+     "note_zh": "RG11B10 可以用，RGB9E5 目前只有第 8 代"
+    },
+    "740": {
+     "state": "partial",
+     "evidence": [
+      "test:test_baldur_packed_vertex"
+     ],
+     "note": "RG11B10 works, RGB9E5 only on generation 8 so far",
+     "note_zh": "RG11B10 可以用，RGB9E5 目前只有第 8 代"
+    }
+   }
   },
   {
    "family": 6,
@@ -861,10 +1000,11 @@
    "state": "partial",
    "evidence": [
     "answer:supportsFunctionPointers=NO",
-    "code:newVisibleFunctionTableWithDescriptor"
+    "code:newVisibleFunctionTableWithDescriptor",
+    "test:test_baldur_linked_function_keys"
    ],
-   "note_zh": "有代码，对外答不支持",
-   "note": "Code exists; reported as unsupported"
+   "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+   "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
   },
   {
    "family": 6,
@@ -873,10 +1013,11 @@
    "state": "partial",
    "evidence": [
     "answer:supportsFunctionPointersFromRender=NO",
-    "code:setFragmentVisibleFunctionTable"
+    "code:setFragmentVisibleFunctionTable",
+    "code:nm_link_render"
    ],
-   "note_zh": "有代码，对外答不支持",
-   "note": "Code exists; reported as unsupported"
+   "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+   "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
   },
   {
    "family": 6,
@@ -978,13 +1119,11 @@
    "family": 7,
    "name": "SIMD-scoped matrix multiply operations",
    "zh": "SIMD 矩阵乘",
-   "state": "partial",
+   "state": "code",
    "evidence": [
     "shader:8_mma_loaded",
-    "refused:8_mul_plain"
-   ],
-   "note_zh": "x*y 和从零累加会被拒绝",
-   "note": "x*y and accumulating from zero are refused"
+    "shader:8_mul_plain"
+   ]
   },
   {
    "family": 7,
@@ -1015,7 +1154,9 @@
    "state": "unported",
    "evidence": [
     "answer:supportsMeshShaders=NO"
-   ]
+   ],
+   "note_zh": "有一段默认关闭的实验代码，还不能编译网格着色器",
+   "note": "There is an experiment, off by default. It cannot compile mesh functions yet"
   },
   {
    "family": 7,
@@ -1051,34 +1192,37 @@
    "family": 7,
    "name": "Argument tables",
    "zh": "参数表",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4CommandQueue=NO"
+    "answer:supportsMTL4CommandQueue=NO",
+    "code:newArgumentTableWithDescriptor"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
+   "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
   },
   {
    "family": 7,
    "name": "Command allocators",
    "zh": "命令分配器",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4CommandAllocator=NO"
+    "answer:supportsMTL4CommandAllocator=NO",
+    "code:\\(id\\)newCommandAllocator"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。不支持描述符",
+   "note": "Metal 4, off by default. Without a descriptor"
   },
   {
    "family": 7,
    "name": "Decoupled command queues and command buffers",
    "zh": "命令队列与命令缓冲分离",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4CommandQueue=NO"
+    "answer:supportsMTL4CommandQueue=NO",
+    "code:\\(id\\)newMTL4CommandQueue"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
+   "note": "Metal 4, off by default. Commits and events work, presenting does not"
   },
   {
    "family": 7,
@@ -1104,12 +1248,13 @@
    "family": 7,
    "name": "Dedicated compilation contexts",
    "zh": "独立编译环境",
-   "state": "unported",
+   "state": "partial",
    "evidence": [
-    "answer:supportsMTL4Compiler=NO"
+    "answer:supportsMTL4Compiler=NO",
+    "code:newCompilerWithDescriptor"
    ],
-   "note_zh": "Metal 4",
-   "note": "Metal 4"
+   "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
+   "note": "Metal 4, off by default. Compute functions without specialization only"
   },
   {
    "family": 7,

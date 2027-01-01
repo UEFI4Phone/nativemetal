@@ -83,7 +83,20 @@ static void test_baldur_r41_cache_folder(void) {
         f->wrote(1);
     });
     NSUInteger left=0;
-    for (int i = 0; i < 1200 && (left = [fm contentsOfDirectoryAtPath:dir error:nil].count) > 64; ++i) {
+    for (int i = 0;; ++i) {
+        NSError *err = nil;
+        NSArray *files = [fm contentsOfDirectoryAtPath:dir error:&err];
+        left = files.count;
+        if (!files || !left || (left > 64 && i == 1200)) {
+            fprintf(stderr, "cache folder %s left=%lu checks=%llu evicted=%llu polls=%d error=%ld\n",
+                    !files  ? "unreadable"
+                    : !left ? "empty"
+                            : "timeout",
+                    (unsigned long)left, (unsigned long long)f->checks.load(), (unsigned long long)f->evicted.load(),
+                    i + 1, (long)err.code);
+            fflush(stderr);
+        }
+        if (left <= 64 || i == 1200) break;
         usleep(50000);
         f->wrote(0);
     }
@@ -137,6 +150,17 @@ static void test_baldur_r41_air_lru(id<MTLDevice> dev) {
     assert(nm_air_compiler_create(chip,&compiler)==NM_AIR_OK);
     NmAirCompiledShader src{};
     assert(nm_air_compile(compiler,&req,&src)==NM_AIR_OK);
+    // Never replay a v15 entry which may have silently ignored a fragment output.
+    uint8_t *record = nullptr;
+    size_t length = 0;
+    assert(nm_air_cache_encode_blob(&a, &src, &record, &length) == NM_AIR_CACHE_STORED);
+    assert(length > 128 && record[4] == 16 && !record[5] && !record[6] && !record[7]);
+    NmAirCompiledShader restored{};
+    assert(nm_air_cache_decode_blob(record, length, chip, &a, &restored) == NM_AIR_CACHE_HIT);
+    nm_air_shader_free(&restored);
+    record[4] = 15;
+    assert(nm_air_cache_decode_blob(record, length, chip, &a, &restored) == NM_AIR_CACHE_ERR_MISMATCH);
+    nm_air_cache_free_blob(record);
     auto value=nm::air_lru::clone(src);
     const uint8_t original=src.ir3_bytes[0];
     assert(value && value->bytes>=sizeof(Value)+src.ir3_byte_count);

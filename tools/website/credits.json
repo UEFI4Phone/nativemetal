@@ -141,8 +141,8 @@
   "by": [
    "snwct"
   ],
-  "en": "Barycentric coordinates and vertex amplification.",
-  "zh": "重心坐标和顶点放大。",
+  "en": "Barycentric coordinates and vertex amplification. The order of submissions and events in the Metal 4 queue.",
+  "zh": "重心坐标和顶点放大，以及 Metal 4 队列里提交和事件的顺序。",
   "licence": "BSD-2-Clause-Patent"
  },
  {
@@ -186,13 +186,45 @@
   "licence": "BSD-2-Clause-Patent"
  },
  {
+  "name": "UniXNU/NativeMetal#173, #177",
+  "url": "https://github.com/UniXNU/NativeMetal/pull/177",
+  "by": [
+   "zus12873"
+  ],
+  "en": "Every image that a compute shader writes is tracked. A test of the idle surface publisher.",
+  "zh": "记录计算着色器写入的每一张图像，以及空闲时图像发布的测试。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "AristraHane/AetherMetal",
+  "url": "https://github.com/AristraHane/AetherMetal",
+  "by": [
+   "@hane.fly",
+   "Aristra"
+  ],
+  "en": "The design of imageblocks in fragment functions, raster order groups and memoryless targets. The code here is our own.",
+  "zh": "片段着色器里的 imageblock、光栅顺序组和不占内存的目标，参考了它的设计。这里的代码是我们自己写的。",
+  "licence": "BSD-2-Clause-Patent"
+ },
+ {
+  "name": "bobsixsixsix-boop, Y700 Gen5 macOS",
+  "url": "https://github.com/bobsixsixsix-boop/legion-y700-macos",
+  "by": [
+   "bobsixsixsix-boop"
+  ],
+  "en": "cpp/air-to-nir/mesa/ir3_sched.patch: fewer registers for shaders that fetch many texels, with Mesa !47680.",
+  "zh": "cpp/air-to-nir/mesa/ir3_sched.patch：大量读取纹理的着色器少用寄存器，包括 Mesa !47680。",
+  "licence": "MIT"
+ },
+ {
   "name": "GuangYiDing/NativeMetal",
   "url": "https://github.com/GuangYiDing/NativeMetal/tree/opd2515",
   "by": [
-   "GuangYiDing"
+   "GuangYiDing",
+   "XiaoDingSiRen"
   ],
-  "en": "The counting rules in BaldurPassShadow. Its own list of origins is cpp/pm4-a740/NOTICE.opd2515.",
-  "zh": "BaldurPassShadow 里的统计规则。它自己的来源说明在 cpp/pm4-a740/NOTICE.opd2515。",
+  "en": "The counting rules in BaldurPassShadow, and indirect commands that a shader encodes: nm_icb.h, icb_layout.h, air_indirect_commands, NMIndirectDispatch. Its own list of origins is cpp/pm4-a740/NOTICE.opd2515.",
+  "zh": "BaldurPassShadow 里的统计规则，以及由着色器编码的间接命令：nm_icb.h、icb_layout.h、air_indirect_commands、NMIndirectDispatch。它自己的来源说明在 cpp/pm4-a740/NOTICE.opd2515。",
   "licence": "BSD-2-Clause-Patent, MIT"
  },
  {

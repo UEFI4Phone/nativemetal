@@ -1,0 +1,101 @@
+SPDX-License-Identifier: MIT
+Two changes to Mesa's instruction scheduler, for chip 0x44050a01 only:
+1. Look past a fetch for the use of its coordinates, by bobsixsixsix-boop (Y700-Gen5-macOS, mesa/0061).
+2. Refine the scheduling of (sy), Mesa merge request !47680, taken from the same place (mesa/0062).
+--- a/src/freedreno/ir3/ir3_sched.c
++++ b/src/freedreno/ir3/ir3_sched.c
+@@ -176,7 +176,10 @@
+                                   struct ir3_sched_ctx *),
+                      struct ir3_sched_ctx *ctx)
+ {
+-   foreach_ssa_src (src, instr) {
++   foreach_ssa_src_n (src, i, instr) {
++      if (((uint32_t)instr->block->shader->compiler->dev_id->chip_id == 0x44050a01u) && __is_false_dep(instr, i))
++         continue;
++
+       /* meta:split/collect aren't real instructions, the thing that
+        * we actually care about is *their* srcs
+        */
+@@ -513,6 +516,32 @@
+    }
+ 
+    return true;
++}
++
++/* The first use that ends a value, by instr->ip: past the splits and collects
++ * that only pass its components on, and past one fetch that it is a coordinate
++ * of, for the texel lives on in its place. A shader that fetches a hundred
++ * texels and then adds the first to the last would otherwise fetch in that
++ * order, and keep them all. Past one fetch and no more: where each texel is the
++ * coordinate of the next, both its components would lead to all that follow.
++ */
++static unsigned
++nearest_end(struct ir3_instruction *instr, bool past_fetch)
++{
++   unsigned nearest = ~0;
++   foreach_ssa_use (use, instr) {
++      if (is_scheduled(use))
++         continue;
++
++      unsigned ip = ~0;
++      if (use->opc == OPC_META_SPLIT || use->opc == OPC_META_COLLECT)
++         ip = nearest_end(use, past_fetch);
++      else if (past_fetch && is_tex(use))
++         ip = nearest_end(use, false);
++      nearest = MIN2(nearest, ip == ~0u ? use->ip : ip);
++   }
++
++   return nearest;
+ }
+ 
+ /* Find the instr->ip of the closest use of an instruction, in
+@@ -529,11 +558,24 @@
+ static int
+ nearest_use(struct ir3_instruction *instr)
+ {
++   if (!((uint32_t)instr->block->shader->compiler->dev_id->chip_id == 0x44050a01u)) {
+    unsigned nearest = ~0;
+    foreach_ssa_use (use, instr)
+       if (!is_scheduled(use))
+          nearest = MIN2(nearest, use->ip);
++
++   /* slight hack.. this heuristic tends to push bary.f's to later
++    * in the shader, closer to their uses.  But we actually would
++    * prefer to get these scheduled earlier, to unlock varying
++    * storage for more VS jobs:
++    */
++   if (is_input(instr))
++      nearest /= 2;
+ 
++   return nearest;
++   }
++   unsigned nearest = nearest_end(instr, true);
++
+    /* slight hack.. this heuristic tends to push bary.f's to later
+     * in the shader, closer to their uses.  But we actually would
+     * prefer to get these scheduled earlier, to unlock varying
+@@ -616,12 +658,14 @@
+          return true;
+    }
+ 
++   bool sy_limit = ctx->sy_index - ctx->first_outstanding_sy_index >= 8;
++
+    /* We mostly just want to try to schedule another texture fetch
+     * before scheduling something that would (sy) sync, so we can
+     * limit this rule to cases where there are remaining texture
+     * fetches
+     */
+-   if (ctx->sy_delay && ctx->remaining_tex) {
++   if (ctx->sy_delay && ctx->remaining_tex && (!((uint32_t)instr->block->shader->compiler->dev_id->chip_id == 0x44050a01u) || !sy_limit)) {
+       if (sched_check_src_cond(instr, is_outstanding_sy, ctx))
+          return true;
+    }
+@@ -632,7 +676,7 @@
+     * and prevents unacceptably large increases in register pressure from too
+     * many outstanding texture instructions.
+     */
+-   if (ctx->sy_index - ctx->first_outstanding_sy_index >= 8 && is_sy_producer(instr))
++   if (sy_limit && is_sy_producer(instr))
+       return true;
+ 
+    if (ctx->ss_index - ctx->first_outstanding_ss_index >= 8 && is_ss_producer(instr))

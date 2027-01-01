@@ -2,6 +2,7 @@
 #include "air_to_nir/air_cache_cabi.h"
 #include "air_to_nir/le_codec.hpp"
 #include "air_to_nir/mtlb_parser.hpp"
+#include "air_to_nir/bitcode_reader.hpp"
 
 #include <algorithm>
 #include <array>
@@ -35,7 +36,7 @@ constexpr uint32_t kMaxBindlessSlotCount = 248u; // Matches NM_A740_BINDLESS_SLO
 constexpr uint32_t kSemanticCompileFlagsMask =
     NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS | NM_AIR_FLAG_FS_DESC_SET_1 | NM_AIR_FLAG_RASTER_SAMPLES_2 |
     NM_AIR_FLAG_RASTER_SAMPLES_4 | NM_AIR_FLAG_SINGLE_SAMPLE | NM_AIR_FLAG_TIER2_ARGBUF | NM_AIR_FLAG_BINNING_PASS |
-    NM_AIR_FLAG_VERTEX_AMPLIFICATION;
+    NM_AIR_FLAG_VERTEX_AMPLIFICATION | NM_AIR_FLAG_INDIRECT_COMMANDS;
 
 std::atomic<uint64_t> g_tmp_seq{1};
 
@@ -98,6 +99,8 @@ void mtlb_entry_fast_hash(const nm::air::MtlbFunctionEntry &fe, uint8_t out_hash
         std::memset(out_hash, 0, 32u);
     }
 }
+
+#include "air_key_facts.inc"
 
 void hash_linked_func(const NmAirLinkedFunction &lf, uint8_t out_hash[32], std::string &out_entry) {
     std::memset(out_hash, 0, 32);
@@ -688,6 +691,28 @@ NmAirStatus nm_air_cache_compute_key(uint32_t chip_id,
         put_bytes(buf, sh.data(), 32u);
     }
 
+    if (chip_id == NM_AIR_CHIP_ADRENO_840) {
+        bool fs = primary_fe && primary_fe->type == 1;
+        unsigned fix = primary_fe ? air_key_mask(primary_fe->bitcode_ptr, primary_fe->bitcode_size, target_fn, fs,
+                                                 &primary_arc, 0, payload_hash)
+                                  : air_key_mask(req->bitcode_bytes, req->bitcode_size, target_fn, false, nullptr, 0,
+                                                 payload_hash);
+        for (uint32_t i = 0; i < req->linked_function_count; ++i) {
+            const auto &lf = req->linked_functions[i];
+            auto name = strip_vis_suffix(lf.entry_name && *lf.entry_name ? lf.entry_name
+                                                                         : (lf.symbol_name ? lf.symbol_name : ""));
+            if (lf.metallib_bytes && lf.metallib_size) {
+                nm::air::MtlbArchive arc;
+                std::string error;
+                if (!nm::air::parse_mtlb(lf.metallib_bytes, lf.metallib_size, false, arc, error)) continue;
+                auto fe = arc.find_function(name);
+                if (!fe && arc.functions.size() == 1) fe = &arc.functions[0];
+                if (fe) fix |= air_key_mask(fe->bitcode_ptr, fe->bitcode_size, fe->name, fs, &arc);
+            } else
+                fix |= air_key_mask(lf.bitcode_bytes, lf.bitcode_size, name, fs);
+        }
+        if (fix) put_u32(buf, 0x43600000u | fix);
+    }
     nm::air::sha256_bytes(buf.data(), buf.size(), out_key->bytes);
     static constexpr char kHex[] = "0123456789abcdef";
     for (size_t i = 0; i < 32; ++i) {
@@ -696,6 +721,12 @@ NmAirStatus nm_air_cache_compute_key(uint32_t chip_id,
     }
     out_key->hex[64] = '\0';
     return NM_AIR_OK;
+}
+
+// Shaders that the older A840 scheduler may have compiled badly: they use private memory, or so many
+// registers that at most half of the waves fit. Entries written before the new scheduler lack the mark.
+static bool a840_wants_reschedule(uint32_t chip_id, const NmAirReflection &r) {
+    return chip_id == NM_AIR_CHIP_ADRENO_840 && (r.pvtmem_size_bytes != 0u || r.full_reg_footprint > 24u);
 }
 
 static NmAirCacheStatus encode_cache_blob(const NmAirCacheKey *key,
@@ -834,7 +865,9 @@ static NmAirCacheStatus encode_cache_blob(const NmAirCacheKey *key,
     put_u32(out_file_buf, r.ubo_range_count);
     put_u32(out_file_buf, r.inline_sampler_count);
     put_u32(out_file_buf, r.imm_word_count);
-    put_u32(out_file_buf, 0u); // reserved0
+    // NMAC v16: reserved0 is covered by file_sha. Only mark shaders that
+    // could otherwise miss on every launch, even after rescheduling.
+    put_u32(out_file_buf, a840_wants_reschedule(r.chip_id, r) ? 1u : 0u);
     put_u32(out_file_buf, 0u); // reserved1
     put_bytes(out_file_buf, key->bytes, 32);
     if (out_file_buf.size() != 96) return NM_AIR_CACHE_ERR_INVALID;
@@ -977,7 +1010,7 @@ static NmAirCacheStatus decode_cache_blob(const uint8_t *raw_data,
         return NM_AIR_CACHE_ERR_MISMATCH;
     }
     if (std::memcmp(file_key, key->bytes, 32) != 0) return NM_AIR_CACHE_ERR_MISMATCH;
-    if (rsv0 != 0u || rsv1 != 0u) return NM_AIR_CACHE_ERR_CORRUPT;
+    if (rsv0 > 1u || rsv1 != 0u) return NM_AIR_CACHE_ERR_CORRUPT;
     if (payload_bytes != raw_size - 128u || ir3_len == 0 || ir3_len > payload_bytes || rev_len > 1024u) {
         return NM_AIR_CACHE_ERR_CORRUPT;
     }
@@ -997,6 +1030,12 @@ static NmAirCacheStatus decode_cache_blob(const uint8_t *raw_data,
     if (!deserialize_reflection_scalars(rd, r) || r.binary_bytes != ir3_len || r.chip_id != chip_id) {
         nm_air_shader_free(out_shader);
         return NM_AIR_CACHE_ERR_CORRUPT;
+    }
+
+    const bool scheduled_private = a840_wants_reschedule(chip_id, r);
+    if (scheduled_private != (rsv0 == 1u)) {
+        nm_air_shader_free(out_shader);
+        return scheduled_private ? NM_AIR_CACHE_ERR_MISMATCH : NM_AIR_CACHE_ERR_CORRUPT;
     }
 
     out_shader->ir3_bytes = static_cast<uint8_t *>(std::malloc(ir3_len));

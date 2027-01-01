@@ -100,8 +100,10 @@ python3 cpp/air-to-nir/tools/precompile_corpus.py \
   --report-json <output_report.json>
 ```
 
-## The patch for Mesa
+## The patches for Mesa
 
-`mesa/ir3_shader.patch` adds one function to Mesa's `ir3_shader.c`, `nm_ir3_main_vs()`. It compiles a vertex shader once. Mesa's own function also compiles the version for binning, which this driver asks for separately when it needs it. `tools/run_objc_tests.py` compiles the patched file itself and links it before `libfreedreno_ir3.a`.
+`mesa/ir3_shader.patch` adds one function to Mesa's `ir3_shader.c`, `nm_ir3_main_vs()`. It compiles a vertex shader once. Mesa's own function also compiles the version for binning, which this driver asks for separately when it needs it. `tools/run_objc_tests.py` compiles the patched files itself and links them before `libfreedreno_ir3.a`.
 
-Without the patch the driver uses Mesa's own function: link with `-Wl,-U,_nm_ir3_main_vs`. Vertex shaders then take longer to compile.
+`mesa/ir3_sched.patch` changes the order of instructions, on the Adreno 840 with chip id `0x44050a01` only. Shaders that fetch many texels keep fewer of them in registers: a blur of 129 texels drops from 2005 to 1365 instructions and no longer spills. The change is by bobsixsixsix-boop and includes Mesa merge request !47680; it is under Mesa's MIT licence.
+
+Without the first patch the driver uses Mesa's own function: link with `-Wl,-U,_nm_ir3_main_vs`. Vertex shaders then take longer to compile.

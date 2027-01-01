@@ -70,6 +70,15 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 <p><strong>A new feature gets its own file.</strong> <code>NativeAdrenoMetalV2.mm</code> has fifty-seven thousand lines; do not add features to it. Tessellation shows how: it lives in <code>NMTessellation.inc</code>. A new file stays under 1500 lines.</p>
 <p><strong>Report an error where it happens.</strong> No "just in case" fallbacks: swallowing the error, returning 0 or skipping the draw turns an error that is easy to find into one that is not.</p>
 <p><strong>A switch has an end date.</strong> The code already reads more than four hundred environment variables. For a new one, write down the default, why it exists, and when it goes. If it was for finding one bug, delete it when the bug is found.</p>
+<p>These variables switch the newer features. A switch goes away when its feature was tested on a device.</p>
+<p>| Variable | Default | What it does |
+| --- | --- | --- |
+| <code>NM_METAL4</code> | off, <code>1</code> switches it on | Queue, argument tables and compiler of Metal 4 |
+| <code>NM_INDIRECT_COMMANDS</code> | off, <code>1</code> switches it on | Indirect commands that a shader encodes |
+| <code>NM_MESH_SHADERS</code> | off, <code>1</code> switches it on | Turns meshes into ordinary draws |
+| <code>NM_TILE_SHADERS</code> | on, <code>0</code> switches it off | Tile shaders, and imageblocks in fragment functions |
+| <code>NM_RASTER_ORDER</code> | on, <code>0</code> switches it off | Raster order groups |
+| <code>NM_MEMORYLESS</code> | on, <code>0</code> switches it off | Memoryless targets get memory only when they are used |</p>
 <p><strong>You can use AI to write code, but please read and understand every line yourself first.</strong> Watch for these: checks and fallbacks that nothing needs, a second copy of a function that exists, comments that repeat the code, and "verified" on something that never ran. If we find them, we will ask you to change the pull request.</p>
 <p>A tool takes care of the format: four spaces, 120 columns. <code>python3 tools/format.py</code> touches only the lines you changed. Code and comments are in English; pull requests and issues can be in English or Chinese.</p>
 <h2 id="pull-requests">Pull requests</h2>
@@ -128,6 +137,15 @@ if ([drawable respondsToSelector:@selector(presentAfterMinimumDuration:)]) [draw
 <p><strong>新功能请写在单独的文件里。</strong> <code>NativeAdrenoMetalV2.mm</code> 已经有五万七千行，请不要继续往里面增加功能。可以参考曲面细分，它在 <code>NMTessellation.inc</code> 里。新文件请不要超过 1500 行。</p>
 <p><strong>出错的时候请直接报告错误。</strong> 请不要忽略错误、返回 0，或者跳过这次绘制，这样会让问题很难排查。</p>
 <p><strong>新增的开关请写清楚期限。</strong> 代码里已经有四百多个环境变量。如果需要增加，请说明默认值、原因和什么时候删除。如果只是为了排查问题，请在排查完之后删除。</p>
+<p>比较新的功能可以用下面的变量打开或者关闭。等功能在真机上测试之后，会删掉对应的开关。</p>
+<p>| 变量 | 默认 | 作用 |
+| --- | --- | --- |
+| <code>NM_METAL4</code> | 关闭，写 <code>1</code> 打开 | Metal 4 的队列、参数表和编译器 |
+| <code>NM_INDIRECT_COMMANDS</code> | 关闭，写 <code>1</code> 打开 | 在着色器里编码间接命令 |
+| <code>NM_MESH_SHADERS</code> | 关闭，写 <code>1</code> 打开 | 把网格展开成普通绘制 |
+| <code>NM_TILE_SHADERS</code> | 打开，写 <code>0</code> 关闭 | Tile 着色器，以及片段着色器里的 imageblock |
+| <code>NM_RASTER_ORDER</code> | 打开，写 <code>0</code> 关闭 | 光栅顺序组 |
+| <code>NM_MEMORYLESS</code> | 打开，写 <code>0</code> 关闭 | 不占内存的渲染目标在使用时才分配内存 |</p>
 <p><strong>可以使用 AI 写代码，但请你自己先看完并且理解每一行。</strong> 请特别注意这几种情况：到处增加不需要的检查、重复写已经有的函数、用注释重复代码的内容、没有测试却写“已验证”。如果有这些情况，我们会请你修改之后再提交。</p>
 <p><strong>格式由工具统一。</strong> 缩进 4 格，一行最多 120 列。<code>python3 tools/format.py</code> 只会整理你修改过的行。代码和注释请用英文，PR 和 Issue 可以用中文或者英文。</p>
 <h2 id="提交-pr">提交 PR</h2>

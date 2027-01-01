@@ -45,6 +45,7 @@ struct StitchGraphDef {
 
 struct LoweringOptions {
     bool allow_fp16 = true;
+    bool indirect_commands = false;
     bool bindless = true;
     bool fs_desc_set_1 = false;
     bool single_sample = false;
@@ -68,6 +69,14 @@ struct LoweringOptions {
     std::unordered_map<std::string, StitchGraphDef> stitched_functions;
     std::string standalone_stitch_symbol;
     uint32_t mtlb_function_count = 0; // Functions in the caller's MTLB (diagnostics only)
+#ifdef NM_AIR_TEST_FRAGMENT_IMAGEBLOCK
+    // Offline test only. Never derived from an app, cache key or process switch.
+    struct {
+        uint32_t width = 0, height = 0, pitch_pixels = 0, stride_bytes = 0, size_bytes = 0;
+        uint32_t layers = 0;
+        bool unique_coverage = false, producer_retired = false;
+    } fragment_block;
+#endif
 };
 
 // Extracts the unmangled identifier from an Itanium C++ mangled symbol name:

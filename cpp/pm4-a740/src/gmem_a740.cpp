@@ -1767,7 +1767,11 @@ NmEmitStatus emit_gmem_pass_preamble(IbWriter &writer,
             st = writer.emit_a740_safe_uche_invalidate();
             if (st != NM_EMIT_OK) return st;
         }
-        if (writer.is_a750() || (writer.is_a840() && sA840EntrySync != 0)) {
+        // Never trim the clean -> WMW -> WFI sequence or any exit sync.
+        // Keep explicit strong mode and all entries with pending writes.
+        const bool trim_entry = writer.is_a840() && sA840EntrySync == 1 && (a840_wait_options & kTrimEntryWait) &&
+                                writer.dirty_domains() == 0u;
+        if (writer.is_a750() || (writer.is_a840() && sA840EntrySync != 0 && !trim_entry)) {
             st = writer.emit_pkt7(CP_WAIT_FOR_IDLE, nullptr, 0);
             if (st != NM_EMIT_OK) return st;
         }

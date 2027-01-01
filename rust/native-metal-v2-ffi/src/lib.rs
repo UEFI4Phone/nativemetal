@@ -11347,6 +11347,23 @@ fn commit_draw_bundle_slow(batch: *mut NmV2CommandBatch, bnd: &NmV2DrawBundle) -
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn nm_v2_batch_set_sample_positions(batch: *mut NmV2CommandBatch, count: u32, xy: u32) -> i32 {
+    guard_ffi(|| {
+        if batch.is_null() {
+            return NM_V2_ERR_INVALID_ARG;
+        }
+        let b = unsafe { &*batch };
+        let Ok(mut p) = b.plan.lock() else {
+            return NM_V2_ERR_FAULT;
+        };
+        match p.set_sample_positions(count, xy) {
+            Ok(()) => NM_V2_OK,
+            Err(_) => NM_V2_ERR_PLAN,
+        }
+    })
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn nm_v2_batch_set_depth_bias(
     batch: *mut NmV2CommandBatch,
     depth_bias: f32,

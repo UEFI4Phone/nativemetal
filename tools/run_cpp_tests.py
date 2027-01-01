@@ -143,7 +143,7 @@ def run_pm4_a740_tests(repo_root: Path) -> None:
             str(bin_path),
         ]
         subprocess.run(cmd, check=True)
-        for name in ("packed_vertex_test",):
+        for name in ("packed_vertex_test", "sample_positions"):
             other = [part.replace("pm4_a740_test", name) for part in cmd]
             subprocess.run(other, check=True)
             subprocess.run([other[-1]], check=True)

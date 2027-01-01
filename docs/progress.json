@@ -1,15 +1,15 @@
 {
- "driver": "R43",
- "date": "2026-12-31",
+ "driver": "R44",
+ "date": "2027-01-01",
  "gpus": {
   "840": {
-   "implemented": 70,
+   "implemented": 73,
    "total": 118,
    "count": {
-    "tested": 18,
-    "code": 52,
-    "partial": 12,
-    "unported": 25,
+    "tested": 19,
+    "code": 54,
+    "partial": 17,
+    "unported": 17,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -97,8 +97,8 @@
        "name": "Memoryless render targets",
        "zh": "不占内存的渲染目标",
        "state": "partial",
-       "note_zh": "能创建，但仍占用内存；对外答不支持",
-       "note": "Can be created but still uses memory; reported as unsupported"
+       "note_zh": "只有单采样。渲染时才占用内存，用完给下一次用；对外答不支持",
+       "note": "One sample only. Takes memory while a pass is drawn and hands it to the next; reported as unsupported"
       },
       {
        "name": "Dual-source blending",
@@ -113,9 +113,9 @@
       {
        "name": "Programmable sample positions",
        "zh": "可编程采样位置",
-       "state": "unported",
-       "note": "The GPU can do it",
-       "note_zh": "硬件支持"
+       "state": "code",
+       "note_zh": "真机测试之前，对外答不支持",
+       "note": "The device answers NO until it was tried on one"
       },
       {
        "name": "Deferred store action",
@@ -182,14 +182,14 @@
      ],
      "count": {
       "tested": 4,
-      "code": 20,
+      "code": 21,
       "partial": 1,
-      "unported": 1,
+      "unported": 0,
       "no-hardware": 0,
       "unknown": 4
      },
      "total": 30,
-     "implemented": 24
+     "implemented": 25
     },
     {
      "name": "Apple3",
@@ -274,15 +274,15 @@
        "name": "Indirect command buffers (rendering)",
        "zh": "间接命令缓冲（渲染）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "Indirect command buffers (compute)",
        "zh": "间接命令缓冲（计算）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "64-bit integer math",
@@ -330,15 +330,15 @@
        "name": "Imageblocks",
        "zh": "Imageblock",
        "state": "partial",
-       "note_zh": "只有计算着色器里的显式单采样",
-       "note": "Compute only: explicit layout, one sample"
+       "note_zh": "显式布局。片段和 tile 着色器里，每个采样一个 32 位值",
+       "note": "Explicit layout. One 32-bit value per sample in fragment and tile functions"
       },
       {
        "name": "Tile shaders",
        "zh": "Tile 着色器",
-       "state": "unported",
-       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
-       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
+       "state": "partial",
+       "note_zh": "1 到 4 个颜色目标，1 倍或 4 倍采样。能读片段着色器写的 imageblock，还读不到颜色附件",
+       "note": "One to four colour targets, 1x or 4x. Reads the imageblock that fragments wrote, not the colour attachments yet"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -362,9 +362,9 @@
       {
        "name": "Raster order groups",
        "zh": "光栅顺序组",
-       "state": "unported",
-       "note_zh": "着色器能编译，但不保证顺序",
-       "note": "The shader compiles, the order is not guaranteed"
+       "state": "partial",
+       "note_zh": "只有颜色附件，单目标、单采样",
+       "note": "Colour attachments only, one target and one sample"
       },
       {
        "name": "Nonuniform threadgroup size",
@@ -390,8 +390,8 @@
      "count": {
       "tested": 2,
       "code": 5,
-      "partial": 1,
-      "unported": 3,
+      "partial": 3,
+      "unported": 1,
       "no-hardware": 1,
       "unknown": 0
      },
@@ -438,7 +438,9 @@
       {
        "name": "Nonsquare tile dispatch",
        "zh": "非正方形 tile 派发",
-       "state": "unported"
+       "state": "partial",
+       "note_zh": "和 Tile 着色器的范围相同",
+       "note": "Within what tile shaders can do"
       },
       {
        "name": "MetalFX frame interpolation",
@@ -450,21 +452,21 @@
       {
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
-       "state": "partial",
-       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
-       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
+       "state": "tested",
+       "note_zh": "RGB9E5 在着色器里解码，结果和苹果 GPU 相同",
+       "note": "RGB9E5 is decoded in the shader, the results are the same as on an Apple GPU"
       }
      ],
      "count": {
-      "tested": 2,
+      "tested": 3,
       "code": 3,
       "partial": 1,
-      "unported": 2,
+      "unported": 1,
       "no-hardware": 0,
       "unknown": 1
      },
      "total": 9,
-     "implemented": 5
+     "implemented": 6
     },
     {
      "name": "Apple6",
@@ -547,15 +549,15 @@
        "name": "Function pointers in compute pipelines",
        "zh": "函数指针（计算）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "Function pointers in render pipelines",
        "zh": "函数指针（渲染）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
@@ -629,9 +631,7 @@
       {
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
-       "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝",
-       "note": "x*y and accumulating from zero are refused"
+       "state": "code"
       },
       {
        "name": "Primitive ID",
@@ -648,7 +648,9 @@
       {
        "name": "Mesh shading",
        "zh": "网格着色器",
-       "state": "unported"
+       "state": "unported",
+       "note_zh": "有一段默认关闭的实验代码，还不能编译网格着色器",
+       "note": "There is an experiment, off by default. It cannot compile mesh functions yet"
       },
       {
        "name": "MetalFX temporal upscaling",
@@ -672,23 +674,23 @@
       {
        "name": "Argument tables",
        "zh": "参数表",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
+       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。不支持描述符",
+       "note": "Metal 4, off by default. Without a descriptor"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
+       "note": "Metal 4, off by default. Commits and events work, presenting does not"
       },
       {
        "name": "Texture view pools",
@@ -705,9 +707,9 @@
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
+       "note": "Metal 4, off by default. Compute functions without specialization only"
       },
       {
        "name": "Pipeline dataset serialization",
@@ -779,25 +781,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 10,
-      "partial": 1,
-      "unported": 14,
+      "code": 11,
+      "partial": 4,
+      "unported": 10,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 11
+     "implemented": 12
     }
    ]
   },
   "750": {
-   "implemented": 70,
+   "implemented": 71,
    "total": 118,
    "count": {
     "tested": 18,
-    "code": 52,
-    "partial": 12,
-    "unported": 25,
+    "code": 53,
+    "partial": 15,
+    "unported": 21,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -885,8 +887,8 @@
        "name": "Memoryless render targets",
        "zh": "不占内存的渲染目标",
        "state": "partial",
-       "note_zh": "能创建，但仍占用内存；对外答不支持",
-       "note": "Can be created but still uses memory; reported as unsupported"
+       "note_zh": "能创建，但一直占用内存",
+       "note": "Can be created but always uses memory"
       },
       {
        "name": "Dual-source blending",
@@ -902,8 +904,8 @@
        "name": "Programmable sample positions",
        "zh": "可编程采样位置",
        "state": "unported",
-       "note": "The GPU can do it",
-       "note_zh": "硬件支持"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Deferred store action",
@@ -1062,15 +1064,15 @@
        "name": "Indirect command buffers (rendering)",
        "zh": "间接命令缓冲（渲染）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "Indirect command buffers (compute)",
        "zh": "间接命令缓冲（计算）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "64-bit integer math",
@@ -1125,8 +1127,8 @@
        "name": "Tile shaders",
        "zh": "Tile 着色器",
        "state": "unported",
-       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
-       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -1151,8 +1153,8 @@
        "name": "Raster order groups",
        "zh": "光栅顺序组",
        "state": "unported",
-       "note_zh": "着色器能编译，但不保证顺序",
-       "note": "The shader compiles, the order is not guaranteed"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Nonuniform threadgroup size",
@@ -1226,7 +1228,9 @@
       {
        "name": "Nonsquare tile dispatch",
        "zh": "非正方形 tile 派发",
-       "state": "unported"
+       "state": "unported",
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "MetalFX frame interpolation",
@@ -1239,8 +1243,8 @@
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
        "state": "partial",
-       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
-       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
+       "note_zh": "RG11B10 可以用，RGB9E5 目前只有第 8 代",
+       "note": "RG11B10 works, RGB9E5 only on generation 8 so far"
       }
      ],
      "count": {
@@ -1335,15 +1339,15 @@
        "name": "Function pointers in compute pipelines",
        "zh": "函数指针（计算）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "Function pointers in render pipelines",
        "zh": "函数指针（渲染）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
@@ -1417,9 +1421,7 @@
       {
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
-       "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝",
-       "note": "x*y and accumulating from zero are refused"
+       "state": "code"
       },
       {
        "name": "Primitive ID",
@@ -1436,7 +1438,9 @@
       {
        "name": "Mesh shading",
        "zh": "网格着色器",
-       "state": "unported"
+       "state": "unported",
+       "note_zh": "有一段默认关闭的实验代码，还不能编译网格着色器",
+       "note": "There is an experiment, off by default. It cannot compile mesh functions yet"
       },
       {
        "name": "MetalFX temporal upscaling",
@@ -1460,23 +1464,23 @@
       {
        "name": "Argument tables",
        "zh": "参数表",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
+       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。不支持描述符",
+       "note": "Metal 4, off by default. Without a descriptor"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
+       "note": "Metal 4, off by default. Commits and events work, presenting does not"
       },
       {
        "name": "Texture view pools",
@@ -1493,9 +1497,9 @@
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
+       "note": "Metal 4, off by default. Compute functions without specialization only"
       },
       {
        "name": "Pipeline dataset serialization",
@@ -1567,25 +1571,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 10,
-      "partial": 1,
-      "unported": 14,
+      "code": 11,
+      "partial": 4,
+      "unported": 10,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 11
+     "implemented": 12
     }
    ]
   },
   "740": {
-   "implemented": 66,
+   "implemented": 67,
    "total": 118,
    "count": {
     "tested": 16,
-    "code": 50,
-    "partial": 16,
-    "unported": 25,
+    "code": 51,
+    "partial": 19,
+    "unported": 21,
     "no-hardware": 1,
     "unknown": 10
    },
@@ -1673,8 +1677,8 @@
        "name": "Memoryless render targets",
        "zh": "不占内存的渲染目标",
        "state": "partial",
-       "note_zh": "能创建，但仍占用内存；对外答不支持",
-       "note": "Can be created but still uses memory; reported as unsupported"
+       "note_zh": "能创建，但一直占用内存",
+       "note": "Can be created but always uses memory"
       },
       {
        "name": "Dual-source blending",
@@ -1692,8 +1696,8 @@
        "name": "Programmable sample positions",
        "zh": "可编程采样位置",
        "state": "unported",
-       "note": "The GPU can do it",
-       "note_zh": "硬件支持"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Deferred store action",
@@ -1856,15 +1860,15 @@
        "name": "Indirect command buffers (rendering)",
        "zh": "间接命令缓冲（渲染）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "Indirect command buffers (compute)",
        "zh": "间接命令缓冲（计算）",
        "state": "partial",
-       "note_zh": "CPU 编码能用，着色器里编码不行",
-       "note": "Encoding on the CPU works, encoding in a shader does not"
+       "note_zh": "CPU 编码能用。着色器里编码默认关闭，只支持一部分命令",
+       "note": "Encoding on the CPU works. Encoding in a shader is off by default and covers some commands only"
       },
       {
        "name": "64-bit integer math",
@@ -1919,8 +1923,8 @@
        "name": "Tile shaders",
        "zh": "Tile 着色器",
        "state": "unported",
-       "note": "There is a first version, switched off. It cannot read the pixels that were drawn before",
-       "note_zh": "有一个默认关闭的雏形，还读不到已经画好的像素"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Imageblock sample coverage control",
@@ -1945,8 +1949,8 @@
        "name": "Raster order groups",
        "zh": "光栅顺序组",
        "state": "unported",
-       "note_zh": "着色器能编译，但不保证顺序",
-       "note": "The shader compiles, the order is not guaranteed"
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "Nonuniform threadgroup size",
@@ -2020,7 +2024,9 @@
       {
        "name": "Nonsquare tile dispatch",
        "zh": "非正方形 tile 派发",
-       "state": "unported"
+       "state": "unported",
+       "note_zh": "目前只有第 8 代",
+       "note": "Only on generation 8 so far"
       },
       {
        "name": "MetalFX frame interpolation",
@@ -2033,8 +2039,8 @@
        "name": "MTLAttributeFormat.floatRGB9E5 and .floatRG11B10",
        "zh": "顶点格式 RGB9E5、RG11B10",
        "state": "partial",
-       "note": "RG11B10 works. The GPU cannot read RGB9E5 as a vertex format, a shader has to decode it",
-       "note_zh": "RG11B10 可以用；RGB9E5 硬件不能直接读，要在着色器里解码"
+       "note_zh": "RG11B10 可以用，RGB9E5 目前只有第 8 代",
+       "note": "RG11B10 works, RGB9E5 only on generation 8 so far"
       }
      ],
      "count": {
@@ -2129,15 +2135,15 @@
        "name": "Function pointers in compute pipelines",
        "zh": "函数指针（计算）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "Function pointers in render pipelines",
        "zh": "函数指针（渲染）",
        "state": "partial",
-       "note_zh": "有代码，对外答不支持",
-       "note": "Code exists; reported as unsupported"
+       "note_zh": "创建管线时链接，也可以给已有的管线增加函数；对外答不支持",
+       "note": "Linked when the pipeline is made, or added to an existing pipeline; reported as unsupported"
       },
       {
        "name": "MTLDataType.bfloat (brain float) scalar and vector cases",
@@ -2211,9 +2217,7 @@
       {
        "name": "SIMD-scoped matrix multiply operations",
        "zh": "SIMD 矩阵乘",
-       "state": "partial",
-       "note_zh": "x*y 和从零累加会被拒绝",
-       "note": "x*y and accumulating from zero are refused"
+       "state": "code"
       },
       {
        "name": "Primitive ID",
@@ -2230,7 +2234,9 @@
       {
        "name": "Mesh shading",
        "zh": "网格着色器",
-       "state": "unported"
+       "state": "unported",
+       "note_zh": "有一段默认关闭的实验代码，还不能编译网格着色器",
+       "note": "There is an experiment, off by default. It cannot compile mesh functions yet"
       },
       {
        "name": "MetalFX temporal upscaling",
@@ -2254,23 +2260,23 @@
       {
        "name": "Argument tables",
        "zh": "参数表",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只有缓冲地址，没有纹理和采样器",
+       "note": "Metal 4, off by default. Buffer addresses only, no textures or samplers"
       },
       {
        "name": "Command allocators",
        "zh": "命令分配器",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。不支持描述符",
+       "note": "Metal 4, off by default. Without a descriptor"
       },
       {
        "name": "Decoupled command queues and command buffers",
        "zh": "命令队列与命令缓冲分离",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。提交和事件能用，不能显示到屏幕",
+       "note": "Metal 4, off by default. Commits and events work, presenting does not"
       },
       {
        "name": "Texture view pools",
@@ -2287,9 +2293,9 @@
       {
        "name": "Dedicated compilation contexts",
        "zh": "独立编译环境",
-       "state": "unported",
-       "note_zh": "Metal 4",
-       "note": "Metal 4"
+       "state": "partial",
+       "note_zh": "Metal 4，默认关闭。只能编译没有特化的计算函数",
+       "note": "Metal 4, off by default. Compute functions without specialization only"
       },
       {
        "name": "Pipeline dataset serialization",
@@ -2361,25 +2367,25 @@
      ],
      "count": {
       "tested": 1,
-      "code": 10,
-      "partial": 1,
-      "unported": 14,
+      "code": 11,
+      "partial": 4,
+      "unported": 10,
       "no-hardware": 0,
       "unknown": 2
      },
      "total": 28,
-     "implemented": 11
+     "implemented": 12
     }
    ]
   }
  },
  "methods": {
-  "implemented": 580,
+  "implemented": 585,
   "total": 1124,
   "count": {
-   "code": 580,
-   "partial": 57,
-   "unported": 487
+   "code": 585,
+   "partial": 50,
+   "unported": 489
   },
   "groups": [
    {
@@ -3543,7 +3549,7 @@
      },
      {
       "name": "newCommandAllocator",
-      "state": "partial"
+      "state": "unported"
      },
      {
       "name": "newCommandAllocatorWithDescriptor:error:",
@@ -3551,7 +3557,7 @@
      },
      {
       "name": "newMTL4CommandQueue",
-      "state": "partial"
+      "state": "unported"
      },
      {
       "name": "newMTL4CommandQueueWithDescriptor:error:",
@@ -3748,8 +3754,8 @@
     ],
     "count": {
      "code": 90,
-     "partial": 2,
-     "unported": 40
+     "partial": 0,
+     "unported": 42
     },
     "total": 132,
     "implemented": 90
@@ -3971,7 +3977,7 @@
      },
      {
       "name": "optimizeIndirectCommandBuffer:withRange:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "sampleCountersInBuffer:atSampleIndex:withBarrier:",
@@ -3991,12 +3997,12 @@
      }
     ],
     "count": {
-     "code": 24,
-     "partial": 6,
+     "code": 25,
+     "partial": 5,
      "unported": 5
     },
     "total": 35,
-    "implemented": 24
+    "implemented": 25
    },
    {
     "name": "MTLCommandBuffer",
@@ -4463,7 +4469,7 @@
      },
      {
       "name": "newComputePipelineStateWithBinaryFunctions:error:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "imageblockMemoryLengthForDimensions:",
@@ -4475,7 +4481,7 @@
      },
      {
       "name": "newComputePipelineStateWithAdditionalBinaryFunctions:error:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "newVisibleFunctionTableWithDescriptor:",
@@ -4535,12 +4541,12 @@
      }
     ],
     "count": {
-     "code": 17,
-     "partial": 3,
+     "code": 19,
+     "partial": 1,
      "unported": 1
     },
     "total": 21,
-    "implemented": 17
+    "implemented": 19
    },
    {
     "name": "MTLRenderCommandEncoder",
@@ -5235,7 +5241,7 @@
      },
      {
       "name": "newRenderPipelineStateWithBinaryFunctions:error:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "newRenderPipelineDescriptorForSpecialization",
@@ -5259,7 +5265,7 @@
      },
      {
       "name": "newRenderPipelineStateWithAdditionalBinaryFunctions:error:",
-      "state": "partial"
+      "state": "code"
      },
      {
       "name": "label",
@@ -5331,12 +5337,12 @@
      }
     ],
     "count": {
-     "code": 16,
-     "partial": 4,
+     "code": 18,
+     "partial": 2,
      "unported": 7
     },
     "total": 27,
-    "implemented": 16
+    "implemented": 18
    },
    {
     "name": "MTLParallelRenderCommandEncoder",

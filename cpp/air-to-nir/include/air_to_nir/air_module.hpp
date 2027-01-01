@@ -249,6 +249,7 @@ enum class AirArgKind : uint8_t {
     PatchControlPoints,
     PatchPosition,
     PatchId,
+    FragmentImageblock,
 };
 
 enum class AirInterpMode : uint8_t {
@@ -307,6 +308,7 @@ struct AirArgMeta {
     uint32_t array_type_info_md_id = 0;
     std::vector<AirArgBufField> argbuf_fields;
     std::shared_ptr<std::vector<AirArgMeta>> control_points; // fields of a patch_control_point<T>
+    uint32_t raster_order_group = UINT32_MAX;                // absent; UINT32_MAX-1 means malformed
 };
 
 enum class AirOutputKind : uint8_t {
@@ -321,9 +323,11 @@ enum class AirOutputKind : uint8_t {
     Layer,
     ViewportIndex,
     ClipDistance,
+    FragmentImageblock,
 };
 
 struct AirOutputMeta {
+    uint32_t imageblock_bytes = 0;
     uint32_t struct_elem_index = 0;
     AirOutputKind kind = AirOutputKind::Unknown;
     uint32_t rt_index = 0;       // render_target color index
@@ -335,6 +339,7 @@ struct AirOutputMeta {
     std::string stage_io_tag;
     std::string type_name;
     std::string arg_name;
+    uint32_t raster_order_group = UINT32_MAX;  // absent; UINT32_MAX-1 means malformed
 };
 
 struct AirFuncConstMeta {

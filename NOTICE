@@ -11,6 +11,8 @@ brunostjohn/ios-on-switch-lmao: word_wait.h, compiler_large_stack.h and the pass
     Copyright (C) 2026 Bruno St John
 Mesa: cpp/pm4-a740/third_party/mesa-registers, and the code that follows Turnip, freedreno and ir3
     Copyright (c) the Mesa contributors
+bobsixsixsix-boop, Y700 Gen5 macOS: cpp/air-to-nir/mesa/ir3_sched.patch, a change to Mesa
+    Copyright (c) bobsixsixsix-boop and the Mesa contributors
 The reference tessellator of Direct3D 11: objc/NativeAdrenoMetalV2/NMTessellate.metal
     Copyright (c) Microsoft Corporation
 

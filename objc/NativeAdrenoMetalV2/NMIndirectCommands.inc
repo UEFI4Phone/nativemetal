@@ -3,9 +3,10 @@
 // MTLIndirectComputeCommand). Every slot keeps what the app recorded; executeCommandsInBuffer: replays the
 // range into the encoder with the inheritance rules of the descriptor and then puts the encoder's own state
 // back. The recorded commands are read when executeCommandsInBuffer: is encoded.
-// Shaders that write commands (MSL `command_buffer`) are not supported: their pipelines fail to build.
+// GPU writing is limited to the process opt-in and validated inherited commands.
 // Included by NativeAdrenoMetalV2.mm before the device methods.
 
+#include "nm_icb.h"
 struct NMV2IcbBinding {
     __strong id<MTLBuffer> buffer;
     NSUInteger offset;
@@ -59,6 +60,11 @@ static void nm_v2_icb_bind(std::vector<NMV2IcbBinding> &list, id<MTLBuffer> buff
     MTLIndirectCommandBufferDescriptor *_desc;
     MTLResourceOptions _options;
     std::vector<NMV2IcbCommand> _commands;
+    NMV2Lock _lock;  // protects the one-way CPU vs GPU encoding decision
+    uint32_t _gpuToken;
+    BOOL _cpuAccess;
+    NMV2Buffer *_gpuStore;
+    NmIcbHeader _gpuHeader;
 }
 @property(copy) NSString *label;
 @end
@@ -87,11 +93,20 @@ static void nm_v2_icb_bind(std::vector<NMV2IcbBinding> &list, id<MTLBuffer> buff
 - (BOOL)isAliasable { return NO; }
 - (kern_return_t)setOwnerWithIdentity:(task_id_token_t)token { (void)token; return KERN_SUCCESS; }
 - (void)resetWithRange:(NSRange)range {
+    if (_gpuStore) [NSException raise:NSInvalidArgumentException format:@"CPU reset of GPU ICB"];
     if (range.location > _commands.size() || range.length > _commands.size() - range.location) return;
     for (NSUInteger i = 0; i < range.length; ++i) _commands[range.location + i] = NMV2IcbCommand{};
 }
 - (id)_commandAtIndex:(NSUInteger)index {
     if (index >= _commands.size()) return nil;
+    if (nm_features::icb()) {
+        BOOL mixed = NO;
+        NMV2_LOCK(self) {
+            mixed = (_gpuStore != nil);
+            if (!mixed) _cpuAccess = YES;
+        }
+        if (mixed) [NSException raise:NSInvalidArgumentException format:@"CPU access to GPU ICB"];
+    }
     NMV2IndirectCommand *c = [[NMV2IndirectCommand alloc] init];
     c->_icb = self;
     c->_index = index;
@@ -269,6 +284,8 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
     }
 }
 
+#include "NMIndirectDispatch.inc"
+#include "NMIndirectDraw.inc"
 // The classes adopt the protocols but leave these methods to the categories here.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
@@ -280,6 +297,10 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
     NMV2IndirectCommandBuffer *icb = [(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] ? (NMV2IndirectCommandBuffer *)buffer : nil;
     if (!nm_v2_icb_check_range(icb, range)) {
         [self _recordError:NM_V2_ERR_INVALID_ARG message:@"executeCommandsInBuffer: range outside the indirect command buffer"];
+        return;
+    }
+    if (icb->_gpuStore) {
+        nm_icb_draw(self, icb, range, nil, 0);
         return;
     }
     MTLIndirectCommandBufferDescriptor *d = icb->_desc;
@@ -418,6 +439,14 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
 - (void)executeCommandsInBuffer:(id<MTLIndirectCommandBuffer>)buffer indirectBuffer:(id<MTLBuffer>)indirectBuffer
            indirectBufferOffset:(NSUInteger)offset {
     if (_ended) return;
+    if ([(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] &&
+        ((NMV2IndirectCommandBuffer *)buffer)->_gpuStore) {
+        if (!indirectBuffer)
+            [self _recordError:NM_V2_ERR_INVALID_ARG message:@"missing ICB range"];
+        else
+            nm_icb_draw(self, (NMV2IndirectCommandBuffer *)buffer, {}, indirectBuffer, offset);
+        return;
+    }
     NSRange range = {};
     NSError *err = nm_v2_icb_indirect_range(indirectBuffer, offset, &range);
     if (err) nm_v2_icb_error(_cmdBuf, err);
@@ -447,6 +476,10 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
     NMV2IndirectCommandBuffer *icb = [(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] ? (NMV2IndirectCommandBuffer *)buffer : nil;
     if (!nm_v2_icb_check_range(icb, range)) {
         nm_v2_icb_error(_cmdBuf, nm_make_error(NM_V2_ERR_INVALID_ARG, @"executeCommandsInBuffer: range outside the indirect command buffer"));
+        return;
+    }
+    if (icb->_gpuStore) {
+        nm_icb_dispatch(self, icb, range, nil, 0);
         return;
     }
     const BOOL ownPipeline = !icb->_desc.inheritPipelineState, ownBuffers = !icb->_desc.inheritBuffers;
@@ -510,6 +543,15 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
 }
 - (void)executeCommandsInBuffer:(id<MTLIndirectCommandBuffer>)buffer indirectBuffer:(id<MTLBuffer>)indirectBuffer
            indirectBufferOffset:(NSUInteger)offset {
+    if ([(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] &&
+        ((NMV2IndirectCommandBuffer *)buffer)->_gpuStore) {
+        if (!indirectBuffer) {
+            nm_v2_icb_error(_cmdBuf, nm_make_error(NM_V2_ERR_INVALID_ARG, @"missing GPU ICB range buffer"));
+            return;
+        }
+        nm_icb_dispatch(self, (NMV2IndirectCommandBuffer *)buffer, NSMakeRange(0, buffer.size), indirectBuffer, offset);
+        return;
+    }
     NSRange range = {};
     NSError *err = nm_v2_icb_indirect_range(indirectBuffer, offset, &range);
     if (err) nm_v2_icb_error(_cmdBuf, err);
@@ -522,6 +564,11 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
 @end
 @implementation NMV2BlitCommandEncoder (NMIndirectCommands)
 - (void)resetCommandsInBuffer:(id<MTLIndirectCommandBuffer>)buffer withRange:(NSRange)range {
+    if ([(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] &&
+        ((NMV2IndirectCommandBuffer *)buffer)->_gpuStore) {
+        nm_icb_copy(_cmdBuf, nil, range, (NMV2IndirectCommandBuffer *)buffer, range.location);
+        return;
+    }
     if ([(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]]) [buffer resetWithRange:range];
 }
 - (void)copyIndirectCommandBuffer:(id<MTLIndirectCommandBuffer>)source sourceRange:(NSRange)range
@@ -532,11 +579,20 @@ static void nm_v2_icb_error(NMV2CommandBuffer *cb, NSError *error) {
         nm_v2_icb_error(_cmdBuf, nm_make_error(NM_V2_ERR_INVALID_ARG, @"copyIndirectCommandBuffer: range outside a buffer"));
         return;
     }
+    if (s->_gpuStore || d->_gpuStore) {
+        nm_icb_copy(_cmdBuf, s, range, d, index);
+        return;
+    }
     const std::vector<NMV2IcbCommand> tmp(s->_commands.begin() + (ptrdiff_t)range.location,
                                           s->_commands.begin() + (ptrdiff_t)(range.location + range.length));
     std::copy(tmp.begin(), tmp.end(), d->_commands.begin() + (ptrdiff_t)index);
 }
 - (void)optimizeIndirectCommandBuffer:(id<MTLIndirectCommandBuffer>)buffer withRange:(NSRange)range {
+    if ([(id)buffer isKindOfClass:[NMV2IndirectCommandBuffer class]] &&
+        ((NMV2IndirectCommandBuffer *)buffer)->_gpuStore) {
+        nm_v2_icb_error(_cmdBuf, nm_make_error(NM_V2_ERR_UNSUPPORTED, @"GPU ICB optimization unsupported"));
+        return;
+    }
     (void)buffer; (void)range;  // a replay has nothing to optimise
 }
 @end

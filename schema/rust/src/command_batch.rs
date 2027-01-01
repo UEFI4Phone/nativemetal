@@ -52,6 +52,7 @@ pub enum CommandOpcode {
     DrawIndexedPrimitivesIndirect = 53,
     SetDepthBias = 54,
     SetVisibilityResult = 55,
+    SetSamplePositions = 56,
 }
 
 #[repr(u32)]
@@ -232,6 +233,7 @@ pub mod command_flags {
     pub const REQUIRES_CACHE_INVALIDATE: u16 = 1 << 3;
     pub const HAS_UAV_WRITE: u16 = 1 << 4;
     pub const CS_WRITES_UBWC: u16 = 1 << 5;
+    pub const CS_WRITES_IMAGE: u16 = 1 << 6;
     pub const BLIT_ROTATE_SHIFT: u16 = 8;
     pub const BLIT_ROTATE_MASK: u16 = 3 << 8;
 }

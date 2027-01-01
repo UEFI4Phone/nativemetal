@@ -740,6 +740,10 @@ static NMV2BinaryArchive *nmba_create_archive(id<MTLDevice> device,
         return NO;
     }
 
+#if NM_V2_HAS_AIR_COMPILER
+    descriptor = nm_rgb9e5_descriptor(st, descriptor, error);
+    if (!descriptor) return NO;
+#endif
     // Validate color attachment pixel formats and vertex descriptor up front.
     for (NSUInteger i = 0u; i < 8u; ++i) {
         MTLRenderPipelineColorAttachmentDescriptor *ca = descriptor.colorAttachments[i];

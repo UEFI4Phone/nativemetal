@@ -51,11 +51,12 @@ typedef enum NmAirStatus {
 } NmAirStatus;
 
 enum NmAirCompileFlags {
-    NM_AIR_FLAG_ALLOW_FP16 = 1u << 0,      /* Preserve native 16-bit half ALU (mad.f16) */
-    NM_AIR_FLAG_BINDLESS = 1u << 1,        /* Emit A740 bindless_resource_ir3 descriptors */
-    NM_AIR_FLAG_CAPTURE_DISASM = 1u << 2,  /* Capture IR3 disassembly string */
-    NM_AIR_FLAG_CAPTURE_NIR = 1u << 3,     /* Capture lowered NIR text */
-    NM_AIR_FLAG_VERIFY_MTLB_SHA = 1u << 4, /* Verify MTLB per-module SHA-256 hash */
+    NM_AIR_FLAG_ALLOW_FP16 = 1u << 0,         /* Preserve native 16-bit half ALU (mad.f16) */
+    NM_AIR_FLAG_BINDLESS = 1u << 1,           /* Emit A740 bindless_resource_ir3 descriptors */
+    NM_AIR_FLAG_CAPTURE_DISASM = 1u << 2,     /* Capture IR3 disassembly string */
+    NM_AIR_FLAG_CAPTURE_NIR = 1u << 3,        /* Capture lowered NIR text */
+    NM_AIR_FLAG_INDIRECT_COMMANDS = 1u << 13, /* Needs the checked memory of an indirect command buffer */
+    NM_AIR_FLAG_VERIFY_MTLB_SHA = 1u << 4,    /* Verify MTLB per-module SHA-256 hash */
     NM_AIR_FLAG_FS_DESC_SET_1 =
         1u << 5, /* Emit Fragment bindless resources in desc_set=1 (SP_BINDLESS_BASE[1]) for VS/FS isolation */
     NM_AIR_FLAG_RASTER_SAMPLES_2 = 1u << 6, /* Render pipeline rasterSampleCount == 2 (air.get_num_samples) */
@@ -146,7 +147,10 @@ typedef enum NmAirFuncConstType {
 /* Layout of [[stage_in]] that the vertex fetch hardware does not read (air_stage_fetch.inc), passed as
  * function constants with these reserved indices so that every cache key covers it. */
 #define NM_AIR_FC_FETCH_ATTRIBUTE 0xFFFE0000u /* + attribute index, NmAirFetchAttribute */
+#define NM_AIR_FC_FRAGMENT_CELL 0xFFFE0042u   /* uint32_t 1: single-layer pixel cell SSBO at 30 */
+#define NM_AIR_FC_RGB9E5_ATTRS 0xFFFE0041u    /* packed vertex locations, no new ABI field */
 #define NM_AIR_FC_FETCH_SETUP     0xFFFE0040u /* NmAirFetchSetup */
+#define NM_AIR_FC_TILE_CELL 0xFFFE0043u       /* uint32 1: explicit per-pixel tile SSBO bridge */
 typedef struct NmAirFetchAttribute {
     uint8_t  format;    /* MTLVertexFormat, MTLAttributeFormat */
     uint8_t  buffer;    /* [[buffer(n)]] */

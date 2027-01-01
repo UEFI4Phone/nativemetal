@@ -39,10 +39,12 @@ static void note(const char *kind, const char *what, long long code) {
     r.count = 1;
 }
 static BOOL answer(SEL sel, BOOL ok, long long arg = 0) {
+    if (!ok) nm_frame_report::negative(sel_getName(sel));
     if (!ok) note("NO", sel_getName(sel), arg);
     return ok;
 }
 static void compile(uint64_t ns) {
+    nm_frame_report::compiled(ns);
     uint64_t p = peakNs.load(std::memory_order_relaxed);
     while (ns > p && !peakNs.compare_exchange_weak(p, ns, std::memory_order_relaxed)) {}
 }
@@ -70,6 +72,12 @@ static void page(NMFRDiagV1 &out, uint64_t tick) {
         return;
     }
     last = tick;
+    static bool frames = false;
+    if (nm_frame_report::board() && (frames = !frames)) {
+        nm_frame_report::page(pageText);
+        strlcpy(out.last_unres_sel, pageText, 32);
+        return;
+    }
     uint64_t values[7] = {};
 #if NM_V2_HAS_AIR_CACHE
     auto &s = nm::air_lru::stats;

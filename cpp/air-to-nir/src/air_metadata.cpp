@@ -169,6 +169,8 @@ AirArgMeta parse_arg_node(const AirModule &mod, const AirMetadata &node) {
             if (i < node.operands.size()) {
                 arg.array_type_info_md_id = node.operands[i++];
             }
+        } else if (key == "air.imageblock_data") {
+            arg.kind = AirArgKind::FragmentImageblock;
         } else if (key == "air.imageblock") {
             arg.kind = AirArgKind::Imageblock;
         } else if (key == "air.imageblock_data_size") {
@@ -377,6 +379,15 @@ AirArgMeta parse_arg_node(const AirModule &mod, const AirMetadata &node) {
                 arg.type_name = s;
                 ++i;
             }
+        } else if (key == "air.raster_order_group") {
+            auto &group = arg.raster_order_group;
+            if (group != UINT32_MAX || i == node.operands.size() || !md_is_uint(mod, node.operands[i], v) ||
+                v >= UINT32_MAX - 1u) {
+                group = UINT32_MAX - 1u;
+            } else {
+                group = static_cast<uint32_t>(v);
+                ++i;
+            }
         } else if (key == "air.arg_name") {
             std::string s;
             if (i < node.operands.size() && md_is_string(mod, node.operands[i], s)) {
@@ -414,6 +425,13 @@ AirOutputMeta parse_output_node(const AirModule &mod, const AirMetadata &node, u
         ++i;
         if (key == "air.position") {
             out.kind = AirOutputKind::Position;
+        } else if (key == "air.imageblock_data") {
+            out.kind = AirOutputKind::FragmentImageblock;
+        } else if (key == "air.imageblock_data_size") {
+            if (i < node.operands.size() && md_is_uint(mod, node.operands[i], v)) {
+                out.imageblock_bytes = v <= 32768 ? static_cast<uint32_t>(v) : 0;
+                ++i;
+            }
         } else if (key == "air.vertex_output") {
             out.kind = AirOutputKind::VertexOutput;
             std::string tag;
@@ -467,6 +485,15 @@ AirOutputMeta parse_output_node(const AirModule &mod, const AirMetadata &node, u
             std::string s;
             if (i < node.operands.size() && md_is_string(mod, node.operands[i], s)) {
                 out.type_name = s;
+                ++i;
+            }
+        } else if (key == "air.raster_order_group") {
+            auto &group = out.raster_order_group;
+            if (group != UINT32_MAX || i == node.operands.size() || !md_is_uint(mod, node.operands[i], v) ||
+                v >= UINT32_MAX - 1u) {
+                group = UINT32_MAX - 1u;
+            } else {
+                group = static_cast<uint32_t>(v);
                 ++i;
             }
         } else if (key == "air.arg_name") {

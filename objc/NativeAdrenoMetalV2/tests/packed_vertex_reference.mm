@@ -44,12 +44,11 @@ int main() {
         }
         auto q = [device newCommandQueue];
         // All unsigned 11-bit and 10-bit exponent/mantissa values in each channel.
-        constexpr unsigned count = 2048;
+        constexpr unsigned count = 32 * 512;
         auto packed = [device newBufferWithLength:sizeof(Input) * count options:MTLResourceStorageModeShared];
         auto decoded = [device newBufferWithLength:sizeof(Pixel) * count options:MTLResourceStorageModeShared];
         auto in = (Input *)packed.contents;
-        for (unsigned i = 0; i < count; ++i)
-            in[i] = {0xdeadbeefu, i | ((2047 - i) << 11) | (((i * 13u) & 1023u) << 22)};
+
         auto p = [MTLRenderPipelineDescriptor new];
         p.vertexFunction = [lib newFunctionWithName:@"fetch"];
         p.fragmentFunction = [lib newFunctionWithName:@"shade"];
@@ -68,6 +67,14 @@ int main() {
         vd.layouts[3].stride = 8;
         int status = 0;
         for (auto fmt : {MTLVertexFormatFloatRG11B10, MTLVertexFormatFloatRGB9E5}) {
+            // Sweep every (shared exponent, mantissa) pair on each channel, including
+            // 0, the least nonzero value and 65408. Permute channels to catch swizzles.
+            for (unsigned i = 0; i < count; ++i) {
+                const unsigned m = i & 511u;
+                in[i] = {0xdeadbeefu, fmt == MTLVertexFormatFloatRGB9E5
+                                          ? (i >> 9) << 27 | (((13 * m) & 511u) << 18) | ((511u - m) << 9) | m
+                                          : (i & 2047u) | ((2047u - (i & 2047u)) << 11) | (((i * 13u) & 1023u) << 22)};
+            }
             vd.attributes[2].format = fmt;
             p.vertexDescriptor = vd;
             err = nil;

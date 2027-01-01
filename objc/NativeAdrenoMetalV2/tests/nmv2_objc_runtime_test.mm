@@ -2343,6 +2343,27 @@ static id<MTLCommandBuffer> commit_one_fill(id<MTLCommandQueue> q, id<MTLBuffer>
     return cb;
 }
 
+// Use the normal app device. Neither CB has a handler or drawable: either
+// would mask a regression by making the second fence ineligible for direct wait.
+static void test_ordinary_completion_fifo(id<MTLDevice> dev) {
+    auto q = [dev newCommandQueue];
+    auto buf = [dev newBufferWithLength:4096 options:MTLResourceStorageModePrivate];
+    assert(q && buf);
+    unsigned count = getenv("NM_TEST_LONG") ? 6000u : 128u;
+    for (unsigned i = 0; i < count; ++i) @autoreleasepool {
+            auto first = commit_one_fill(q, buf);
+            auto second = commit_one_fill(q, buf);
+            [second waitUntilCompleted];
+            const auto prior = first.status;
+            if (prior != MTLCommandBufferStatusCompleted)
+                fprintf(stderr, "FIFO pair=%u prior=%lu last=%lu\n", i, (unsigned long)prior,
+                        (unsigned long)second.status);
+            assert(prior == MTLCommandBufferStatusCompleted && second.status == MTLCommandBufferStatusCompleted);
+            assert(!first.error && !second.error);
+        }
+    printf("PASS ordinary FIFO %u pairs; only waited for the second buffer\n", count);
+}
+
 // With real-time executors the queue's submit drain, the device's completion work and the queue's handler
 // delivery run on dedicated threads instead of dispatch queues; ordering and waits must not change.
 static void test_realtime_executors_keep_queue_semantics(id<MTLDevice>) {
@@ -2488,6 +2509,74 @@ static void test_buffer_tracking_root_token_nocopy_and_small_slab(id<MTLDevice> 
 // unaligned deferred CPU path, including a sub-rect texture copy) move whole blocks. Regions whose size is
 // not whole blocks (Photos' aspect-fit sprites) cover the blocks they touch, as on an Apple GPU
 // (scripts/nm-ca-harness/bc_partial_region.js in the workspace repo).
+extern "C" int32_t nm_v2_host_test_copy_last_frozen_batch(NmV2Device *, uint8_t *, size_t, size_t *, uint64_t *);
+// The mock doesn't execute A2D. Replay only the emitted linear BC7 transfers,
+// without consulting test offsets or expected pixels. Keep all readbacks below.
+static void replay_bc7(id<MTLDevice> dev, id up, id down, id a, id b) {
+    std::vector<uint32_t> pm(65536);
+    uint32_t wc = 0;
+    assert(nm_v2_host_test_emit_last_batch_pm4(dev, pm.data(), pm.size(), &wc) && wc);
+    std::vector<uint8_t> data(1 << 20);
+    size_t len = 0;
+    uint64_t gen = 0;
+    assert(nm_v2_host_test_copy_last_frozen_batch(nm_v2_host_test_raw_device(dev), data.data(), data.size(), &len,
+                                                  &gen) == NM_V2_OK);
+    NmCommandBatchHeader h{};
+    assert(len >= sizeof h);
+    memcpy(&h, data.data(), sizeof h);
+    std::vector<NmV2ResourceInfo> rs;
+    for (id obj in @[ up, down, a, b ]) {
+        Ivar iv = class_getInstanceVariable(object_getClass(obj), "_res");
+        assert(iv);
+        NmV2ResourceInfo r{};
+        memcpy(&r, (const uint8_t *)(__bridge const void *)obj + ivar_getOffset(iv), sizeof r);
+        assert(r.cpu_ptr && r.gpu_va);
+        rs.push_back(r);
+    }
+    auto ptr = [&](uint64_t va, size_t n) -> uint8_t * {
+        for (auto &r : rs)
+            if (va >= r.gpu_va && n <= r.size_bytes && va - r.gpu_va <= r.size_bytes - n)
+                return (uint8_t *)r.cpu_ptr + (va - r.gpu_va);
+        assert(false);
+        return nullptr;
+    };
+    unsigned copies = 0;
+    assert(h.commands_offset + uint64_t(h.command_count) * sizeof(NmCommandRecord) <= len);
+    for (unsigned i = 0; i < h.command_count; i++) {
+        NmCommandRecord c{};
+        memcpy(&c, data.data() + h.commands_offset + i * sizeof c, sizeof c);
+        auto p = c.inline_args;
+        if (c.opcode == NM_CMD_BLIT_COPY_BUFFER) {
+            memcpy(ptr(p[1], p[2]), ptr(p[0], p[2]), p[2]);
+            copies++;
+        } else if (c.opcode == NM_CMD_BLIT_COPY_BUFFER_TO_TEXTURE || c.opcode == NM_CMD_BLIT_COPY_TEXTURE_TO_BUFFER) {
+            NmBufferTextureCopyPayload v{};
+            assert(c.payload_bytes >= sizeof v && uint64_t(h.payload_offset) + c.payload_offset + sizeof v <= len);
+            memcpy(&v, data.data() + h.payload_offset + c.payload_offset, sizeof v);
+            assert(v.tex_layout == NM_LAYOUT_LINEAR && v.pixel_format == NM_FMT_BC7_RGBA_UNORM);
+            unsigned n = (v.copy_width + 3) / 4 * 16;
+            for (unsigned y = 0; y < (v.copy_height + 3) / 4; y++) {
+                auto x = ptr(v.buf_va + y * v.buf_bytes_per_row, n);
+                auto t = ptr(v.tex_va + (v.origin_y / 4 + y) * v.tex_bytes_per_row + v.origin_x / 4 * 16, n);
+                if (c.opcode == NM_CMD_BLIT_COPY_BUFFER_TO_TEXTURE)
+                    memcpy(t, x, n);
+                else
+                    memcpy(x, t, n);
+                copies++;
+            }
+        } else if (c.opcode == NM_CMD_BLIT_COPY_TEXTURE) {
+            assert(uint16_t(p[4]) == NM_FMT_BC7_RGBA_UNORM);
+            unsigned n = (uint32_t(p[2]) + 3) / 4 * 16;
+            for (unsigned y = 0; y < ((p[2] >> 32) + 3) / 4; y++) {
+                memcpy(ptr(p[1] + y * (p[3] >> 32), n), ptr(p[0] + y * uint32_t(p[3]), n), n);
+                copies++;
+            }
+        }
+    }
+    assert(copies >= 3);
+    fprintf(stderr, "BC7 replay: %u rows, %u PM4 words\n", copies, wc);
+}
+
 static void test_bc1_to_bc7_textures_uploads_and_blits(id<MTLDevice> dev) {
     assert([dev supportsBCTextureCompression]);
     const MTLPixelFormat allBc[14] = {
@@ -2595,7 +2684,7 @@ static void test_bc1_to_bc7_textures_uploads_and_blits(id<MTLDevice> dev) {
         assert(cb.status == MTLCommandBufferStatusCompleted && cb.error == nil);
     }
     {
-        // Offset 1: deferred CPU copies in block rows, plus a block-aligned sub-rect texture copy.
+        // Offset 1: unaligned A2D copies in block rows, plus a block-aligned sub-rect texture copy.
         id<MTLBuffer> up = [dev newBufferWithLength:1 + 512 options:MTLResourceStorageModeShared];
         id<MTLBuffer> down = [dev newBufferWithLength:1 + 512 options:MTLResourceStorageModeShared];
         uint8_t *upPtr = (uint8_t *)up.contents + 1;
@@ -2616,6 +2705,7 @@ static void test_bc1_to_bc7_textures_uploads_and_blits(id<MTLDevice> dev) {
         [cb commit];
         [cb waitUntilCompleted];
         assert(cb.status == MTLCommandBufferStatusCompleted && cb.error == nil);
+        replay_bc7(dev, up, down, tA, tB);
         assert(memcmp((uint8_t *)down.contents + 1, upPtr, 512) == 0);
         // tB blocks at (2,1)..(5,2) hold tA blocks (1,1)..(4,2).
         uint8_t sub[64 * 2] = {};
@@ -2627,7 +2717,7 @@ static void test_bc1_to_bc7_textures_uploads_and_blits(id<MTLDevice> dev) {
     // Blits whose size is not whole blocks: 10x6 at (8, 4) covers blocks (2,1)..(4,2), 3x2 blocks of 16 B.
     // Offset 0 with 64-byte rows takes the GPU path: host runs encode but do not execute PM4, so only its
     // acceptance is checked here (it used to fail the command buffer); its data is checked on the tablet.
-    // Offset 1 takes the deferred CPU path, whose data is checked here.
+    // Offset 1 uses A2D too; the host replays the frozen linear transfers.
     for (NSUInteger off : {(NSUInteger)0u, (NSUInteger)1u}) {
         id<MTLTexture> tC = [dev newTextureWithDescriptor:bt];
         id<MTLTexture> tD = [dev newTextureWithDescriptor:bt];
@@ -2655,6 +2745,7 @@ static void test_bc1_to_bc7_textures_uploads_and_blits(id<MTLDevice> dev) {
         [cb waitUntilCompleted];
         assert(cb.status == MTLCommandBufferStatusCompleted && cb.error == nil);
         if (off == 0) continue;
+        replay_bc7(dev, up, down, tC, tD);
         const uint8_t *downPtr = (const uint8_t *)down.contents + off;
         assert(memcmp(downPtr, upPtr, 48) == 0 && memcmp(downPtr + 64, upPtr + 64, 48) == 0);
         uint8_t inC[48 * 2] = {}, inD[48 * 2] = {};
@@ -6504,6 +6595,20 @@ static IOSurfaceRef create_test_swapchain_iosurface(size_t w, size_t h, size_t s
     return surf;
 }
 
+extern "C" BOOL nm_test_quiet(id<MTLTexture>, uint32_t *, uint32_t *);
+static void require_quiescent(id<MTLTexture> t) {
+    uint32_t linear = 0, active = 0;
+    for (unsigned i = 0; i < 2000; i++) {
+        if (nm_test_quiet(t, &linear, &active)) return;
+        if (!i) fprintf(stderr, "UBWC precondition busy: linear=%u active=%u\n", linear, active);
+        usleep(500);
+    }
+    fprintf(stderr, "UBWC quiescence timeout: linear=%u active=%u\n", linear, active);
+    assert(false);
+}
+@protocol NMTestSubmitDrain
+- (void)_waitForPendingSubmissions;
+@end
 static void run_single_pass(id<MTLCommandQueue> q, id<MTLTexture> rt, MTLLoadAction loadAction) {
     id<MTLCommandBuffer> cb = [q commandBuffer];
     assert(cb != nil);
@@ -6581,8 +6686,16 @@ static void test_baldur_frdiag(id<MTLDevice> dev) {
     [leader waitUntilCompleted];[follower waitUntilCompleted];
     auto merged=nm_r19_host_snapshot();
     assert(!leader.error && !follower.error);
-    assert(merged.cb_commit==skip.cb_commit+2 && merged.cb_coalesced==skip.cb_coalesced+1 &&
-           merged.batch_enter==skip.batch_enter+1);
+    // Inline executes the ready prefix one CB at a time. Only the queued
+    // drain sees both empty buffers together and can merge the follower.
+    const char *off = getenv("NM_V2_DISABLE_INLINE_COMMIT");
+    if (off && off[0] == '1') {
+        assert(merged.cb_commit == skip.cb_commit + 2 && merged.cb_coalesced == skip.cb_coalesced + 1 &&
+               merged.batch_enter == skip.batch_enter + 1);
+    } else {
+        assert(merged.cb_commit == skip.cb_commit + 2 && merged.cb_coalesced == skip.cb_coalesced &&
+               merged.batch_enter == skip.batch_enter + 2);
+    }
     id<MTLCommandBuffer> c=[q commandBuffer];
     [[c computeCommandEncoder] endEncoding]; [[c blitCommandEncoder] endEncoding];
     [c commit];[c waitUntilCompleted];assert(!c.error);
@@ -7175,7 +7288,7 @@ static void test_baldur_r24_ycbcr(id<MTLDevice> dev) {
 #endif
 
 #if !defined(NM_V2_NO_AIR_COMPILER)
-// Minecraft (bgfx) asks -[MTLFunction vertexAttributes] which attributes a shader reads and fills its
+// bgfx asks -[MTLFunction vertexAttributes] which attributes a shader reads and fills its
 // MTLVertexDescriptor from the answer. The lists below are what Metal itself reports for the same source.
 struct R30Attr { const char *name; NSUInteger index; MTLDataType type; BOOL active; };
 static void check_r30_attrs(id<MTLFunction> f, std::initializer_list<R30Attr> want) {
@@ -7664,7 +7777,7 @@ static void test_baldur_r32_ubwc_choice(id<MTLDevice> dev) {
     printf("PASS: R32 compression choice (%s), %zu kinds of texture\n", none ? "off" : wide ? "wide" : "default", sizeof cases / sizeof *cases);
 }
 
-// Minecraft's four 2432x1520 1x passes ran as three GMEM tiles with IB2 replay and
+// Four 2432x1520 1x passes ran as three GMEM tiles with IB2 replay and
 // stopped the CP. The default A840 route must be SYSMEM for every attachment kind.
 static void test_baldur_r24_route(id<MTLDevice> dev) {
     auto prev=nm_v2_host_test_set_chip_id(dev,0x44050a01);
@@ -9168,6 +9281,9 @@ static void test_ubwc_companion_state_machine(id<MTLDevice> dev) {
             assert(lt9 != nil);
             assert(readCompIdProp(s9sp) == 0u);
             run_single_pass(q, lt9, MTLLoadActionClear);
+            // Completed is published before submit bookkeeping necessarily
+            // drains. Do not consume the injected retry until the guard is clear.
+            [(id<NMTestSubmitDrain>)q _waitForPendingSubmissions];
         }
         @autoreleasepool {
             nm_v2_test_reset_ubwc_companions(fdev);
@@ -9178,6 +9294,7 @@ static void test_ubwc_companion_state_machine(id<MTLDevice> dev) {
             BOOL noNn = NO;
             set_ivar_bytes(pt9b, "_nonNativeScanout", &noNn, sizeof(noNn));
             // The driver puts the change off while the landscape texture is still on its way out. That is not a retry.
+            require_quiescent(pt9b);
             uint8_t retries = 0;
             for (int i = 0; i < 200 && retries == 0u; ++i) {
                 if (i != 0) usleep(5000);
@@ -9186,7 +9303,9 @@ static void test_ubwc_companion_state_machine(id<MTLDevice> dev) {
             }
             assert(nm_v2_host_test_texture_layout(pt9b) == NM_LAYOUT_LINEAR);
             assert(nm_v2_host_test_texture_ws_ubwc_candidate(pt9b, &retries) == YES && retries == 1u);
+            require_quiescent(pt9b);
             run_single_pass(q, pt9b, MTLLoadActionClear);
+            [(id<NMTestSubmitDrain>)q _waitForPendingSubmissions];
             assert(nm_v2_host_test_texture_layout(pt9b) == NM_LAYOUT_UBWC_4);
             assert(nm_v2_host_test_texture_ws_ubwc_candidate(pt9b, &retries) == NO && retries == 0u);
             assert(nm_v2_host_test_ubwc_inject_no_resources(fdev, 0) == NM_V2_OK);
@@ -9960,7 +10079,7 @@ static void test_ubwc_concurrency_and_backing_invariants(id<MTLDevice> dev) {
         nm_v2_test_reset_dpu_ubwc_mode_cache();
     }
 
-    // E. Expired idle publisher root is evicted by _pinReadyUbwcCompanionRootForAnchorId: (never pinned).
+    // E. An idle publisher remains pinnable until its last external anchor owner releases it.
     {
         IOSurfaceRef sExp = makeGlobalSurf();
         IOSurfaceID sidExp = IOSurfaceGetID(sExp);
@@ -9984,9 +10103,13 @@ static void test_ubwc_concurrency_and_backing_invariants(id<MTLDevice> dev) {
             tExp = nil;
         }
         nm_v2_test_force_expire_idle_iosurface_roots(dev);
-        assert(nm_v2_test_pin_ready_ubwc_companion(
-            dev, sidExp, cidExp, NM_FMT_BGRA8_UNORM, 512u, 512u, layExp.pixel_pitch, layExp.total_bo_bytes, NO) == NO);
+        assert(nm_v2_test_pin_ready_ubwc_companion(dev, sidExp, cidExp, NM_FMT_BGRA8_UNORM, 512u, 512u,
+                                                   layExp.pixel_pitch, layExp.total_bo_bytes, NO) == YES);
+        assert(readCompIdProp(sExp) == cidExp);
         CFRelease(sExp);
+        nm_v2_test_force_expire_idle_iosurface_roots(dev);
+        assert(nm_v2_test_pin_ready_ubwc_companion(dev, sidExp, cidExp, NM_FMT_BGRA8_UNORM, 512u, 512u,
+                                                   layExp.pixel_pitch, layExp.total_bo_bytes, NO) == NO);
     }
 
     // F. Non-global IOSurfaceGetID == 0 and parallel render encoder replay skip promotion cleanly.
@@ -10412,10 +10535,15 @@ static void test_serial_declared_buffer_dependencies(id<MTLDevice> dev) {
 #include "nmv2_compare_test.inc"
 #endif
 #include "nmv2_bfloat_test.inc"
+#include "nmv2_indirect_commands_test.inc"
+#include "nmv2_fragment_cell_test.inc"
+#include "nmv2_function_link_test.inc"
 #include "nmv2_r41_cache_test.inc"
 
 #include "nmv2_binary_archive_tests.inc"
 
+#include "nmv2_memoryless_test.inc"
+#include "nmv2_parallel_tile_test.inc"
 #include "nmv2_readback_wait_test.inc"
 #include "nmv2_app_report_test.inc"
 // UniXNU/NativeMetal#158, DinnerABC, BSD-2-Clause-Patent
@@ -10430,6 +10558,17 @@ static void test_sampler_descriptor_bias(id<MTLDevice> dev) {
 }
 
 #include "nmv2_tile_test.inc"
+#include "nmv2_rgb9e5_test.inc"
+#include "nmv2_raster_order_test.inc"
+#include "nmv2_sample_positions_test.inc"
+#include "nmv2_tile_chain_test.inc"
+#include "nmv2_tile_targets_test.inc"
+#if !defined(NM_V2_NO_AIR_COMPILER)
+#define NM_TILE_MOCK 1
+#include "tile_samples_reference.mm"
+#include "tile_formats_reference.mm"
+#undef NM_TILE_MOCK
+#endif
 int main() {
     // Enable opt-in volatile backing purge for host purgeable-state tests unless caller overrides.
     setenv("NATIVE_METAL_ENABLE_VOLATILE_PURGE", "1", 0);
@@ -10442,6 +10581,7 @@ int main() {
         NMV2_RUN_TEST(test_sampler_descriptor_bias, dev);
         NMV2_RUN_TEST(test_base_limits_table, dev);
         NMV2_RUN_TEST(test_baldur_app_report, dev);
+        NMV2_RUN_TEST(test_baldur_sample_positions, dev);
         NMV2_RUN_TEST(test_baldur_readback_wait, dev);
         NMV2_RUN_TEST(test_framebuffer_read_capability_reported, dev);
         NMV2_RUN_TEST(test_dynamic_attribute_stride_advertised, dev);
@@ -10476,6 +10616,7 @@ int main() {
         NMV2_RUN_TEST(test_submit_and_pipeline_cache_not_blocked_by_shader_compile, dev);
         NMV2_RUN_TEST(test_async_compile_runs_at_caller_qos, dev);
         NMV2_RUN_TEST(test_async_compile_runs_concurrently_without_hardcoded_cap, dev);
+        NMV2_RUN_TEST(test_ordinary_completion_fifo, dev);
         NMV2_RUN_TEST(test_realtime_executors_keep_queue_semantics, dev);
         NMV2_RUN_TEST(test_buffer_tracking_root_token_nocopy_and_small_slab, dev);
         NMV2_RUN_TEST(test_nonuniform_dispatch_threads_pm4_and_barrier_occupancy, dev);
@@ -10522,6 +10663,7 @@ int main() {
         NMV2_RUN_TEST(test_baldur_r24_ycbcr, dev);
         NMV2_RUN_TEST(test_baldur_r30_vertex_attributes, dev);
         NMV2_RUN_TEST(test_baldur_packed_vertex, dev);
+        NMV2_RUN_TEST(test_baldur_rgb9e5_numeric, dev);
         NMV2_RUN_TEST(test_baldur_r32_draw_constants, dev);
         NMV2_RUN_TEST(test_baldur_barycentric, dev);
         NMV2_RUN_TEST(test_baldur_vertex_amplification, dev);
@@ -10529,12 +10671,22 @@ int main() {
         NMV2_RUN_TEST(test_baldur_bfloat_vectors, dev);
         NMV2_RUN_TEST(test_baldur_r40m_depth_resolve, dev);
         NMV2_RUN_TEST(test_baldur_r40m_indirect_commands, dev);
+        NMV2_RUN_TEST(test_baldur_gpu_indirect_commands, dev);
+        NMV2_RUN_TEST(test_baldur_fragment_cell, dev);
+        NMV2_RUN_TEST(test_baldur_linked_function_keys, dev);
         NMV2_RUN_TEST(test_baldur_r40m_counters, dev);
+        NMV2_RUN_TEST(test_baldur_raster_order);
+        NMV2_RUN_TEST(test_baldur_parallel_tile);
+        NMV2_RUN_TEST(test_baldur_tile_chain);
+        NMV2_RUN_TEST(test_baldur_tile_targets);
+        NMV2_RUN_TEST(test_baldur_tile_samples);
+        NMV2_RUN_TEST(test_baldur_tile_formats);
         NMV2_RUN_TEST(test_baldur_r40m_compute_stage_in, dev);
         NMV2_RUN_TEST(test_baldur_r40m_tessellation, dev);
         NMV2_RUN_TEST(test_kernels_match_the_mac, dev);
         NMV2_RUN_TEST(test_example_shaders, dev);
 #endif
+        NMV2_RUN_TEST(test_baldur_memoryless, dev);
         NMV2_RUN_TEST(test_baldur_r32_ubwc_choice, dev);
         NMV2_RUN_TEST(test_baldur_r24_route, dev);
         NMV2_RUN_TEST(test_baldur_r23_gmem, dev);

@@ -4,6 +4,7 @@
 #include "pm4_a740/descriptors_a740.h"
 #include "pm4_a740/fail_site.hpp"
 #include "pm4_a740/ib_writer.hpp"
+#include "sample_positions.hpp"
 #include "pm4_a740/pm4_a740_cabi.h"
 #include "pm4_a740/ubwc_a740.h"
 
@@ -75,8 +76,12 @@ uint32_t nm_a840_route() {
 extern "C" uint32_t nm_fr_test(uint32_t generation) {
     g_a840_test.store(uint32_t(nm::pm4::NM_A840_TEST_PLAIN), std::memory_order_relaxed);
     const uint32_t route = a840_route_fixed() ? uint32_t(nm::pm4::NM_A840_ROUTE_DIRECT)
-        : generation ? (generation - 1u) % nm::pm4::NM_A840_ROUTE_COUNT : a840_default_route();
-    g_a840_route.store(route, std::memory_order_relaxed);
+                           : generation >= 4  ? uint32_t(nm::pm4::NM_A840_ROUTE_LRZ)
+                           : generation       ? generation - 1u
+                                              : a840_default_route();
+    // Pack both choices in the same atomic word. Keep generation 1..4 unchanged.
+    const uint32_t tests = generation >= 4 && route == nm::pm4::NM_A840_ROUTE_LRZ ? (generation - 4u) & 3u : 0u;
+    g_a840_route.store(route | (tests << 8), std::memory_order_relaxed);
     return route >= nm::pm4::NM_A840_ROUTE_BINNED ? 2u : 0u;
 }
 // Progress marks of the next batch emitted on this thread: FR_MARK_WORDS words at a 512-byte aligned address.
@@ -1817,18 +1822,20 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
         const char *e = getenv("NATIVE_METAL_DISABLE_CS_IND_UCHE_LOOKAHEAD");
         return e && e[0] != '\0' && e[0] != '0';
     }();
-    auto cs_cmd_touches_ubwc = [&](uint32_t idx) -> bool {
-        if ((commands[idx].flags & NM_CMD_FLAG_CS_WRITES_UBWC) != 0u) {
-            return true;
-        }
+    // Layout is relevant to the UBWC quirk, not to storage-image dirtiness.
+    // Release batches may carry only the planner flags. Also accept write
+    // relocations from producers that do not supply the newer image bit.
+    auto cs_cmd_writes_image = [&](uint32_t idx, bool ubwc_only) -> bool {
+        const uint32_t flags = NM_CMD_FLAG_CS_WRITES_UBWC | (ubwc_only ? 0u : uint32_t(NM_CMD_FLAG_CS_WRITES_IMAGE));
+        if ((commands[idx].flags & flags) != 0u) { return true; }
         if (hdr.reloc_count == 0u) {
             return false;
         }
         const auto rspan = relocs_by_cmd[idx];
         for (const auto &rel : rspan) {
-            if ((rel.access_flags & 2u) != 0u &&
-                rel.resource_index < hdr.resource_count &&
-                resources[rel.resource_index].layout == NM_LAYOUT_UBWC_4) {
+            if ((rel.access_flags & 2u) != 0u && rel.resource_index < hdr.resource_count &&
+                (resources[rel.resource_index].layout == NM_LAYOUT_UBWC_4 ||
+                 (!ubwc_only && resources[rel.resource_index].token.kind != NM_RES_BUFFER))) {
                 return true;
             }
         }
@@ -1866,15 +1873,13 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                         continue;
                     }
                     return false;
-                case NM_CMD_DISPATCH_COMPUTE:
-                    return a740_ubwc_uche_ok || !cs_cmd_touches_ubwc(j);
+                case NM_CMD_DISPATCH_COMPUTE: return a740_ubwc_uche_ok || !cs_cmd_writes_image(j, true);
                 case NM_CMD_DISPATCH_COMPUTE_INDIRECT:
                     // Indirect args buffer writes always emit a `rh & 64u` (INDIRECT_READ)
                     // barrier, which returned false above (and is excluded at the caller).
                     // When no INDIRECT_READ barrier intervenes, CP's indirect args buffer is
                     // already clean in DDR and shader SSBOs remain L2-UCHE coherent.
-                    return !sDisableCsIndUcheLookahead &&
-                           (a740_ubwc_uche_ok || !cs_cmd_touches_ubwc(j));
+                    return !sDisableCsIndUcheLookahead && (a740_ubwc_uche_ok || !cs_cmd_writes_image(j, true));
                 default:
                     return false;
             }
@@ -1888,6 +1893,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
         bool front_cw = true;
         uint32_t vs_dp_offset = 0u;
         uint32_t vs_dp_dwords = 0u;
+        uint32_t samples = 0u;
         uint32_t rt_w = 0u;
         uint32_t rt_h = 0u;
         bool has_depth_plane = false;
@@ -2663,6 +2669,9 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                     if (!fused) f.sys_words += 24u;
                     f.tile_reset_mask |= NM_DYN_RESET_DEPTH_STENCIL;
                     continue;
+                case NM_CMD_SET_SAMPLE_POSITIONS:
+                    if (!fused) f.sys_words += 16u;
+                    continue;
                 case NM_CMD_SET_DEPTH_BIAS:
                     if (!fused) f.sys_words += 16u;
                     f.tile_reset_mask |= NM_DYN_RESET_DEPTH_BIAS;
@@ -2794,7 +2803,9 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
     // Latched: another thread's commit may change it while this batch is recorded.
     const uint32_t a840_test = writer.is_a840() ? g_a840_test.load(std::memory_order_relaxed)
                                                 : uint32_t(NM_A840_TEST_PLAIN);
-    t_a840_route = g_a840_route.load(std::memory_order_relaxed);
+    const uint32_t routeWord = g_a840_route.load(std::memory_order_relaxed);
+    t_a840_route = routeWord == UINT32_MAX ? UINT32_MAX : routeWord & 255u;
+    a840_wait_options = writer.is_a840() && routeWord != UINT32_MAX ? (routeWord >> 8) & 3u : 0u;
     const bool fixed_client = observer && a840_route_fixed();
     const uint32_t observed_route = observer ? nm_a840_route() : 0u;
     const bool vsc_buffer = limits.vsc_bo_va && limits.vsc_bo_bytes >= vsc_min_bo_bytes;
@@ -3499,6 +3510,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                 }
                 return rs;
             }
+            case NM_CMD_SET_SAMPLE_POSITIONS: return emit_sample_positions(dst_writer, c, pstate.samples);
             case NM_CMD_SET_DEPTH_BIAS: {
                 if (!dst_writer.in_pass()) return NM_EMIT_ERR_INVALID_ARGUMENT;
                 if (pstate.last_dbias_valid &&
@@ -5225,7 +5237,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                                     !has_scissor_cmd && (plan.total_tiles > 4u) &&
                                     any_persistent_color && !has_transient_att &&
                                     (early_draw_count >= 4u);
-                                // Goal 5 (#169 P2): heavy 3D chunk passes (e.g. Minecraft) use Clear+DontCare
+                                // Goal 5 (#169 P2): heavy 3D chunk passes use Clear+DontCare
                                 // backed depth with >=32 draws across >4 tiles; pre-VSC GMEM replays every draw
                                 // per tile, whereas SYSMEM + 3 MiB CCU + HW LRZ avoids N*tiles amplification.
                                 const bool heavy_3d_transient_ds =
@@ -5452,6 +5464,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                             body_scratch.set_pass_dirty_profile(
                                 rp.color_count > 0u, rp.has_depth_stencil != 0u, pass_has_uav_writes);
                             gmem_pstate = PassInnerState{};
+                            gmem_pstate.samples = rp.sample_count;
                             gmem_pstate.rt_w = rp.render_width;
                             gmem_pstate.rt_h = rp.render_height;
                             gmem_pstate.ds_is_s8_only =
@@ -6176,6 +6189,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
 
                                     std::vector<uint32_t> cand_p2_fb_load_offsets;
                                     PassInnerState p2_pstate{};
+                                    p2_pstate.samples = rp2.sample_count;
                                     p2_pstate.rt_w = rp2.render_width;
                                     p2_pstate.rt_h = rp2.render_height;
                                     p2_pstate.ds_is_s8_only =
@@ -6852,6 +6866,13 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                         bool use_hw_vsc = vsc_eligible_base && !high_tile_pre_vsc_demote &&
                                           !fb_fetch_pre_vsc_demote && !has_general_midpass_barrier &&
                                           !fb_fetch_gmem_unsupported;
+                        // Do not change route selection or GMEM layout. Retain binning for
+                        // indirect, feedback and side-effect sensitive draws. Reuse the
+                        // ordinary unbinned replay path including its LRZ reuse rules.
+                        if ((a840_wait_options & kSkipSmallBinning) && !gmem_lrz_eligible && gmem_active_tiles == 2u &&
+                            pass_draw_count >= 4u && pass_draw_count < 8u && !pass_has_indirect_draw &&
+                            !is_fb_fetch_pass && !has_general_midpass_barrier)
+                            use_hw_vsc = false;
                         const bool traceEnd = writer.is_a840() && prof_is_armed() && frTLS.report.deep &&
                                 rp.render_width==122u && rp.render_height==262u && gmem_active_tiles==1u &&
                                 rp.color_count && !use_hw_vsc;
@@ -6880,6 +6901,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                                 auto saved_bin_dstat = bin_pstate.dstat;
                                 bin_pstate = PassInnerState{};
                                 bin_pstate.dstat = saved_bin_dstat;
+                                bin_pstate.samples = rp.sample_count;
                                 bin_pstate.rt_w = rp.render_width;
                                 bin_pstate.rt_h = rp.render_height;
                                 bin_pstate.ds_is_s8_only = gmem_pstate.ds_is_s8_only;
@@ -7045,6 +7067,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                                 auto saved_sds_dstat = sds_pstate.dstat;
                                 sds_pstate = PassInnerState{};
                                 sds_pstate.dstat = saved_sds_dstat;
+                                sds_pstate.samples = rp.sample_count;
                                 sds_pstate.rt_w = rp.render_width;
                                 sds_pstate.rt_h = rp.render_height;
                                 sds_pstate.ds_is_s8_only = gmem_pstate.ds_is_s8_only;
@@ -8501,6 +8524,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                     }
                     active_sysmem_w = rp.render_width;
                     active_sysmem_h = rp.render_height;
+                    cur_pass_state.samples = rp.sample_count;
                     cur_pass_state.rt_w = rp.render_width;
                     cur_pass_state.rt_h = rp.render_height;
                     cur_pass_state.ds_is_s8_only =
@@ -8664,6 +8688,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
             case NM_CMD_SET_VIEWPORT_SCISSOR:
             case NM_CMD_SET_VERTEX_BUFFERS:
             case NM_CMD_SET_DEPTH_STENCIL_STATE:
+            case NM_CMD_SET_SAMPLE_POSITIONS:
             case NM_CMD_SET_DEPTH_BIAS:
             case NM_CMD_SET_VISIBILITY_RESULT:
             case NM_CMD_SET_BLEND_COLOR:
@@ -9068,9 +9093,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                     t_prof.cur_barriers = 0u;
                     t_prof.entries.push_back(pe);
                 }
-                if (cs_cmd_touches_ubwc(ci)) {
-                    writer.mark_dirty(IbWriter::NM_DIRTY_IMAGE_WRITE);
-                }
+                if (cs_cmd_writes_image(ci, false)) { writer.mark_dirty(IbWriter::NM_DIRTY_IMAGE_WRITE); }
                 if (cs_instrlen_wa) {
                     st = writer.emit_pkt7(CP_EVENT_WRITE7, &dbg_label_w0, 1);
                     if (st != NM_EMIT_OK) return st;
@@ -9366,9 +9389,7 @@ static NmEmitStatus emit_command_batch_core(const NmCommandBatchHeader &hdr,
                     t_prof.cur_barriers = 0u;
                     t_prof.entries.push_back(pe);
                 }
-                if (cs_cmd_touches_ubwc(ci)) {
-                    writer.mark_dirty(IbWriter::NM_DIRTY_IMAGE_WRITE);
-                }
+                if (cs_cmd_writes_image(ci, false)) { writer.mark_dirty(IbWriter::NM_DIRTY_IMAGE_WRITE); }
                 if (cs_instrlen_wa) {
                     st = writer.emit_pkt7(CP_EVENT_WRITE7, &dbg_label_w0, 1);
                     if (st != NM_EMIT_OK) return st;

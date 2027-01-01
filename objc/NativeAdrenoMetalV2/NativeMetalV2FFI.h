@@ -2,7 +2,6 @@
 /* Coarse-grained C FFI header shared between objc/NativeAdrenoMetalV2 and rust/native-metal-v2-ffi. */
 #ifndef NATIVE_METAL_V2_FFI_H
 #define NATIVE_METAL_V2_FFI_H
-
 #include <stddef.h>
 #include <stdint.h>
 
@@ -1245,6 +1244,7 @@ int32_t nm_v2_batch_barrier_scoped(NmV2CommandBatch *batch, uint32_t flush_cache
                                    uint32_t dst_stages, uint32_t res_hints);
 
 /* Phase 3 Layer 8A: Depth Bias / Depth Clip Mode + Buffer <-> Texture Blit Copies. */
+int32_t nm_v2_batch_set_sample_positions(NmV2CommandBatch *batch, uint32_t count, uint32_t xy);
 int32_t nm_v2_batch_set_depth_bias(NmV2CommandBatch *batch, float depth_bias, float slope_scale,
                                    float clamp, uint32_t depth_clip_clamp, uint32_t flags);
 int32_t nm_v2_batch_blit_copy_buffer_to_texture(NmV2CommandBatch *batch,

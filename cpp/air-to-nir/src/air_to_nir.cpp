@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "air_to_nir_internal.hpp"
+#include "air_indirect_commands.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -730,7 +731,8 @@ public:
         // Bind entry function arguments (buffers, textures, samplers, system values, stage_in)
         // using resolved FC predicates & dynamic [[color(expr)]]/[[texture(expr)]]/[[buffer(expr)]] indices!
         std::unordered_map<uint32_t, AirVal> root_vals;
-        if (!bind_entry_args(*entry_fn, root_vals)) {
+        TileCell tile_cell;
+        if (!prepare_fragment_block() || !bind_entry_args(*entry_fn, root_vals) || !prepare_tile_cell(tile_cell)) {
             ralloc_free(b_.shader);
             out.status = status_;
             out.error_detail = err_;
@@ -746,6 +748,13 @@ public:
             return out;
         }
 
+        if (fragment_block_write_required_ && (!fragment_block_store_emitted_ || meta_.uses_discard)) {
+            ralloc_free(b_.shader);
+            out.status = NM_AIR_ERR_UNSUPPORTED_INTRINSIC;
+            out.error_detail = "discard or missing fragment imageblock output";
+            return out;
+        }
+        finish_tile_cell(tile_cell);
         eliminate_redundant_u8_txf_casts();
 
         if (!finalize_dynamic_threadgroup_layout()) {
@@ -767,6 +776,10 @@ public:
             // addresses and dynamic threadgroup offsets.
             vb.buffer_size = (imageblock_stride_ || uses_va_table_ext_) ? 400u : 384u;
             vb.type_size = imageblock_stride_;
+            if (icb_writes_) {
+                vb.buffer_size = NM_ICB_GRANT_END;
+                vb.type_size = icb_writes_;
+            }
             std::snprintf(vb.name, sizeof(vb.name), "%s", "__nm_buf_va_table");
             meta_.bindings.push_back(vb);
         }
@@ -798,6 +811,7 @@ private:
     const AirEntryPointMeta &entry_;
     const LoweringOptions &opts_;
     const std::unordered_map<uint32_t, FuncConstBinding> *cur_func_constants_ = nullptr;
+    uint32_t icb_writes_ = 0;
     bool uses_buffer_va_table_ = false;
     bool uses_va_table_ext_ = false;
     uint32_t imageblock_stride_ = 0;
@@ -2871,7 +2885,9 @@ private:
     // (e.g. one partial result per 32 threads in threadgroup memory). Adreno waves are 64 or 128
     // wide, so every compute kernel sees each wave as 2 or 4 virtual 32-lane SIMD-groups. Compute
     // subgroup kernels dispatch linearly, so lanes [32k, 32k + 32) are consecutive thread indices.
-    bool simd32() const { return func_uses_sgm_ || cs_simd32_; }
+    // FS subgroup programs use 64-lane hardware waves (ir3_pipeline.cpp).
+    // Split only subgroup operations; leave quad layout and CS reflection alone.
+    bool simd32() const { return func_uses_sgm_ || cs_simd32_ || entry_.stage == AirStage::Fragment; }
 
     static bool cs_simd32_enabled() {
         static const bool s = []() {
@@ -2887,7 +2903,8 @@ private:
         const nir_const_value id = nir_alu_binop_identity(rop, c->bit_size);
         nir_def *identity = nir_build_imm(&b_, 1, c->bit_size, &id);
         nir_def *group = nir_ushr_imm(&b_, nir_load_subgroup_invocation(&b_), 5);
-        const uint32_t groups = compiler_->info->props.supports_double_threadsize ? 4u : 2u;
+        const uint32_t groups =
+            entry_.stage != AirStage::Fragment && compiler_->info->props.supports_double_threadsize ? 4u : 2u;
         nir_def *res = nullptr;
         for (uint32_t g = 0; g < groups; ++g) {
             nir_def *mine = nir_ieq_imm(&b_, group, g);
@@ -3349,6 +3366,7 @@ private:
         return r;
     }
 
+#include "air_fragment_block.inc"
     void record_binding(uint32_t kind, const AirArgMeta &arg, uint32_t desc_slot,
                         uint32_t desc_set_override = UINT32_MAX) {
         const uint32_t ds = (desc_set_override == UINT32_MAX) ? stage_desc_set() : desc_set_override;
@@ -3535,6 +3553,7 @@ private:
         }
 
         switch (arg.kind) {
+            case AirArgKind::FragmentImageblock: return load_fragment_block(tid, av);
             case AirArgKind::Imageblock: {
                 if (entry_.stage != AirStage::Compute || !opts_.bindless || imageblock_stride_ ||
                     !arg.type_size || arg.type_size>32768 || arg.address_space>4 ||
@@ -4090,7 +4109,20 @@ private:
                                    : static_cast<nir_alu_type>((is_signed_int ? nir_type_int : nir_type_uint) | load_bs);
                 idx.io_semantics.location = VERT_ATTRIB_GENERIC0 + loc;
                 idx.io_semantics.num_slots = 1;
-                nir_def *raw = _nir_build_load_input(&b_, nc, load_bs, nir_imm_int(&b_, 0), idx);
+                uint32_t packedMask = 0;
+                const bool rgb9e5 =
+                    loc < 31 && fetch_constant(NM_AIR_FC_RGB9E5_ATTRS, packedMask) && (packedMask & (1u << loc));
+                if (rgb9e5 && (!fp || (bs != 16 && bs != 32) || nc < 1 || nc > 4))
+                    return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, "RGB9E5 vertex input must be float or half");
+                if (rgb9e5) idx.dest_type = nir_type_uint32;
+                nir_def *raw = _nir_build_load_input(&b_, rgb9e5 ? 1u : nc, load_bs, nir_imm_int(&b_, 0), idx);
+                if (rgb9e5) {
+                    nir_def *words[] = {raw}, *lanes[4]{};
+                    bool decoded_float = false;
+                    if (!fetch_decode(fetch_format(55), words, lanes, decoded_float) || !decoded_float)
+                        return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, "missing RGB9E5 decoder");
+                    raw = nc == 1 ? lanes[0] : nir_vec(&b_, lanes, nc);
+                }
                 if (bs < 32u) {
                     if (fp) {
                         av.ssa = nir_f2f16(&b_, raw);
@@ -4381,6 +4413,7 @@ private:
 
         reset_compact_slot_allocator(can_compact_bindless_slots());
         reserve_fetch_slots();
+        if (fragment_cell_runtime_) mark_compact_slot_used(30u);
 
         struct ResolvedEntryArg {
             AirArgMeta arg;
@@ -4527,7 +4560,10 @@ private:
             for (uint32_t f : t.fields) av.agg.push_back(make_zero_val(f));
             return av;
         }
-        if (t.kind == TypeKind::Array || is_non_nir_vector_type(tid)) {
+        // A zero matrix (including the implicit accumulator of multiply)
+        // needs the same two per-lane SSA components as a loaded matrix.
+        const bool matrix = func_uses_sgm_ && is_simdgroup_matrix_type(tid);
+        if (t.kind == TypeKind::Array || (!matrix && is_non_nir_vector_type(tid))) {
             av.is_agg = true;
             const size_t n = std::min<size_t>(static_cast<size_t>(t.count), 256);
             av.agg.reserve(n);
@@ -6710,7 +6746,8 @@ private:
             case 8: { // FPExt
                 if (src_is_bf16) { nir_def *f32 = bf16_to_f32(s); out.ssa = dst_is_bf16 ? s : ((dbs == 32u) ? f32 : nir_f2fN(&b_, f32, dbs)); }
                 else if (dst_is_bf16) out.ssa = f32_to_bf16(s);
-                else out.ssa = nir_f2fN(&b_, s, dbs);
+                else
+                    out.ssa = extend_float(s, dbs);
                 return true;
             }
             case 11: // BitCast
@@ -6734,6 +6771,8 @@ private:
     }
 
 #include "air_bfloat_convert.inc"
+#include "air_round_away.inc"
+#include "air_half_extend.inc"
 
     nir_def *lower_air_convert(const std::string &name, nir_def *src) {
         // Pattern: air.convert.<dst_cls>.<dst_ty>.<src_cls>.<src_ty>[.sat][_rte|_rtz|_rtp|_rtn]
@@ -8188,6 +8227,7 @@ private:
     uint32_t cur_fn_total_bbs_ = 0;
 
 #include "air_imageblock.inc"
+#include "air_tile_cell.inc"
 #include "air_barycentric.inc"
 
     bool lower_intrinsic_call(const std::string &name,
@@ -9124,8 +9164,12 @@ private:
             out.ssa = nir_ftrunc(&b_, a0());
             return true;
         }
-        if ((starts_with(op, "air.rint.") || starts_with(op, "air.round.") ||
-             starts_with(op, "llvm.rint.") || starts_with(op, "llvm.roundeven.")) && a0()) {
+        if (starts_with(op, "air.round.") && a0()) {
+            out.ssa = round_away(a0());
+            return true;
+        }
+        if ((starts_with(op, "air.rint.") || starts_with(op, "llvm.rint.") || starts_with(op, "llvm.roundeven.")) &&
+            a0()) {
             out.ssa = nir_fround_even(&b_, a0());
             return true;
         }
@@ -10503,6 +10547,7 @@ private:
         }
 
 #include "air_math_extra.inc"
+#include "air_indirect_commands.inc"
         // Contract 7 strict honesty: never silently drop an unsupported intrinsic!
         return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, "unsupported AIR/LLVM intrinsic: " + name);
     }
@@ -10555,6 +10600,7 @@ private:
 
         auto emit_one = [&](const AirOutputMeta &raw_om, const AirVal &val) -> bool {
             AirOutputMeta om = raw_om;
+            if (om.kind == AirOutputKind::FragmentImageblock) return store_fragment_block(val);
             if (om.fc_pred_global_val_id != UINT32_MAX) {
                 uint32_t pv = 1;
                 if (eval_static_global_u32(om.fc_pred_global_val_id, pv) && pv == 0u) {

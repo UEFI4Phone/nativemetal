@@ -289,8 +289,15 @@
             }
             // simd_vote masks: all()/any() of a 64-bit lane mask, over the lanes this simdgroup can have.
             if ((starts_with(op, "air.simd_vote_all") || starts_with(op, "air.simd_vote_any")) && a0()) {
-                if (func_uses_sgm_) {
-                    return fail(NM_AIR_ERR_UNSUPPORTED_INTRINSIC, op + " is unsupported in virtual 32-lane simdgroup_matrix kernel");
+                if (simd32()) {
+                    // Ballots are zero-extended to i64. Only the low 32 bits
+                    // denote lanes; comparing against the wave size breaks all().
+                    meta_.uses_subgroups = true;
+                    nir_def *bits = nir_u2u32(&b_, a0());
+                    nir_def *hit =
+                        starts_with(op, "air.simd_vote_all") ? nir_ieq_imm(&b_, bits, -1) : nir_ine_imm(&b_, bits, 0);
+                    out.ssa = cast_sysval_to_type(nir_b2i32(&b_, hit), inst.type_id);
+                    return true;
                 }
                 nir_def *v = nir_u2u64(&b_, a0());
                 nir_def *hit = nullptr;

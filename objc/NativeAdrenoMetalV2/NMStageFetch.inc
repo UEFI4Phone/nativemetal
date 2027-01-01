@@ -165,3 +165,36 @@ NSData *nm_v2_host_test_fetch_constants(id pipeline) {
 }
 @end
 #pragma clang diagnostic pop
+
+// RGB9E5 has no VFD format on Gen8. Fetch one uint and specialize only
+// the matching vertex locations. Normal and archived PSOs call this before
+// building their keys. Never mutate the application's library or descriptor.
+static MTLRenderPipelineDescriptor *nm_rgb9e5_descriptor(NMV2DeviceState *st, MTLRenderPipelineDescriptor *original,
+                                                         NSError **error) {
+    auto layout = original.vertexDescriptor;
+    if (!layout || ![original.vertexFunction isKindOfClass:[NMV2Function class]]) return original;
+    auto source = (NMV2Function *)original.vertexFunction;
+    if (source->_patch) return original;  // post-tessellation has a separate fetch path
+    uint32_t mask = 0;
+    for (NSUInteger i = 0; i < 31; ++i)
+        if (layout.attributes[i].format == MTLVertexFormatFloatRGB9E5) mask |= 1u << i;
+    if (!mask) return original;
+    if (!nm_v2_is_generation_8(nm_v2_state_chip_id(st)) || !nm_v2_fn_has_air_source(source) ||
+        source->_fetchConstants.length || source->_functionType != MTLFunctionTypeVertex) {
+        if (error) *error = nm_make_error(NM_V2_ERR_UNSUPPORTED, @"RGB9E5 requires A840 AIR vertex specialization");
+        return nil;
+    }
+    auto fn = nm_v2_clone_function_for_compile(source);
+    NSMutableData *fc = [NSMutableData data];
+    nm_v2_fetch_constant(fc, NM_AIR_FC_RGB9E5_ATTRS, &mask, sizeof(mask));
+    fn->_fetchConstants = [fc copy];
+    fn->_hasAirCacheKey = NO;
+    memset(fn->_airCacheKey, 0, sizeof(fn->_airCacheKey));
+    MTLVertexDescriptor *physical = [layout copy];
+    for (NSUInteger i = 0; i < 31; ++i)
+        if (mask & (1u << i)) physical.attributes[i].format = MTLVertexFormatUInt;
+    MTLRenderPipelineDescriptor *d = [original copy];
+    d.vertexDescriptor = physical;
+    d.vertexFunction = fn;
+    return d;
+}
